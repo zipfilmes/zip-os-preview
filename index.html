@@ -1097,6 +1097,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
 <button data-role="all" onclick="show('projetos',this)">🔥 Projetos Ativos</button>
 <button data-role="admin" onclick="show('operacao',this)">🎬 Operação</button>
 <button data-role="socio financeiro admin" onclick="show('financeiro',this)">💰 Financeiro</button>
+<button data-role="socio financeiro atendimento" onclick="show('inadimplencia',this)">Inadimplência</button>
 <button data-role="socio admin" onclick="show('arquivos',this)">🗂 Arquivos</button>
 <button data-role="admin" onclick="show('config',this)">⚙ Configurações</button>
 </div>
@@ -1117,7 +1118,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.8.1 · Visão Geral Interativa</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.9 · Inadimplência</div>
 </aside>
 
 <main class="main">
@@ -2240,6 +2241,17 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
 
 </section>
 
+<section id="inadimplencia" class="section">
+  <div class="ic-cab"><h1>Inadimplência</h1><button type="button" class="btn secondary" data-ic="atualizar">Atualizar</button></div>
+  <p class="muted">Acompanhe as tratativas. Recebimentos e alterações da OS são feitos nas telas de origem.</p>
+  <div class="ic-filtros">
+    <label>Cliente ou OS<input type="search" id="icBusca" placeholder="Buscar cliente ou OS"></label>
+    <label class="ic-caixa"><input type="checkbox" id="icResolvidos"> Ver casos com histórico fora da fila</label>
+  </div>
+  <div id="icEstado" role="status" aria-live="polite"></div>
+  <div id="icLista"></div>
+  <div id="icDetalhe" tabindex="-1"></div>
+</section>
 <section id="arquivos" class="section">
 <div class="top"><h1>&#128194; Arquivos</h1><div class="muted">Gerenciador administrativo</div></div>
 <div class="card" style="margin-bottom:14px">
@@ -11098,7 +11110,7 @@ function toggleOpcaoListaComercial(tipo,index){
 
 // ── GERENCIAR USUÁRIOS (Configurações) ──
 const ROLE_META={
- socio:{label:'Visão Geral',icon:'&#127968;'},
+ socio:{label:'Visão Geral Sócios',icon:'&#127968;'},
  admin:{label:'Admin',icon:'&#9881;&#65039;'},
  financeiro:{label:'Financeiro',icon:'&#128176;'},
  atendimento:{label:'Atendimento',icon:'&#128188;'},
@@ -54430,5 +54442,620 @@ img,video{max-width:100%;height:auto}
 }
 
 </style>
+<style>
+#inadimplencia h1,#inadimplencia h2,#inadimplencia h3{margin:0}
+#inadimplencia .ic-cab,#inadimplencia .ic-filtros,#inadimplencia .ic-acoes{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#inadimplencia .ic-cab{justify-content:space-between}
+#inadimplencia .ic-filtros{margin:14px 0}
+#inadimplencia :is(.ic-filtros,form) label{display:grid;gap:5px;font-weight:600;color:var(--ink);font-size:13px;min-width:0}
+#inadimplencia .ic-filtros .ic-caixa{display:flex;align-items:center}
+#inadimplencia :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0}
+#inadimplencia #icBusca{min-width:min(230px,70vw)}
+#inadimplencia .ic-grupo{margin:10px 0}
+#inadimplencia .ic-linha{width:100%;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.35fr) minmax(0,1fr);gap:5px 16px;align-items:center;text-align:left;padding:11px 10px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit;overflow-wrap:anywhere}
+#inadimplencia .ic-linha:hover,#inadimplencia .ic-linha:focus-visible{background:color-mix(in srgb,var(--accent) 11%,transparent)}
+#inadimplencia .ic-linha:focus-visible{outline:2px solid var(--accent)}
+#inadimplencia h3+.ic-linha{margin-top:7px}
+#inadimplencia .ic-rotulo{font-size:12px;color:var(--muted);display:block}
+#inadimplencia .ic-valores{display:flex;gap:14px;flex-wrap:wrap}
+#inadimplencia .ic-plano{padding:12px;margin:12px 0;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:8px}
+#inadimplencia form{display:grid;gap:10px;margin-top:12px;max-width:680px}
+#inadimplencia textarea{font:inherit;resize:vertical}
+#inadimplencia .ic-texto{margin:8px 0;font-size:14px;line-height:1.45}
+#inadimplencia .ic-historico{list-style:none;padding:0;margin:0}
+#inadimplencia .ic-historico li{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#inadimplencia .ic-historico p{white-space:pre-wrap;margin:5px 0 0}
+#inadimplencia details{margin:13px 0}
+#inadimplencia summary{cursor:pointer;font-weight:700}
+#inadimplencia #icAgendaModelo{margin:8px 0}
+@media(max-width:650px){
+  #inadimplencia .ic-linha{grid-template-columns:1fr 1fr}
+  #inadimplencia .ic-linha>span:first-child{grid-column:1/-1}
+  #inadimplencia .ic-filtros{align-items:flex-start}
+}
+
+#inadimplencia [hidden]{display:none!important}
+</style>
+<script>
+const IC_MODELOS={"direto": {"1": "Oi, [Nome]! Tudo bem?\n\nEstou conferindo alguns pagamentos aqui da ZIP e queria só confirmar com você se está tudo certinho por aí, se receberam a nota e os dados para pagamento ou se faltou alguma informação da nossa parte.\n\nVocê consegue dar uma olhadinha pra mim?\n\nObrigado!", "2": "Oi, [Nome]! Tudo bem?\n\nTô passando rapidinho pra ver se você conseguiu verificar aquela questão do pagamento referente ao [serviço].\n\nPor aqui ainda não conseguimos identificar o recebimento.\n\nVocê consegue me dar uma posição de como está isso por aí?\n\nObrigado pela atenção!", "3": "Oi, [Nome]! Tudo bem? Espero que sim.\n\nQueria retomar aquela questão do pagamento referente ao [serviço].\n\nAqui ainda aparece em aberto, e queria ver com você se já tem alguma previsão de quando conseguimos resolver isso.\n\nSe precisar de algo da nossa parte, me avisa, tá?\n\nObrigado!", "4": "Oi, [Nome]! Tudo bem?\n\nTô passando de novo pra ver aquela questão do pagamento referente ao [serviço].\n\nDei uma conferida e ainda tá em aberto.\n\nA gente está organizando alguns compromissos da produtora, e esse recebimento vai ajudar bastante por aqui.\n\nVocê acha que consegue me passar uma previsão de quando podemos contar com esse pagamento?\n\nSe tiver alguma coisa que a gente possa ajudar a resolver, é só me falar, tá?\n\nMuito obrigado!", "5": "Oi, [Nome]! Tudo bem?\n\nQueria conversar com você sobre aquele pagamento referente ao [serviço], que ainda não apareceu aqui pra gente.\n\nSabe, esse recebimento é importante pra nós também, porque temos compromissos com a equipe e com a estrutura da produtora.\n\nPor isso queria ver se conseguimos encontrar juntos uma forma de acertar essa questão.\n\nVocê consegue me ajudar com uma previsão de pagamento?\n\nSe estiver acontecendo alguma dificuldade, pode falar com a gente também, tá? A ideia é encontrar uma solução boa pra todo mundo.\n\nAgradeço muito pela atenção!"}, "agencia": {"1": "Oi, [Nome]! Tudo bem?\n\nEstou conferindo alguns recebimentos aqui da ZIP e vi que ainda não identificamos o pagamento referente à produção do [Cliente].\n\nVocê sabe me dizer se está tudo certinho com a documentação e as informações de pagamento por lá?\n\nSe tiver faltando alguma coisa da nossa parte, me avisa, tá?\n\nObrigado!", "2": "Oi, [Nome]! Tudo bem?\n\nPassando rapidinho pra ver se você conseguiu alguma informação sobre aquele pagamento do [Cliente].\n\nPor aqui ainda não identificamos o recebimento.\n\nVocê sabe se eles chegaram a comentar alguma previsão?\n\nObrigado pela ajuda!", "3": "Oi, [Nome]! Tudo bem?\n\nEstou passando pra ver se tivemos alguma novidade sobre aquele pagamento referente à produção do [Cliente].\n\nAinda não conseguimos identificar o recebimento por aqui e estamos organizando alguns compromissos financeiros da produtora.\n\nEsse pagamento vai ajudar bastante a gente nessa organização.\n\nSerá que você consegue nos dar uma força e verificar se existe alguma previsão por lá?\n\nMuito obrigado pela ajuda e pela parceria de sempre!", "4": "Oi, [Nome]! Tudo bem?\n\nQueria aproveitar pra ver com você se tivemos alguma novidade sobre aquele pagamento do [Cliente].\n\nSei que essa parte depende dos procedimentos financeiros deles, mas ainda não conseguimos identificar o recebimento por aqui.\n\nEsse recebimento ajudaria bastante a gente a organizar esses compromissos por aqui.\n\nSerá que você consegue nos dar uma força e verificar se existe alguma previsão de pagamento?\n\nMuito obrigado pela ajuda e pela parceria de sempre!", "5": "Oi, [Nome]! Tudo bem?\n\nQueria conversar com você sobre aquele pagamento referente à produção do [Cliente], que ainda está pendente por aqui.\n\nSei que vocês também dependem dos procedimentos financeiros do cliente e que nem sempre conseguem interferir diretamente nessa questão.\n\nA gente também tem nossos compromissos e está precisando organizar esses pagamentos.\n\nSabemos que essa responsabilidade não é de vocês, mas queria pedir sua ajuda para tentarmos encontrar uma solução.\n\nSerá que conseguimos uma previsão mais concreta de pagamento ou alguma orientação sobre como podemos encaminhar essa situação?\n\nAgradeço muito pela atenção e, principalmente, pela parceria de sempre!"}, "agenciaConfirmada": {"4": "Oi, [Nome]! Tudo bem?\n\nQueria aproveitar pra ver com você se tivemos alguma novidade sobre aquele pagamento do [Cliente].\n\nSei que essa parte depende dos procedimentos financeiros deles, mas ainda não conseguimos identificar o recebimento por aqui.\n\nÉ que temos alguns fornecedores envolvidos nessa produção que estão aguardando seus pagamentos e já começaram a nos cobrar esses valores.\n\nEsse recebimento ajudaria bastante a gente a organizar esses compromissos por aqui.\n\nSerá que você consegue nos dar uma força e verificar se existe alguma previsão de pagamento?\n\nMuito obrigado pela ajuda e pela parceria de sempre!", "5": "Oi, [Nome]! Tudo bem?\n\nQueria conversar com você sobre aquele pagamento referente à produção do [Cliente], que ainda está pendente por aqui.\n\nSei que vocês também dependem dos procedimentos financeiros do cliente e que nem sempre conseguem interferir diretamente nessa questão.\n\nMas queria compartilhar uma situação com você. Temos fornecedores envolvidos nessa produção que estão aguardando o repasse dos pagamentos e já estão nos cobrando esses valores.\n\nA gente também tem nossos compromissos e está precisando organizar esses pagamentos.\n\nSabemos que essa responsabilidade não é de vocês, mas queria pedir sua ajuda para tentarmos encontrar uma solução.\n\nSerá que conseguimos uma previsão mais concreta de pagamento ou alguma orientação sobre como podemos encaminhar essa situação?\n\nAgradeço muito pela atenção e, principalmente, pela parceria de sempre!"}, "silencio2": "Oi, [Nome]! Tudo bem?\n\nTô passando pra ver se você conseguiu olhar aquela questão do pagamento referente ao [serviço].\n\nAproveitando, queria só confirmar: é com você mesmo que a gente verifica essa parte financeira ou tem outra pessoa aí que costuma cuidar desses pagamentos?\n\nSe for melhor falar com outra pessoa, pode me indicar, por favor? Obrigado!", "silencio3": "Oi, [Nome]! Tudo bem?\n\nQueria verificar com você a questão do pagamento referente ao [serviço], que ainda está em aberto por aqui.\n\nSe essa parte for tratada com outra pessoa, você consegue me orientar com quem seria melhor conversar? Assim a gente consegue encaminhar tudo direitinho.\n\nMuito obrigado pela ajuda!", "promessa1": "Oi, [Nome]! Tudo bem?\n\nA gente tinha combinado o pagamento referente à produção [Serviço/OS] para [Data], mas ainda não conseguimos identificar o recebimento.\n\nAconteceu algum imprevisto? Você consegue nos confirmar uma nova data concreta para regularizar?\n\nObrigado pela atenção!", "promessa2": "Oi, [Nome]! Tudo bem?\n\nA gente conversou sobre algumas datas para aquele pagamento do [serviço], mas parece que ainda não conseguimos acertar essa questão.\n\nQueria entender com você se está acontecendo alguma dificuldade ou se existe alguma coisa que a gente possa ajudar a resolver.\n\nEsse recebimento também é importante para nossa organização por aqui. Você consegue me passar uma previsão mais segura?\n\nObrigado pela atenção!", "promessaAgencia": "Oi, [Nome]! Tudo bem?\n\nVocê pode nos ajudar a confirmar se houve alguma atualização do [Cliente] sobre a previsão que nos passaram para [Data prometida]? Ainda estamos conferindo o recebimento por aqui.\n\nObrigado pela ajuda!"};
+// Modelo puro da régua de cobrança (sem DOM, sem I/O)
+const IC_TIPOS = ['revisao', 'contato', 'promessa', 'vaga', 'sem_resposta', 'comprovante', 'contestacao', 'pausa', 'retomar', 'encaminhamento', 'parcial', 'irritacao', 'recusa', 'avaliacao'];
+const IC_PASSOS = ['contato'];
+const IC_CONTROLES = ['pausa', 'contestacao', 'comprovante', 'recusa'];
+const IC_INTERVALOS = { 2: 7, 3: 15, 4: 30 };
+
+function icIso(v) {
+  if (typeof v !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v);
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+  return m[0];
+}
+
+function icMs(iso) {
+  const p = iso.split('-').map(Number);
+  return Date.UTC(p[0], p[1] - 1, p[2]);
+}
+
+function icDiff(a, b) {
+  return Math.round((icMs(a) - icMs(b)) / 864e5);
+}
+
+function icBr(iso) {
+  const p = iso.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+
+function icMax() {
+  const l = Array.prototype.filter.call(arguments, Boolean).sort();
+  return l.length ? l[l.length - 1] : null;
+}
+
+function icNum(v) {
+  if (v === null || v === undefined || v === '') return NaN;
+  return Number(v);
+}
+
+function icFeriados(f) {
+  if (f instanceof Set) return f;
+  return new Set((Array.isArray(f) ? f : []).map(icIso).filter(Boolean));
+}
+
+function icSomarData(iso, n) {
+  const base = icIso(iso);
+  if (!base || typeof n !== 'number' || !Number.isFinite(n)) return null;
+  return new Date(icMs(base) + Math.trunc(n) * 864e5).toISOString().slice(0, 10);
+}
+
+function icDiaUtil(iso, feriados) {
+  const b = icIso(iso);
+  if (!b) return false;
+  const dow = new Date(icMs(b)).getUTCDay();
+  return dow !== 0 && dow !== 6 && !icFeriados(feriados).has(b);
+}
+
+function icProximoUtil(iso, feriados) {
+  let d = icIso(iso);
+  if (!d) return null;
+  const fer = icFeriados(feriados);
+  for (let i = 0; i < 400; i++) {
+    if (icDiaUtil(d, fer)) return d;
+    d = icSomarData(d, 1);
+  }
+  return null;
+}
+
+function icSomarUteis(iso, n, feriados) {
+  let d = icIso(iso);
+  if (!d) return null;
+  const fer = icFeriados(feriados);
+  let c = 0;
+  for (let i = 0; c < n && i < 4000; i++) {
+    d = icSomarData(d, 1);
+    if (icDiaUtil(d, fer)) c++;
+  }
+  return d;
+}
+
+function icR(estado, texto, data, etapa, variante) {
+  return {
+    estado: estado,
+    texto: texto,
+    data: data || null,
+    etapa: etapa === undefined || etapa === null ? null : etapa,
+    variante: variante || 'padrao'
+  };
+}
+
+function icNormalizar(lista) {
+  const out = [];
+  (Array.isArray(lista) ? lista : []).forEach(function (r) {
+    if (!r || typeof r !== 'object' || IC_TIPOS.indexOf(r.tipo) < 0) return;
+    const et = r.etapa === null || r.etapa === undefined || r.etapa === '' ? null : Number(r.etapa);
+    out.push({
+      tipo: r.tipo,
+      etapa: Number.isInteger(et) ? et : null,
+      acao: icIso(r.data_acao),
+      retorno: icIso(r.data_retorno)
+    });
+  });
+  return out;
+}
+
+function icSugerir(caso, historico, hoje, feriados = []) {
+  const hj = icIso(hoje);
+  if (!hj) return icR('conferir', 'Data de referência inválida; confira a data do sistema.', null, null, 'dados_invalidos');
+
+  const c = caso || {};
+  const fer = icFeriados(feriados);
+  const util = function (d) { return icProximoUtil(d, fer) || d; };
+
+  const saldo = icNum(c.saldo);
+  const quitado = Number.isFinite(saldo) ? saldo <= 0 : Boolean(c.data_recebimento);
+  if (quitado) return icR('resolvido', 'Parcela quitada; nenhuma ação pendente.', icIso(c.data_recebimento), null, 'quitado');
+
+  const venc = icIso(c.vencimento);
+  if (!venc) return icR('conferir', 'Vencimento ausente; conferir os dados da parcela.', null, null, 'dados_invalidos');
+
+  const idade = icDiff(hj, venc);
+  if (c.aberto === false) return icR('resolvido', 'Parcela fora da fila de cobrança.');
+  if (idade <= 0) return icR('aguardar', 'Aguardar o vencimento combinado.', icSomarUteis(venc, 2, fer));
+  const regs = icNormalizar(historico);
+  const passos = regs.filter(function (r) {
+    return IC_PASSOS.indexOf(r.tipo) >= 0 && r.etapa >= 1 && r.etapa <= 5 && r.acao && r.acao >= venc && r.acao <= hj;
+  });
+  const temRevisao = regs.some(function (r) { return r.tipo === 'revisao'; });
+
+  // Controles: contestação, comprovante e pausa prevalecem até retomada ou data explícita
+  let ctrl = null;
+  let piso = venc;
+  regs.forEach(function (r) {
+    if (r.tipo === 'retomar') {
+      ctrl = null;
+      if (r.acao) piso = icMax(piso, r.acao);
+    } else if (IC_CONTROLES.indexOf(r.tipo) >= 0) {
+      ctrl = r;
+    }
+  });
+
+  if (ctrl && ctrl.tipo === 'pausa' && ctrl.retorno && ctrl.retorno <= hj) {
+    piso = icMax(piso, ctrl.retorno);
+    ctrl = null;
+  }
+
+  if (ctrl) {
+    if (ctrl.tipo === 'recusa') return icR('revisar', 'Cliente declarou que não vai pagar. Rever o caso internamente antes de novo contato.', null, null, 'recusa');
+    const futuro = ctrl.retorno && ctrl.retorno > hj;
+    if (ctrl.tipo === 'pausa') {
+      return futuro
+        ? icR('aguardar', 'Cobrança pausada até ' + icBr(ctrl.retorno) + '.', ctrl.retorno, null, 'pausa')
+        : icR('aguardar', 'Cobrança pausada sem data definida; aguardar retomada manual.', null, null, 'pausa');
+    }
+    if (ctrl.tipo === 'contestacao') {
+      return futuro
+        ? icR('aguardar', 'Contestação em análise; retorno previsto para ' + icBr(ctrl.retorno) + '.', ctrl.retorno, null, 'contestacao')
+        : icR('conferir', 'Contestação em aberto: conferir o andamento com o responsável antes de qualquer contato.', ctrl.retorno, null, 'contestacao');
+    }
+    return futuro
+      ? icR('aguardar', 'Comprovante informado; conferência prevista para ' + icBr(ctrl.retorno) + '.', ctrl.retorno, null, 'comprovante')
+      : icR('conferir', 'Comprovante informado: conferir o recebimento no financeiro. A informação não confirma o pagamento.', ctrl.retorno, null, 'comprovante');
+  }
+
+  const ultimoContexto = regs.slice().reverse().find(r => ['contato','promessa','retomar','pausa','irritacao','parcial','vaga','sem_resposta'].includes(r.tipo));
+  if (ultimoContexto?.tipo === 'irritacao') {
+    const ocorrencias = regs.filter(r => r.tipo === 'irritacao').length;
+    return ocorrencias === 1
+      ? icR('revisar', 'Primeira reação de irritação. Avaliar se cabe combinar uma pausa de 10 a 15 dias e registrar o próximo passo.', null, null, 'irritacao1')
+      : icR('revisar', 'Nova reação de irritação. Confira a pendência e alinhe a abordagem antes de novo contato.', null, null, 'irritacao2');
+  }
+  if (ultimoContexto?.tipo === 'parcial') {
+    return icR('conferir', 'Conferir o recebimento parcial no Financeiro. Registrar uma promessa em separado se houver data para o saldo.', null, null, 'parcial');
+  }
+  const ultimo = passos.reduce(function (a, s) {
+    return !a || s.etapa > a.etapa || (s.etapa === a.etapa && s.acao > a.acao) ? s : a;
+  }, null);
+  const prox = ultimo ? ultimo.etapa + 1 : 1;
+  const etapaProx = prox <= 5 ? prox : null;
+
+  // Promessa explícita
+  const promessas = regs.filter(function (r) { return r.tipo === 'promessa' && r.retorno && r.acao && r.acao <= hj; });
+  const prom = promessas.length ? promessas[promessas.length - 1] : null;
+  const pd = prom ? prom.retorno : null;
+
+  if (pd && pd > hj) {
+    return icR('aguardar', 'Promessa de pagamento para ' + icBr(pd) + '; aguardar a data combinada.', pd, null, 'promessa');
+  }
+  if (pd && pd === hj) {
+    return icR('conferir', 'Dia da promessa: conferir se o pagamento foi recebido. A promessa não confirma o pagamento.', pd, null, 'promessa_dia');
+  }
+
+  if (!temRevisao && !ultimo && idade >= 75) {
+    return icR('revisar', 'Caso antigo sem contatos registrados: revisar o histórico antes de qualquer mensagem.', null, null, 'sem_historico');
+  }
+
+  const pendente = pd && !passos.some(function (s) { return s.acao > pd; });
+  if (pendente) {
+    const faltas = new Set(promessas.filter((p, i) =>
+      p.retorno < hj && (!promessas[i+1] || promessas[i+1].acao > p.retorno)
+    ).map(p => p.retorno)).size;
+    const resposta = (estado, texto, data, etapa, variante) =>
+      { return { ...icR(estado, texto, data, etapa, variante), dataPromessa: pd }; };
+    const alvoP = util(icSomarUteis(pd, 2, fer));
+    const efP = util(icMax(alvoP, hj));
+    const vari = faltas >= 3 ? 'escalonamento_interno' : faltas === 2 ? 'promessa2' : 'promessa1';
+    if (efP > hj) {
+      return resposta('aguardar', 'Promessa de ' + icBr(pd) + ' não cumprida; tratar a partir de ' + icBr(efP) + '.', efP, etapaProx, vari);
+    }
+    if (faltas >= 3) {
+      return resposta('revisar', 'Terceira promessa não cumprida. Alinhar a próxima ação com o Financeiro.', hj, null, vari);
+    }
+    if (faltas === 2) {
+      return resposta('agir', 'Conferir com o Financeiro e, se o saldo continuar em aberto, retomar a segunda promessa com mais objetividade.', hj, etapaProx, vari);
+    }
+    return resposta('agir', 'Conferir com o Financeiro e, se o saldo continuar em aberto, retomar a primeira promessa com cordialidade.', hj, etapaProx, vari);
+  }
+
+  // Régua regular: nunca pula etapas nem inventa contatos anteriores
+  if (prox > 5) {
+    return icR('revisar', 'Régua de cinco etapas concluída: decidir manualmente o próximo passo.', null, null, 'regua_concluida');
+  }
+
+  let alvo;
+  let limite = null;
+  if (prox === 1) {
+    alvo = icSomarUteis(venc, 2, fer);
+    limite = icSomarUteis(venc, 3, fer);
+  } else if (prox === 5) {
+    alvo = icMax(icSomarData(venc, 75), icSomarData(ultimo.acao, 1));
+    limite = util(icSomarData(venc, 90));
+  } else {
+    alvo = icSomarData(ultimo.acao, IC_INTERVALOS[prox]);
+  }
+
+  const ef = util(icMax(alvo, hj, piso));
+
+  if (prox === 5 && ef > limite) {
+    return icR('revisar', 'Janela da etapa 5 (dias 75 a 90) perdida: revisar o caso manualmente.', null, 5, 'janela_perdida');
+  }
+  if (ef > hj) {
+    return icR('aguardar', 'Próximo contato (etapa ' + prox + ') previsto para ' + icBr(ef) + '.', ef, prox, 'padrao');
+  }
+
+  let variante = 'padrao';
+  if (!ultimo && temRevisao && idade >= 75) variante = 'pos_revisao';
+  else if (prox === 1 && limite && hj > limite) variante = 'atrasado';
+  const ultimaResposta = regs.slice().reverse().find(r => ['contato','sem_resposta','vaga','promessa','parcial','retomar'].includes(r.tipo));
+  if (ultimaResposta?.tipo === 'sem_resposta' && (prox === 2 || prox === 3)) variante = 'silencio' + prox;
+  return icR('agir', prox === 4 && ultimaResposta?.tipo === 'sem_resposta'
+    ? 'Etapa 4. Avaliar e-mail ou ligação amigável para confirmar o interlocutor.'
+    : 'Conferir o saldo e preparar o contato da etapa ' + prox + '.', hj, prox, variante);
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { icSomarData, icDiaUtil, icProximoUtil, icSugerir };
+}
+const IC_NOMES_EVENTO = {
+  revisao: 'Revisão do histórico',
+  contato: 'Contato',
+  promessa: 'Promessa de pagamento',
+  vaga: 'Resposta vaga',
+  sem_resposta: 'Sem resposta',
+  comprovante: 'Cliente informou pagamento ou enviou comprovante',
+  irritacao: 'Cliente demonstrou irritação',
+  recusa: 'Cliente declarou que não vai pagar',
+  parcial: 'Proposta ou informação de pagamento parcial',
+  contestacao: 'Contestação',
+  pausa: 'Pausa',
+  retomar: 'Retomada',
+  encaminhamento: 'Encaminhamento',
+  avaliacao: 'Avaliação'
+};
+
+const IC_TIPOS_FORM = ['contato', 'promessa', 'vaga', 'sem_resposta', 'comprovante', 'contestacao', 'parcial', 'irritacao', 'recusa', 'pausa', 'retomar', 'encaminhamento', 'revisao'];
+
+function icEsc(v) {
+  const mapa = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (ch) { return mapa[ch]; });
+}
+
+function icData(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso === null || iso === undefined ? '' : iso));
+  return m ? m[3] + '/' + m[2] + '/' + m[1] : '—';
+}
+
+function icDinheiro(v) {
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+  if (!Number.isFinite(n)) return '—';
+  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function icNomeEvento(tipo) {
+  return Object.prototype.hasOwnProperty.call(IC_NOMES_EVENTO, tipo) ? IC_NOMES_EVENTO[tipo] : 'Evento não identificado';
+}
+
+
+function icFormHtml(caso, perfil, sugestao) {
+  const hoje = icEsc(crHojeSP()), limite = icEsc(caso.vencimento);
+  const tipos = ['','contato', ...IC_TIPOS_FORM.filter(t => t !== 'contato')];
+  if (perfil === 'socio' && caso.dias_atraso >= 120) tipos.push('avaliacao');
+  const nomes = [
+    'Contato 1','Contato 2','Contato 3','Contato 4','Contato 5',
+    '6ª cobrança','7ª cobrança','Notificação extrajudicial'
+  ];
+  return '<form aria-label="Registrar tratativa">'
+    + '<label>O que aconteceu?<select name="tipo" required>' + tipos.map(t => '<option value="' + t + '">'
+      + icEsc(t ? icNomeEvento(t) : 'Selecione uma opção') + '</option>').join('') + '</select></label>'
+    + '<label>Etapa<select name="etapa"><option value="">Selecione a etapa</option>'
+    + nomes.map((t,i) => '<option value="' + (i+1) + '"' + (sugestao.etapa === i+1 ? ' selected' : '') + '>' + icEsc(t) + '</option>').join('')
+    + '</select></label><label>Data da tratativa<input type="date" name="data_acao" required value="' + hoje + '" max="' + hoje + '" min="' + limite + '"></label>'
+    + '<label>Data prometida ou de retorno<input type="date" name="data_retorno"></label>'
+    + '<label>Canal<select name="canal"><option value="">Selecione, se aplicável</option><option>WhatsApp</option><option>E-mail</option><option>Telefone</option><option>Presencial</option><option>Outro</option></select></label>'
+    + '<label>Observação<textarea name="nota" rows="3" maxlength="1000" placeholder="Registre o que foi conversado e o próximo passo"></textarea></label>'
+    + '<div><button class="btn" type="submit">Registrar tratativa</button></div></form>';
+}
+(() => {
+  const raiz = document.getElementById('inadimplencia');
+  const lista = document.getElementById('icLista');
+  const detalhe = document.getElementById('icDetalhe');
+  const estado = document.getElementById('icEstado');
+  const busca = document.getElementById('icBusca');
+  const resolvidos = document.getElementById('icResolvidos');
+  let sequencia = 0, abertura = 0, contexto = null, casos = [], selecionado = null, pendencia = null;
+
+  function limpar() {
+    ++sequencia;
+    ++abertura;
+    contexto = null;
+    casos = [];
+    selecionado = null;
+    pendencia = null;
+    lista.replaceChildren();
+    detalhe.replaceChildren();
+    estado.textContent = '';
+    busca.value = '';
+    resolvidos.checked = false;
+  }
+  function vigente(c) {
+    return !!c && c === contexto && c.seq === sequencia && raiz.classList.contains('active')
+      && voPerfil() === c.perfil && crEpoch() === c.epoca && currentUser?.id === c.uid;
+  }
+  function dia() { return crHojeSP(); }
+  function normal(txt) { return String(txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  async function rpc(nome, args) {
+    const r = await crComTempo(supabaseClient.rpc(nome, args));
+    if (!r || r.error) throw new Error(r?.error?.message || 'Leitura indisponível');
+    return r.data;
+  }
+  async function paginar(c, nome, args, vm = () => vigente(c)) {
+    const linhas = [];
+    for (let p_offset = 0; p_offset < 10000; p_offset += 100) {
+      if (!vm()) return null;
+      const pagina = await rpc(nome, { p_perfil: c.perfil, ...args, p_offset });
+      if (!vm()) return null;
+      if (!Array.isArray(pagina)) throw new Error('Resposta incompleta');
+      linhas.push(...pagina);
+      if (pagina.length < 100) return linhas;
+    }
+    throw new Error('Volume acima do limite da consulta');
+  }
+  async function carregar() {
+    const perfil = voPerfil();
+    if (!['socio','financeiro','atendimento'].includes(perfil) || !raiz.classList.contains('active')) {
+      limpar();
+      return;
+    }
+    const c = contexto = { seq: ++sequencia, perfil, uid: currentUser.id, epoca: crEpoch() };
+    selecionado = null;
+    ++abertura;
+    casos = [];
+    estado.textContent = 'Lendo pendências…';
+    lista.replaceChildren();
+    detalhe.replaceChildren();
+    try {
+      const dados = await paginar(c, 'inadimplencia_listar', { p_resolvidos: resolvidos.checked });
+      if (!vigente(c) || !dados) return;
+      casos = dados;
+      estado.textContent = '';
+      pintarLista();
+    } catch (_erro) {
+      if (vigente(c)) estado.textContent = 'Não foi possível ler a lista. Use Atualizar para tentar de novo.';
+    }
+  }
+  function pintarLista() {
+    if (!vigente(contexto)) return;
+    if (estado.textContent) return;
+    const termo = normal(busca.value.trim());
+    const grupos = new Map();
+    for (const caso of casos) {
+      if (termo && !normal([caso.cliente,caso.os,caso.titulo].join(' ')).includes(termo)) continue;
+      const id = caso.cliente_id || caso.projeto_id;
+      if (!grupos.has(id)) grupos.set(id, { nome: caso.cliente, linhas: [] });
+      grupos.get(id).linhas.push(caso);
+    }
+    if (!grupos.size) {
+      lista.innerHTML = '<p class="muted">' + (termo ? 'Nenhuma parcela encontrada para esta busca.' : resolvidos.checked ? 'Nenhum caso com histórico fora da fila.' : 'Nenhuma parcela vencida com saldo em aberto.') + '</p>';
+      return;
+    }
+    lista.innerHTML = Array.from(grupos.values(), grupo => '<div class="card ic-grupo"><h3>' + icEsc(grupo.nome) + '</h3>'
+      + grupo.linhas.map(caso => '<button type="button" class="ic-linha" data-ic="abrir" data-parcela="' + icEsc(caso.id) + '">'
+       + '<span><b>' + icEsc(caso.os) + ' · Parcela ' + icEsc(caso.parcela) + '</b><span class="ic-rotulo">' + icEsc(caso.titulo) + '</span></span>'
+       + '<span>' + icEsc(icData(caso.vencimento)) + '<span class="ic-rotulo">' + (caso.aberto ? icEsc(caso.dias_atraso) + ' dia(s) de atraso' : 'Fora da fila') + ' · ' + icEsc(caso.atendimento || 'Sem atendimento') + '</span></span>'
+       + '<span><b>' + icEsc(icDinheiro(caso.saldo)) + '</b><span class="ic-rotulo">Saldo da parcela</span></span></button>').join('') + '</div>').join('');
+  }
+  function textoModelo(modelo, caso, sugestao) {
+    const descricao = [caso.titulo, caso.os].filter(Boolean).join(' — ');
+    const valores = { '[Cliente]': caso.cliente, '[Serviço/OS]': descricao, '[serviço]': descricao,
+      '[Data]': icData(caso.vencimento), '[Valor]': icDinheiro(caso.saldo),
+      '[Data prometida]': sugestao?.dataPromessa ? icData(sugestao.dataPromessa) : '[Data prometida]' };
+    return modelo.replace(/\[(?:Cliente|Serviço\/OS|serviço|Data|Valor|Data prometida)\]/g, k => valores[k] || k);
+  }
+  function campoModelo(id, texto) {
+    return '<label for="' + id + '">Rascunho para revisar</label><textarea id="' + id
+      + '" class="ic-texto" rows="7">' + icEsc(texto) + '</textarea><div class="ic-acoes">'
+      + '<button type="button" class="btn secondary" data-ic="copiar" data-alvo="' + id + '">Copiar texto</button></div>';
+  }
+  function modeloRegular(caso, sugestao) {
+    if (sugestao.estado !== 'agir') return '';
+    if (caso.agencia && ['promessa1','promessa2'].includes(sugestao.variante)) return IC_MODELOS.promessaAgencia;
+    const agencia = !!caso.agencia;
+    const etapa = sugestao.etapa || 1;
+    if (agencia) return IC_MODELOS.agencia[etapa] || '';
+    return IC_MODELOS[sugestao.variante] || IC_MODELOS.direto[etapa] || '';
+  }
+  function pintarDetalhe(c, caso, eventos, avancados, levarFoco) {
+    const sugestao = icSugerir(caso, eventos, dia());
+    const modelo = modeloRegular(caso, sugestao);
+    const saida = '<p class="muted">Caso fora da fila. O histórico continua disponível para consulta.</p>';
+    const ref = ['socio','financeiro'].includes(c.perfil)
+      ? '<button type="button" class="btn secondary" data-ic="financeiro">Abrir Contas a Receber</button>'
+      : '<button type="button" class="btn secondary" data-ic="projeto">Abrir OS</button>';
+    const aval = c.perfil === 'socio' && avancados.some(m => caso.dias_atraso >= m.dias)
+      ? '<details><summary>Avaliação dos sócios</summary><p class="muted">Confira o histórico e os documentos antes de decidir. Os modelos são rascunhos para avaliação.</p>'
+        + avancados.filter(m => caso.dias_atraso >= m.dias).map(m => '<details><summary>' + icEsc(m.rotulo) + '</summary>'
+          + campoModelo('icModelo' + m.etapa, textoModelo(m.texto, caso, null)) + '</details>').join('') + '</details>' : '';
+    detalhe.innerHTML = '<div class="card"><div class="ic-cab"><h2>' + icEsc(caso.cliente) + ' · ' + icEsc(caso.os) + '</h2>'
+      + '<button type="button" class="btn secondary" data-ic="fechar">Fechar detalhes</button></div>'
+      + '<p>' + icEsc(caso.titulo) + ' · Parcela ' + icEsc(caso.parcela) + (caso.agencia ? ' · Agência ' + icEsc(caso.agencia) : '') + '</p>'
+      + '<div class="ic-valores"><span><span class="ic-rotulo">Vencimento combinado</span>' + icEsc(icData(caso.vencimento))
+      + '</span><span><span class="ic-rotulo">Saldo da parcela</span>' + icEsc(icDinheiro(caso.saldo))
+      + '</span><span><span class="ic-rotulo">Recebido</span>' + icEsc(icDinheiro(caso.valor_recebido))
+      + '</span><span><span class="ic-rotulo">Atendimento</span>' + icEsc(caso.atendimento || 'Sem responsável') + '</span></div>'
+      + (caso.aberto ? '<div class="ic-plano"><b>Próxima ação sugerida</b><div>' + icEsc(sugestao.texto)
+        + (sugestao.data ? ' · ' + icEsc(icData(sugestao.data)) : '') + '</div></div>' : saida)
+      + '<div class="ic-acoes">' + ref + '</div><p id="icDetalheEstado" role="status"></p>'
+      + (modelo ? '<details><summary>Texto sugerido</summary>' + campoModelo('icModeloRegular', textoModelo(modelo, caso, sugestao))
+        + (caso.agencia && [4,5].includes(sugestao.etapa) ? '<p><label><input type="checkbox" id="icFornecedores" data-etapa="' + sugestao.etapa + '"> Fornecedores realmente aguardam pagamento e já cobraram a ZIP</label></p>' : '')
+        + '</details>' : '')
+      + (caso.aberto ? aval + '<details id="icRegistrarBox"><summary>Registrar tratativa</summary>'
+        + icFormHtml(caso, c.perfil, sugestao) + '</details>' : '')
+      + '<h3>Histórico da cobrança</h3>' + (eventos.length
+        ? '<ol class="ic-historico">' + eventos.slice().reverse().map(e => '<li><b>' + icEsc(icNomeEvento(e.tipo)) + (e.etapa ? ' · Etapa '+icEsc(e.etapa) : '') + '</b> · '
+          + icEsc(icData(e.data_acao)) + ' · ' + icEsc(e.autor || 'Responsável') + (e.canal ? ' · ' + icEsc(e.canal) : '')
+          + (e.data_retorno ? '<span class="ic-rotulo">Data de retorno: ' + icEsc(icData(e.data_retorno)) + '</span>' : '')
+          + (e.nota ? '<p>' + icEsc(e.nota) + '</p>' : '') + '</li>').join('') + '</ol>'
+        : '<p class="muted">Nenhuma tratativa registrada.</p>') + '</div>';
+    if (caso.aberto) ajustarCampos(detalhe.querySelector('form'), caso, c.perfil);
+    if (sugestao.estado === 'agir' && sugestao.data) detalhe.querySelector('.ic-plano').insertAdjacentHTML('beforeend','<small>Confira feriados locais antes de entrar em contato.</small>');
+    if (levarFoco) { detalhe.focus({preventScroll:true}); detalhe.scrollIntoView({block:'nearest'}); }
+  }
+  async function abrir(caso, levarFoco = true, aviso = '') {
+    const c = contexto, seq = ++abertura;
+    const ok = () => vigente(c) && seq === abertura;
+    selecionado = caso;
+    detalhe.textContent = 'Lendo histórico da cobrança…';
+    try {
+      const eventos = await paginar(c, 'inadimplencia_historico', { p_recebimento: caso.id }, ok);
+      if (!ok() || !eventos) return;
+      const avancados = c.perfil === 'socio' && caso.aberto && caso.dias_atraso >= 120
+        ? await rpc('inadimplencia_modelos_revisao', { p_perfil: c.perfil, p_recebimento: caso.id }) : [];
+      if (!ok()) return;
+      pintarDetalhe(c, caso, eventos.reverse(), avancados, levarFoco);
+      if (aviso) document.getElementById('icDetalheEstado').textContent = aviso;
+    } catch (_erro) {
+      if (ok()) detalhe.textContent = 'Não foi possível ler o histórico. Selecione a parcela novamente.';
+    }
+  }
+  function ajustarCampos(form, caso, perfil) {
+    if (!form) return;
+    const tipo = form.elements.tipo.value;
+    const etapa = form.elements.etapa;
+    const retorno = form.elements.data_retorno;
+    etapa.closest('label').hidden = !['contato','avaliacao'].includes(tipo);
+    etapa.disabled = etapa.closest('label').hidden;
+    for (const op of etapa.options) {
+      const n = Number(op.value);
+      op.hidden = !!n && (tipo === 'contato' ? n > 5 : n < 6 || perfil !== 'socio' || caso.dias_atraso < [120,150,210][n-6]);
+      op.disabled = op.hidden;
+    }
+    if (etapa.selectedOptions[0]?.disabled) etapa.value = '';
+    etapa.required = !etapa.disabled;
+    retorno.closest('label').hidden = !['pausa','promessa','contestacao','comprovante','encaminhamento'].includes(tipo);
+    retorno.disabled = retorno.closest('label').hidden;
+    retorno.required = tipo === 'promessa';
+    retorno.min = form.elements.data_acao.value;
+    form.elements.canal.closest('label').hidden = !['contato','promessa','vaga','sem_resposta','comprovante','contestacao','parcial','irritacao','recusa'].includes(tipo);
+    form.elements.canal.disabled = form.elements.canal.closest('label').hidden;
+    form.elements.nota.required = ['avaliacao','encaminhamento','revisao'].includes(tipo);
+  }
+  async function salvar(form) {
+    const c = contexto, caso = selecionado, seq = abertura;
+    if (!vigente(c) || !caso?.aberto || form.dataset.salvando) return;
+    const f = new FormData(form);
+    const args = { p_perfil: c.perfil, p_recebimento: caso.id, p_tipo: f.get('tipo'),
+      p_etapa: Number(f.get('etapa')) || null, p_data_acao: f.get('data_acao'), p_data_retorno: f.get('data_retorno') || null,
+      p_nota: String(f.get('nota') || '').trim(), p_canal: f.get('canal') || null };
+    const assinatura = JSON.stringify(args);
+    if (!pendencia || pendencia.assinatura !== assinatura) pendencia = { assinatura, id: crypto.randomUUID() };
+    form.dataset.salvando = 'sim';
+    const botao = form.querySelector('[type=submit]');
+    botao.disabled = true;
+    const msg = document.getElementById('icDetalheEstado');
+    msg.textContent = 'Registrando tratativa…';
+    try {
+      await rpc('inadimplencia_registrar', { ...args, p_id: pendencia.id });
+      if (!vigente(c) || seq !== abertura) return;
+      pendencia = null;
+      await abrir(caso, false, 'Tratativa registrada.');
+    } catch (erro) {
+      if (vigente(c) && seq === abertura) msg.textContent = (erro.message || 'Não foi possível concluir.') + ' No caso de falha de conexão, tente novamente com os mesmos campos.';
+    } finally {
+      delete form.dataset.salvando;
+      botao.disabled = false;
+    }
+  }
+  raiz.addEventListener('click', async (e) => {
+    const botao = e.target.closest('button[data-ic]');
+    if (!botao) return;
+    const acao = botao.dataset.ic;
+    if (acao === 'atualizar') return carregar();
+    if (!vigente(contexto)) return;
+    if (acao === 'abrir') {
+      const caso = casos.find(c => c.id === botao.dataset.parcela);
+      if (caso) abrir(caso);
+    } else if (acao === 'fechar') {
+      const id = selecionado?.id;
+      ++abertura; selecionado = null; detalhe.replaceChildren();
+      Array.from(lista.querySelectorAll('button')).find(b => b.dataset.parcela === id)?.focus();
+    } else if (acao === 'financeiro' && selecionado && foPode()) {
+      voAbrirReceber(selecionado.os);
+    } else if (acao === 'projeto' && selecionado && voDestinoAcessivel('projeto')) {
+      voAbrirProjeto(selecionado.projeto_id);
+    } else if (acao === 'copiar') {
+      const campo = document.getElementById(botao.dataset.alvo);
+      if (!campo || !detalhe.contains(campo)) return;
+      try { await navigator.clipboard.writeText(campo.value); }
+      catch (_erro) { campo.focus(); campo.select(); return; }
+      if (vigente(contexto) && detalhe.contains(botao)) document.getElementById('icDetalheEstado').textContent = 'Texto copiado.';
+    }
+  });
+  raiz.addEventListener('submit', e => { if (detalhe.contains(e.target)) { e.preventDefault(); salvar(e.target); } });
+  raiz.addEventListener('change', e => {
+    if (e.target === resolvidos) carregar();
+    if (e.target.id === 'icFornecedores' && selecionado && vigente(contexto)) {
+      const campo = document.getElementById('icModeloRegular');
+      const etapa = Number(e.target.dataset.etapa);
+      if (campo && [4,5].includes(etapa)) campo.value = textoModelo((e.target.checked ? IC_MODELOS.agenciaConfirmada : IC_MODELOS.agencia)[etapa], selecionado, null);
+    }
+    if (e.target.form && detalhe.contains(e.target.form)) ajustarCampos(e.target.form, selecionado, contexto?.perfil);
+  });
+  busca.addEventListener('input', pintarLista);
+  const mostrar = show;
+  show = function(id, botao) {
+    if (id === 'inadimplencia' && !['socio','financeiro','atendimento'].includes(voPerfil())) return;
+    if (contexto && (id !== 'inadimplencia' || !vigente(contexto))) limpar();
+    const r = mostrar.apply(this, arguments);
+    if (id === 'inadimplencia') carregar();
+    return r;
+  };
+  const aplicar = applyProfile;
+  applyProfile = function() {
+    if (contexto && !vigente(contexto)) limpar();
+    return aplicar.apply(this, arguments);
+  };
+  const limparVisao = limparVisaoGeralRealPorAuth;
+  limparVisaoGeralRealPorAuth = function() { limpar(); return limparVisao.apply(this, arguments); };
+})();
+</script>
 </body>
 </html>

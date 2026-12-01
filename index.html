@@ -160,7 +160,12 @@ html:not([data-co91-modelos="visivel"]) [data-co91-modelo]{display:none!importan
 .c-editor-conteudo:empty:before{content:'Clique aqui e comece a escrever o contrato, ou escolha um modelo acima.';color:#9ca3af}
 @media(max-width:760px){.c-editor-viewport{height:480px;padding:10px}}
 /* ═══════════ V7.14.7 — Editor de direito de imagem (reaproveita .c-editor-* / .c-toolbar) ═══════════ */
-.di-editor-conteudo.c-editor-conteudo:empty:before{content:'Clique em “Aplicar preset” na barra acima para gerar o termo, ou escreva diretamente aqui.';color:#9ca3af}
+#modalDireitoImagemFull{padding:8px}
+#modalDireitoImagemFull .modalbox{height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:none;min-width:0;display:flex;flex-direction:column}
+#modalDireitoImagemFull .modalbox>*{flex-shrink:0}
+#modalDireitoImagemFull #direitoImagemEditorViewport{height:auto;min-height:120px;flex:1 1 auto}
+#modalDireitoImagemFull .modalbox>div:last-child>div{flex-wrap:wrap}
+.di-editor-conteudo.c-editor-conteudo:empty:before{content:'Edite o texto do termo aqui.';color:#9ca3af}
 .di-card-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;background:#fff}
 .di-card-item .di-tit{font-weight:700;font-size:14px;color:#1e3a5f}
 .di-card-item .di-meta{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
@@ -1006,7 +1011,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.7.8 · Texto no Cronograma</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.8.0 · Termo de Imagem</div>
 </aside>
 
 <main class="main">
@@ -3220,18 +3225,13 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
 
 <!-- Barra de controles do editor visual (mesma experiência do contrato) -->
 <div class="c-toolbar">
- <div class="c-group"><label>Preset</label>
-  <select id="direitoImagemEditorTemplateSelect" style="min-width:200px">
-   <option value="">Nenhum (texto atual)</option>
-  </select></div>
- <button type="button" class="c-tbtn" onclick="aplicarPresetDireitoImagem()">Aplicar preset</button>
- <span class="c-sep"></span>
  <div class="c-group"><label>Fonte</label>
   <select id="direitoImagemLayoutFonte" onchange="direitoImagemLayoutAlterado()">
    <option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option>
   </select></div>
  <div class="c-group"><label>Espaçamento</label>
   <select id="direitoImagemLayoutEntrelinhas" onchange="direitoImagemLayoutAlterado()">
+   <option value="1.2">Termo A4</option>
    <option value="1.35">Compacto</option><option value="1.6">Normal</option><option value="1.85">Confortável</option>
   </select></div>
  <div class="c-group"><label>Margem</label>
@@ -3243,15 +3243,11 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
    <option value="esquerda">Esquerda</option><option value="justificado">Justificado</option>
   </select></div>
  <button type="button" class="c-tbtn" style="font-weight:800" title="Negrito" onmousedown="event.preventDefault()" onclick="direitoImagemExecFormato('bold')">B</button>
- <span class="c-sep"></span>
- <input type="file" id="direitoImagemCabecalhoInput" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="direitoImagemUploadCabecalho(this)">
- <button type="button" class="c-tbtn" onclick="document.getElementById('direitoImagemCabecalhoInput').click()">🖼️ Enviar cabeçalho</button>
- <button type="button" class="c-tbtn c-danger" onclick="direitoImagemRemoverCabecalho()">Remover cabeçalho</button>
- <span id="direitoImagemCabecalhoNome" style="display:none"></span>
 </div>
 
 <!-- Área única de edição visual (a folha A4 é o editor) -->
 <div id="direitoImagemEditorViewport" class="c-editor-viewport">
+ <style id="direitoImagemEstiloFolha"></style>
  <div id="direitoImagemEditorFolha" class="c-editor-page">
   <div id="direitoImagemEditorCabecalho" class="c-editor-cabecalho"></div>
   <div id="direitoImagemEditorConteudo" class="c-editor-conteudo di-editor-conteudo" contenteditable="true" spellcheck="false"></div>
@@ -29122,8 +29118,12 @@ function direitoImagemAtualizarEditorLayout(){
  var folha=document.getElementById('direitoImagemEditorFolha');
  var conteudo=document.getElementById('direitoImagemEditorConteudo');
  var marg=CONTRATO_MARGENS_MM[layout.margem]||25;
- if(folha)folha.style.padding=marg+'mm';
+ var m=document.getElementById('modalDireitoImagemFull');
+ var v5=m&&m.dataset.templateNome===DI_MODELO_V5;
+ if(folha)folha.style.padding=v5?'0':marg+'mm';
+ if(conteudo&&v5){conteudo.style.cssText=direitoImagemEstiloCorpoV5(layout)+';min-height:0';return;}
  if(conteudo){
+  conteudo.style.padding='';
   conteudo.style.fontSize=layout.fonte+'pt';
   conteudo.style.lineHeight=layout.entrelinhas;
   conteudo.style.textAlign=(layout.alinhamento==='justificado')?'justify':'left';
@@ -29132,6 +29132,15 @@ function direitoImagemAtualizarEditorLayout(){
 function direitoImagemAtualizarCabecalhoNoEditor(){
  var cab=document.getElementById('direitoImagemEditorCabecalho');
  if(!cab)return;
+ var m=document.getElementById('modalDireitoImagemFull');
+ var folha=document.getElementById('direitoImagemEditorFolha');
+ var corpo=document.getElementById('direitoImagemEditorConteudo');
+ var estilo=document.getElementById('direitoImagemEstiloFolha');
+ var v5=m&&m.dataset.templateNome===DI_MODELO_V5;
+ if(folha)folha.classList.toggle('di-folha',!!v5);
+ if(corpo)corpo.classList.toggle('di-corpo',!!v5);
+ cab.className=v5?'di-timbre':'c-editor-cabecalho';
+ if(v5){if(estilo)estilo.textContent=direitoImagemCssV5().split('@page')[0];cab.innerHTML=direitoImagemTimbreV5(m.dataset.os);return;}
  if(direitoImagemCabecalhoTmp.dataUrl){cab.innerHTML='<img src="'+pjEsc(direitoImagemCabecalhoTmp.dataUrl)+'" alt="cabeçalho">';}
  else{cab.innerHTML='';}
 }
@@ -29209,40 +29218,95 @@ function direitoImagemPrepararTopo(p,os){
  }
 }
 
-// ---- Criar novo termo (abre modal + aplica preset padrão automaticamente) ----
-function criarNovoDireitoImagem(os){
- var p=projects.find(function(x){return x[0]===os;});
+
+const DI_MODELO_V5 = 'Modelo padrão v5';
+const DI_TITULO_V5 = 'Termo de autorização de uso de imagem, voz e nome';
+const DI_CLAUSULAS_V5 = [
+  [
+    "1. Autorização.",
+    "Autorizo livre e expressamente a ZIPMÍDIA – SERVIÇOS DE PRODUÇÃO AUDIOVISUAL LTDA (ZIP FILMES), CNPJ 07.473.162/0001-96, sediada na Alameda Olívio Bregalda, 275, 3º andar, Varginha/MG, o cliente e a agência acima identificados e os prestadores envolvidos a captar, armazenar, editar, reproduzir e divulgar minha imagem, voz, nome e depoimentos captados em fotos, vídeos e áudios deste projeto."
+  ],
+  [
+    "2. Finalidade e abrangência.",
+    "Autorização não exclusiva, no Brasil e no exterior, por prazo indeterminado, sem limite de período de campanha ou número de veiculações, inserções, reexibições e republicações, para produzir e divulgar vídeos, fotos e demais peças publicitárias e institucionais deste e de outros projetos do cliente identificado em qualquer mídia ou formato, físico ou digital, atual ou futuro, incluindo TV aberta e por assinatura, rádio, cinema, internet, sites, redes sociais (YouTube, Instagram, Facebook, TikTok e outras), streaming, impressos (jornais, revistas, panfletos, folders e cartazes), outdoors, painéis digitais e de LED, mobiliário urbano, eventos, portfólios dos autorizados, inclusive da ZIP FILMES (peças já divulgadas), anúncios e mídia paga, observadas as finalidades aqui autorizadas e a legislação."
+  ],
+  [
+    "3. Edição e utilização.",
+    "O material poderá ser cortado, adaptado, legendado, sonorizado e combinado com outros conteúdos em diferentes formatos e versões, sem renovação da autorização ou nova aprovação a cada uso autorizado. É vedado o uso ilícito, ofensivo ou enganoso. Não há obrigação de publicação."
+  ],
+  [
+    "4. Remuneração.",
+    "Autorização gratuita, salvo remuneração previamente ajustada por escrito, sem pagamentos adicionais por reproduções ou veiculações nos limites deste termo."
+  ],
+  [
+    "5. Dados pessoais e desistência.",
+    "Os dados deste termo serão usados para identificação, comprovação da autorização e gestão do projeto, com compartilhamento necessário entre os envolvidos. Conforme a LGPD, posso solicitar gratuitamente acesso, correção, eliminação e revogação do consentimento em www.zipfilmes.com.br/contato. A revogação não torna ilícitos os usos anteriores regulares; os usos posteriores e pedidos de retirada, inclusive de materiais já distribuídos, seguirão a lei. Os dados serão guardados apenas pelo tempo necessário às finalidades autorizadas, obrigações legais e defesa de direitos."
+  ],
+  [
+    "6. Declaração.",
+    "Declaro ter 18 anos ou mais, ter lido e compreendido este termo e concordar voluntariamente com suas condições."
+  ]
+];
+
+function direitoImagemDatasV5(texto){
+ var datas=texto.split(', '), primeira=/^(\d{2})(\/\d{2}\/\d{4})$/.exec(datas[0]);
+ if(!primeira||datas.length<2)return texto;
+ var inicio=Number(primeira[1]);
+ var consecutivas=datas.every(function(dia,i){return dia===String(inicio+i).padStart(2,'0')+primeira[2];});
+ return consecutivas?primeira[1]+' a '+datas[datas.length-1]:texto;
+}
+function direitoImagemCorpoV5(p){
+ var dados=getDadosDireitoImagem(p);
+ var valor=function(chave){return pjEsc(dados['{{'+chave+'}}']);};
+ return '<p><strong>PROJETO:</strong> '+valor('PROJETO')+' | <strong>OS:</strong> '+valor('OS')
+  +'<br><strong>CLIENTE:</strong> '+valor('CLIENTE')+' | <strong>AGÊNCIA:</strong> '+valor('AGENCIA')
+  +'<br><strong>GRAVAÇÃO:</strong> '+pjEsc(direitoImagemDatasV5(dados['{{DATA_GRAVACAO}}']))+' – '+valor('LOCAL_GRAVACAO')+'</p>'
+  +'<p><strong>Nome completo:</strong> ________________________________________________________________</p>'
+  +'<p><strong>CPF:</strong> _____________________________ &nbsp; <strong>Telefone (opcional):</strong> ________________________</p>'
+  +'<p><strong>Endereço (opcional):</strong> ____________________________________________________________</p>'
+  +DI_CLAUSULAS_V5.map(function(c){return '<p><strong>'+pjEsc(c[0])+'</strong> '+pjEsc(c[1])+'</p>';}).join('')
+  +'<p><strong>Restrições específicas (se houver):</strong> _______________________________________________</p>'
+  +'<p style="text-align:center">Varginha/MG, ______ de __________________________ de __________.</p>'
+  +'<p style="text-align:center"><br>___________________________________________________________<br><strong>Assinatura do(a) autorizante</strong></p>';
+}
+function direitoImagemNovoNoProjeto(p,os){
  if(!p){alert('OS não encontrada.');return;}
- var modal=document.getElementById('modalDireitoImagemFull');if(!modal)return;
- var id='di_'+Date.now()+'_'+Math.floor(Math.random()*1000);
- modal.dataset.os=os;
- modal.dataset.docId=id;
- modal.dataset.novo='1';
- modal.dataset.alterado='0';
- modal.dataset.templateId='';
- modal.dataset.templateNome='';
- modal.dataset.titulo='Termo de direito de imagem — '+(p[1]||'Cliente')+' — '+os;
+ var m=document.getElementById('modalDireitoImagemFull');
+ var c=document.getElementById('direitoImagemEditorConteudo');
+ if(!m||!c)return;
+ Object.assign(m.dataset,{os:os,docId:'di_'+Date.now()+'_'+Math.floor(Math.random()*1000),
+  novo:'1',alterado:'0',templateId:'',templateNome:DI_MODELO_V5,titulo:DI_TITULO_V5+' — '+os});
  direitoImagemPrepararTopo(p,os);
- setDireitoImagemLayoutControls(direitoImagemLayoutDefault());
- popularSelectPresetsDireitoImagem();
- var conteudo=document.getElementById('direitoImagemEditorConteudo');
- if(conteudo){
-  conteudo.innerHTML='';
-  if(!conteudo.dataset.wired){
-   conteudo.addEventListener('input',direitoImagemEditorAlterado);
-   conteudo.addEventListener('paste',direitoImagemEditorPaste);
-   conteudo.dataset.wired='1';
-  }
- }
+ setDireitoImagemLayoutControls({fonte:11,entrelinhas:1.2,margem:'estreita',alinhamento:'esquerda'});
+ c.innerHTML=contratoHTMLSanitizar(direitoImagemCorpoV5(p));
+ direitoImagemVincularEditor(c);
  direitoImagemAtualizarCabecalhoNoEditor();
  direitoImagemAtualizarEditorLayout();
  openModal('modalDireitoImagemFull');
  var vp=document.getElementById('direitoImagemEditorViewport');if(vp)vp.scrollTop=0;
- // Aplica automaticamente o preset padrão em termo novo/vazio
- var sel=document.getElementById('direitoImagemEditorTemplateSelect');
- if(sel){ sel.value='di_padrao_zip'; aplicarPresetDireitoImagem(true); }
- modal.dataset.alterado='1';
- var aviso=document.getElementById('direitoImagemFullAvisoSalvar');if(aviso)aviso.style.display='inline';
+ direitoImagemEditorAlterado();
+}
+function direitoImagemVincularEditor(c){
+ if(c.dataset.wired)return;
+ c.addEventListener('input',direitoImagemEditorAlterado);
+ c.addEventListener('paste',direitoImagemEditorPaste);
+ c.dataset.wired='1';
+}
+function direitoImagemTimbreV5(os){
+ return coDocContratoCabs(os,null).cab1.replace('Contrato de prestação de serviços',DI_TITULO_V5);
+}
+function direitoImagemCssV5(){
+ return coDocEscoparCss(coDocCssBase(),'.di-timbre')+direitoImagemEstiloFolha()
+  +'.di-timbre .faixa-title{letter-spacing:1.2px}.di-timbre .faixa{gap:4mm}';
+}
+function direitoImagemEstiloCorpoV5(layout){
+ var marg=CONTRATO_MARGENS_MM[layout.margem]||15;
+ return 'font-size:'+layout.fonte+'pt;line-height:'+layout.entrelinhas+';text-align:'
+  +(layout.alinhamento==='justificado'?'justify':'left')+';padding:7mm '+marg+'mm 12mm';
+}
+
+function criarNovoDireitoImagem(os){
+ return direitoImagemNovoNoProjeto(projects.find(function(x){return x[0]===os;}),os);
 }
 
 // ---- Abrir termo já salvo (carrega conteúdo, NÃO reaplica preset) ----
@@ -29352,7 +29416,130 @@ function imprimirDireitoImagemDireto(os,docId){
  if(!doc){alert('Termo não encontrado.');return;}
  gerarImpressaoDireitoImagem(doc);
 }
+function direitoImagemEstiloFolha() {
+  return `
+.di-folha, .di-corpo, .di-corpo * { box-sizing: border-box; }
+.di-folha { width: 210mm; min-height: 297mm; background: #fff; color: #000; overflow: visible; }
+.di-corpo { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; overflow: visible; overflow-wrap: anywhere; white-space: normal; -webkit-user-select: text; user-select: text; }
+.di-corpo p { margin: 2mm 0; overflow-wrap: anywhere; }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  .di-folha { width: 210mm; height: 296.6mm; min-height: 0; margin: 0; box-shadow: none; overflow: visible; break-inside: avoid; page-break-inside: avoid; break-after: avoid; }
+  .di-corpo { box-shadow: none; overflow: visible; }
+  #diPrintErro { display: none !important; }
+}`;
+}
+
+async function direitoImagemPrepararImpressao() {
+  const ALTURA_ALVO_MM = 296.6;
+  const LARGURA_FOLHA_MM = 210;
+  const ZOOM_MIN = 0.75;
+  const FONTE_MIN_PT = 8;
+  const ITERACOES = 9;
+  const TOLERANCIA_PX = 0.5;
+
+  const folha = document.querySelector('.di-folha');
+  const timbre = folha && folha.querySelector('.di-timbre');
+  const corpo = folha && folha.querySelector('.di-corpo');
+
+  const antigo = document.getElementById('diPrintErro');
+  if (antigo) antigo.remove();
+
+  const mostrarErro = (msg) => {
+    const el = document.createElement('div');
+    el.id = 'diPrintErro';
+    el.setAttribute('role', 'alert');
+    el.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;' +
+      'max-width:90vw;padding:12px 16px;background:#fff3f3;color:#a00;border:2px solid #a00;' +
+      'border-radius:6px;font:14px/1.4 Arial,sans-serif;text-align:center;';
+    el.textContent = msg;
+    document.body.appendChild(el);
+  };
+
+  if (!folha || !timbre || !corpo) {
+    mostrarErro('Não foi possível preparar a impressão: estrutura do documento não encontrada.');
+    return false;
+  }
+
+  // O popup tem margem padrão no body, que empurraria o conteúdo para uma segunda página.
+  document.documentElement.style.margin = '0';
+  document.body.style.margin = '0';
+
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await Promise.all(Array.from(folha.querySelectorAll('img')).map((img) =>
+      img.complete ? null : new Promise((ok) => { img.onload = img.onerror = ok; })));
+  } catch (e) { /* segue com o que estiver carregado */ }
+
+  // Alvo em px derivado da largura real da folha de 210mm.
+  const larguraPx = folha.getBoundingClientRect().width;
+  const pxPorMm = larguraPx > 0 ? larguraPx / LARGURA_FOLHA_MM : 96 / 25.4;
+  const alvoPx = ALTURA_ALVO_MM * pxPorMm - TOLERANCIA_PX;
+
+  // Altura natural: do topo do timbre ao fim do corpo (inclui o padding inferior de 12mm).
+  const alturaConteudo = () => {
+    const t = timbre.getBoundingClientRect();
+    const c = corpo.getBoundingClientRect();
+    return c.bottom - t.top;
+  };
+  const cabe = (zoom) => {
+    corpo.style.zoom = zoom === 1 ? '' : String(zoom);
+    void corpo.offsetHeight; // força reflow
+    return alturaConteudo() <= alvoPx;
+  };
+
+  if (cabe(1)) {
+    window.print();
+    return true;
+  }
+
+  const fontePx = parseFloat(getComputedStyle(corpo).fontSize) || 16;
+  const zoomFonte = FONTE_MIN_PT / (fontePx * 0.75);
+  const zoomLimite = Math.max(ZOOM_MIN, zoomFonte);
+
+  if (zoomLimite >= 1 || !cabe(zoomLimite)) {
+    corpo.style.zoom = '';
+    mostrarErro('O documento é longo demais para caber em uma página A4 sem reduzir a fonte abaixo de 8pt. ' +
+      'Reduza o texto e tente imprimir novamente.');
+    return false;
+  }
+
+  // Busca binária monotônica: lo sempre cabe, hi sempre não cabe.
+  let lo = zoomLimite;
+  let hi = 1;
+  for (let i = 0; i < ITERACOES; i++) {
+    const meio = (lo + hi) / 2;
+    if (cabe(meio)) lo = meio; else hi = meio;
+  }
+  corpo.style.zoom = String(lo);
+  void corpo.offsetHeight;
+
+  if (alturaConteudo() > alvoPx) {
+    corpo.style.zoom = '';
+    mostrarErro('Não foi possível ajustar o documento em uma página A4. Reduza o texto e tente novamente.');
+    return false;
+  }
+
+  window.print();
+  return true;
+}
+
+function direitoImagemHtmlImpressaoV5(doc){
+ var corpo=contratoHTMLSanitizar(doc.html||'');
+ if(!contratoHTMLParaTexto(corpo).trim())return '';
+ return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+pjEsc(DI_TITULO_V5+' — '+(doc.os||''))
+  +'</title><style>'+direitoImagemCssV5()+'body{margin:0;background:#e5e7eb}</style></head><body>'
+  +'<p id="diPrintErro" hidden></p><main class="di-folha"><div class="di-timbre">'+direitoImagemTimbreV5(doc.os)
+  +'</div><div class="di-corpo" style="'+direitoImagemEstiloCorpoV5(getDireitoImagemLayout(doc))+'">'+corpo+'</div></main>'
+  +'<scr'+'ipt>window.addEventListener("load",'+String(direitoImagemPrepararImpressao)+');</scr'+'ipt></body></html>';
+}
 function gerarImpressaoDireitoImagem(doc){
+ if(doc.templateNome===DI_MODELO_V5){
+  var pagina=direitoImagemHtmlImpressaoV5(doc);
+  if(!pagina){alert('Não há conteúdo do termo para imprimir.');return;}
+  coDocAbrirJanela(pagina);
+  return;
+ }
  var layout=getDireitoImagemLayout(doc);
  var marg=CONTRATO_MARGENS_MM[layout.margem]||25;
  var align=layout.alinhamento==='justificado'?'justify':'left';
@@ -45145,39 +45332,11 @@ function opCriarEditores(projects){
    if(!w){alert('Popup bloqueado. Permita popups para este site.');return;}try{w.opener=null;}catch(_e){}
    w.document.open();w.document.write(html);w.document.close();
   }
-  function criarNovoDireitoImagem(os){
+
+  function criarNovoDireitoImagem(os,clienteReal){
    var p=projects.find(function(x){return x[0]===os;});
-   if(!p){alert('OS não encontrada.');return;}
-   var modal=document.getElementById('modalDireitoImagemFull');if(!modal)return;
-   var id='di_'+Date.now()+'_'+Math.floor(Math.random()*1000);
-   modal.dataset.os=os;
-   modal.dataset.docId=id;
-   modal.dataset.novo='1';
-   modal.dataset.alterado='0';
-   modal.dataset.templateId='';
-   modal.dataset.templateNome='';
-   modal.dataset.titulo='Termo de direito de imagem — '+(p[1]||'Cliente')+' — '+os;
-   direitoImagemPrepararTopo(p,os);
-   setDireitoImagemLayoutControls(direitoImagemLayoutDefault());
-   popularSelectPresetsDireitoImagem();
-   var conteudo=document.getElementById('direitoImagemEditorConteudo');
-   if(conteudo){
-    conteudo.innerHTML='';
-    if(!conteudo.dataset.wired){
-     conteudo.addEventListener('input',direitoImagemEditorAlterado);
-     conteudo.addEventListener('paste',direitoImagemEditorPaste);
-     conteudo.dataset.wired='1';
-    }
-   }
-   direitoImagemAtualizarCabecalhoNoEditor();
-   direitoImagemAtualizarEditorLayout();
-   openModal('modalDireitoImagemFull');
-   var vp=document.getElementById('direitoImagemEditorViewport');if(vp)vp.scrollTop=0;
-   // Aplica automaticamente o preset padrão em termo novo/vazio
-   var sel=document.getElementById('direitoImagemEditorTemplateSelect');
-   if(sel){ sel.value='di_padrao_zip'; aplicarPresetDireitoImagem(true); }
-   modal.dataset.alterado='1';
-   var aviso=document.getElementById('direitoImagemFullAvisoSalvar');if(aviso)aviso.style.display='inline';
+   if(p&&arguments.length>1){p=p.slice();p[1]=clienteReal;}
+   return direitoImagemNovoNoProjeto(p,os);
   }
   function abrirDireitoImagemEditor(os,docId){
    var p=projects.find(function(x){return x[0]===os;});
@@ -45919,13 +46078,10 @@ renderCardDireitosImagem = function(os){
 criarNovoDireitoImagem = function(os){
   if(opxEditorOcupado('di-salvar')){ opxMsg('di', 'aviso', 'Aguarde a gravação do termo em andamento.'); return; }
   var g = opxDiGate(os, true, 'di'); if(!g) return;
-  var t = opx().tpls; if(t.st !== 'ok'){ opxMsg('di', 'aviso', 'Não foi possível ler os presets agora. Use Atualizar.'); return; }
   var F = opxEditores(g.l), a = window.alert; window.alert = opxAviso;
-  try { F.criarNovoDireitoImagem(os); } finally { window.alert = a; }
+  try { F.criarNovoDireitoImagem(os, opxClienteNome(g.l)); } finally { window.alert = a; }
   var m = pjDom('modalDireitoImagemFull'); if(!m) return;
   m.dataset.docId = opxNovoUuid(); m.dataset.versao = ''; m.dataset.novo = '1';
-  var padrao = t.lista.filter(function(x){ return x.nome === OPX_TPL_PADRAO; })[0], sel = pjDom('direitoImagemEditorTemplateSelect');
-  if(padrao && sel){ sel.value = padrao.id; F.aplicarPresetDireitoImagem(true); }
   m.dataset.alterado = '1'; var av = pjDom('direitoImagemFullAvisoSalvar'); if(av) av.style.display = 'inline';
   if(!opxClienteNome(g.l)){ m.dataset.titulo = 'Termo de direito de imagem — ' + os; var lc = pjDom('direitoImagemEditorLinha'); if(lc) lc.textContent = (g.l.titulo || '') + ' • ' + hoje(); }   // sem cliente autorizado: nada de título no lugar do nome
   opxDiBloquear(false); opxDiCaixa(); opxMsg('diEd', 'aviso', opxClienteAviso(g.l)); opxDiStatus('✍️ Em edição');

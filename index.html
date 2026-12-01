@@ -1118,7 +1118,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.9.1 · Ícone de Inadimplência</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.9.2 · Régua de Cobrança</div>
 </aside>
 
 <main class="main">
@@ -2242,11 +2242,10 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
 </section>
 
 <section id="inadimplencia" class="section">
-  <div class="ic-cab"><h1>Inadimplência</h1><button type="button" class="btn secondary" data-ic="atualizar">Atualizar</button></div>
+  <div class="ic-cab"><h1><span aria-hidden="true">⚠️</span> Inadimplência</h1><button type="button" class="btn secondary" data-ic="atualizar">Atualizar</button></div>
   <p class="muted">Acompanhe as tratativas. Recebimentos e alterações da OS são feitos nas telas de origem.</p>
   <div class="ic-filtros">
     <label>Cliente ou OS<input type="search" id="icBusca" placeholder="Buscar cliente ou OS"></label>
-    <label class="ic-caixa"><input type="checkbox" id="icResolvidos"> Ver casos com histórico fora da fila</label>
   </div>
   <div id="icEstado" role="status" aria-live="polite"></div>
   <div id="icLista"></div>
@@ -54790,8 +54789,8 @@ function icFormHtml(caso, perfil, sugestao) {
     + nomes.map((t,i) => '<option value="' + (i+1) + '"' + (sugestao.etapa === i+1 ? ' selected' : '') + '>' + icEsc(t) + '</option>').join('')
     + '</select></label><label>Data da tratativa<input type="date" name="data_acao" required value="' + hoje + '" max="' + hoje + '" min="' + limite + '"></label>'
     + '<label>Data prometida ou de retorno<input type="date" name="data_retorno"></label>'
-    + '<label>Canal<select name="canal"><option value="">Selecione, se aplicável</option><option>WhatsApp</option><option>E-mail</option><option>Telefone</option><option>Presencial</option><option>Outro</option></select></label>'
-    + '<label>Observação<textarea name="nota" rows="3" maxlength="1000" placeholder="Registre o que foi conversado e o próximo passo"></textarea></label>'
+    + '<label>Canal<select name="canal"><option value="">Selecione o canal</option><option>WhatsApp</option><option>E-mail</option><option>Telefone</option><option>Presencial</option><option>Outro</option></select></label>'
+    + '<label>Observação<textarea name="nota" required rows="3" maxlength="1000" placeholder="Registre o que foi conversado e o próximo passo"></textarea></label>'
     + '<div><button class="btn" type="submit">Registrar tratativa</button></div></form>';
 }
 (() => {
@@ -54800,7 +54799,6 @@ function icFormHtml(caso, perfil, sugestao) {
   const detalhe = document.getElementById('icDetalhe');
   const estado = document.getElementById('icEstado');
   const busca = document.getElementById('icBusca');
-  const resolvidos = document.getElementById('icResolvidos');
   let sequencia = 0, abertura = 0, contexto = null, casos = [], selecionado = null, pendencia = null;
 
   function limpar() {
@@ -54814,7 +54812,6 @@ function icFormHtml(caso, perfil, sugestao) {
     detalhe.replaceChildren();
     estado.textContent = '';
     busca.value = '';
-    resolvidos.checked = false;
   }
   function vigente(c) {
     return !!c && c === contexto && c.seq === sequencia && raiz.classList.contains('active')
@@ -54853,7 +54850,7 @@ function icFormHtml(caso, perfil, sugestao) {
     lista.replaceChildren();
     detalhe.replaceChildren();
     try {
-      const dados = await paginar(c, 'inadimplencia_listar', { p_resolvidos: resolvidos.checked });
+      const dados = await paginar(c, 'inadimplencia_listar', { p_resolvidos: false });
       if (!vigente(c) || !dados) return;
       casos = dados;
       estado.textContent = '';
@@ -54863,25 +54860,54 @@ function icFormHtml(caso, perfil, sugestao) {
     }
   }
   function pintarLista() {
-    if (!vigente(contexto)) return;
-    if (estado.textContent) return;
-    const termo = normal(busca.value.trim());
-    const grupos = new Map();
-    for (const caso of casos) {
-      if (termo && !normal([caso.cliente,caso.os,caso.titulo].join(' ')).includes(termo)) continue;
-      const id = caso.cliente_id || caso.projeto_id;
-      if (!grupos.has(id)) grupos.set(id, { nome: caso.cliente, linhas: [] });
-      grupos.get(id).linhas.push(caso);
-    }
-    if (!grupos.size) {
-      lista.innerHTML = '<p class="muted">' + (termo ? 'Nenhuma parcela encontrada para esta busca.' : resolvidos.checked ? 'Nenhum caso com histórico fora da fila.' : 'Nenhuma parcela vencida com saldo em aberto.') + '</p>';
-      return;
-    }
-    lista.innerHTML = Array.from(grupos.values(), grupo => '<div class="card ic-grupo"><h3>' + icEsc(grupo.nome) + '</h3>'
-      + grupo.linhas.map(caso => '<button type="button" class="ic-linha" data-ic="abrir" data-parcela="' + icEsc(caso.id) + '">'
-       + '<span><b>' + icEsc(caso.os) + ' · Parcela ' + icEsc(caso.parcela) + '</b><span class="ic-rotulo">' + icEsc(caso.titulo) + '</span></span>'
-       + '<span>' + icEsc(icData(caso.vencimento)) + '<span class="ic-rotulo">' + (caso.aberto ? icEsc(caso.dias_atraso) + ' dia(s) de atraso' : 'Fora da fila') + ' · ' + icEsc(caso.atendimento || 'Sem atendimento') + '</span></span>'
-       + '<span><b>' + icEsc(icDinheiro(caso.saldo)) + '</b><span class="ic-rotulo">Saldo da parcela</span></span></button>').join('') + '</div>').join('');
+if (!vigente(contexto) || estado.textContent) return;
+
+const termo = normal(busca.value);
+
+const filtrados = casos
+  .filter(c => c.aberto)
+  .filter(c => normal(`${c.cliente} ${c.os} ${c.titulo}`).includes(termo))
+  .sort((a, b) =>
+    (b.dias_atraso - a.dias_atraso) ||
+    String(a.vencimento).localeCompare(String(b.vencimento)) ||
+    String(a.os).localeCompare(String(b.os), 'pt-BR', { numeric: true }) ||
+    (Number(a.parcela) - Number(b.parcela))
+  );
+
+if (!filtrados.length) {
+  lista.innerHTML = `
+    <div class="card ic-fila">
+      <p style="margin:0;color:var(--muted)">Nenhum caso encontrado para os filtros atuais.</p>
+    </div>`;
+  return;
+}
+
+const linhas = filtrados.map(c => {
+  const marcado = selecionado?.id === c.id;
+
+  return `
+    <button type="button" class="ic-linha" data-ic="abrir"
+            data-parcela="${icEsc(c.id)}" aria-pressed="${marcado ? 'true' : 'false'}">
+      <span>
+        <strong>${icEsc(c.cliente)}</strong><br>
+        <small style="color:var(--muted)">${icEsc(c.os)} · Parcela ${icEsc(c.parcela)}</small>
+      </span>
+      <span><span class="ic-cel-rotulo">Vencimento</span> ${icEsc(icData(c.vencimento))}</span>
+      <span><span class="ic-cel-rotulo">Atraso</span> ${icEsc(c.dias_atraso)} dias</span>
+      <span><span class="ic-cel-rotulo">Saldo</span> ${icEsc(icDinheiro(c.saldo))}</span>
+    </button>`;
+}).join('');
+
+lista.innerHTML = `
+  <div class="card ic-fila">
+    <div class="ic-colunas" aria-hidden="true">
+      <span>Cliente / OS</span>
+      <span>Vencimento</span>
+      <span>Atraso</span>
+      <span>Saldo em aberto</span>
+    </div>
+    ${linhas}
+  </div>`;
   }
   function textoModelo(modelo, caso, sugestao) {
     const descricao = [caso.titulo, caso.os].filter(Boolean).join(' — ');
@@ -54903,46 +54929,640 @@ function icFormHtml(caso, perfil, sugestao) {
     if (agencia) return IC_MODELOS.agencia[etapa] || '';
     return IC_MODELOS[sugestao.variante] || IC_MODELOS.direto[etapa] || '';
   }
+const IC_AV_FASES = {
+  6: { dias: 120, rotulo: '6ª cobrança', anterior: null },
+  7: { dias: 150, rotulo: '7ª cobrança', anterior: 6 },
+  8: { dias: 210, rotulo: 'Notificação extrajudicial', anterior: 7 }
+};
+
+function icListaEventos(eventos) {
+  return Array.isArray(eventos) ? eventos.filter(Boolean) : [];
+}
+
+// Contatos regulares reais (tipo 'contato', etapa 1..5), do mais novo para o mais antigo.
+function icContatosPorEtapa(eventos) {
+  const mapa = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  icListaEventos(eventos).forEach(function (e) {
+    const n = Number(e.etapa);
+    if (e.tipo === 'contato' && Number.isInteger(n) && n >= 1 && n <= 5) mapa[n].unshift(e);
+  });
+  return mapa;
+}
+
+function icAvaliacaoRegistrada(eventos, etapa) {
+  const lista = icListaEventos(eventos).filter(function (e) {
+    return e.tipo === 'avaliacao' && Number(e.etapa) === etapa;
+  });
+  return lista.length ? lista[lista.length - 1] : null;
+}
+
+function icMotivoBloqueio(caso, eventos, etapa) {
+  const fase = IC_AV_FASES[etapa];
+  if (!fase) return '';
+  const dias = Number(caso && caso.dias_atraso) || 0;
+  if (!icAvaliacaoRegistrada(eventos, etapa)) {
+    if (!fase.anterior) {
+      const mapa = icContatosPorEtapa(eventos);
+      for (let n = 1; n <= 5; n++) {
+        if (!mapa[n].length) return 'Registre antes o contato da Etapa ' + n + '.';
+      }
+    } else if (!icAvaliacaoRegistrada(eventos, fase.anterior)) {
+      return 'Registre antes a avaliação da ' + IC_AV_FASES[fase.anterior].rotulo + '.';
+    }
+  }
+  if (dias < fase.dias) {
+    const falta = Math.ceil(fase.dias - dias);
+    return 'Disponível a partir de ' + fase.dias + ' dias de atraso (faltam ' + falta + (falta === 1 ? ' dia' : ' dias') + ').';
+  }
+  return '';
+}
+
+function icEtapaLiberada(caso, eventos, etapa) {
+  const n = Number(etapa);
+  if (!IC_AV_FASES[n]) return true;
+  return !icMotivoBloqueio(caso, eventos, n);
+}
+
+function icTextoOuNaoInformado(valor) {
+  const t = valor == null ? '' : String(valor).trim();
+  return t ? icEsc(t) : 'não informado';
+}
+
+function icPopTimeline(n, regs, estado, aberto, ctx) {
+  ctx = ctx || {};
+  const titulo = icEsc(ctx.titulo || ('Etapa ' + n));
+  if (n > 5) {
+    if (!ctx.socio) {
+      return '<p class="ic-tl-pop-titulo">' + titulo + '</p>' +
+        '<p class="ic-tl-pop-vazio">Avaliação exclusiva dos sócios</p>';
+    }
+    const av = ctx.av;
+    if (av) {
+      return '<p class="ic-tl-pop-titulo">' + titulo + ' · registrada</p>' +
+        '<dl class="ic-tl-dados">' +
+        '<div><dt>Data</dt><dd>' + icEsc(icData(av.data_acao)) + '</dd></div>' +
+        '<div><dt>Autor</dt><dd>' + icTextoOuNaoInformado(av.autor) + '</dd></div>' +
+        '<div><dt>Canal</dt><dd>' + icTextoOuNaoInformado(av.canal) + '</dd></div>' +
+        (av.nota && String(av.nota).trim() ? '<div><dt>Nota</dt><dd>' + icEsc(av.nota) + '</dd></div>' : '') +
+        '</dl>';
+    }
+    let statusAv;
+    if (!aberto) statusAv = 'Caso encerrado sem registro nesta avaliação.';
+    else if (ctx.motivo) statusAv = 'Bloqueada. ' + icEsc(ctx.motivo);
+    else if (estado === 'atual') statusAv = 'Próxima avaliação a registrar.';
+    else statusAv = 'Liberada. Ainda não registrada.';
+    return '<p class="ic-tl-pop-titulo">' + titulo + '</p><p class="ic-tl-pop-vazio">' + statusAv + '</p>';
+  }
+  let corpo = '';
+  if (regs.length) {
+    corpo += '<p class="ic-tl-pop-titulo">' + titulo + ' · ' +
+      (regs.length === 1 ? '1 contato registrado' : regs.length + ' contatos registrados') + '</p>';
+    regs.forEach(function (r) {
+      corpo += '<dl class="ic-tl-dados">' +
+        '<div><dt>' + icEsc(icNomeEvento(r.tipo)) + '</dt><dd>' + icEsc(icData(r.data_acao)) + '</dd></div>' +
+        '<div><dt>Autor</dt><dd>' + icTextoOuNaoInformado(r.autor) + '</dd></div>' +
+        '<div><dt>Canal</dt><dd>' + icTextoOuNaoInformado(r.canal) + '</dd></div>' +
+        (r.nota && String(r.nota).trim() ? '<div><dt>Nota</dt><dd>' + icEsc(r.nota) + '</dd></div>' : '') +
+        '</dl>';
+    });
+  } else {
+    let status;
+    if (!aberto) status = 'Caso encerrado sem contato registrado nesta etapa.';
+    else if (estado === 'atual') status = 'Próxima etapa a registrar. Ainda não há contato nesta etapa.';
+    else status = 'Pendente. Nenhum contato registrado nesta etapa.';
+    corpo = '<p class="ic-tl-pop-titulo">' + titulo + '</p><p class="ic-tl-pop-vazio">' + status + '</p>';
+  }
+  return corpo;
+}
+
+function icTimeline(caso, eventos, sugestao, perfil) {
+  const mapa = icContatosPorEtapa(eventos) || {};
+  const aberto = !!(caso && caso.aberto);
+  const socio = String(perfil == null ? '' : perfil)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() === 'socio';
+  const rotulos = { 1: 'Etapa 1', 2: 'Etapa 2', 3: 'Etapa 3', 4: 'Etapa 4', 5: 'Etapa 5', 6: '6ª cobrança', 7: '7ª cobrança', 8: 'Notificação' };
+  const titulosPop = { 6: '6ª cobrança', 7: '7ª cobrança', 8: 'Notificação extrajudicial' };
+
+  const avs = {};
+  const motivos = {};
+  if (socio) {
+    for (let k = 6; k <= 8; k++) {
+      avs[k] = icAvaliacaoRegistrada(eventos, k) || null;
+      motivos[k] = avs[k] ? '' : (icMotivoBloqueio(caso, eventos, k) || '');
+    }
+  }
+
+  let proxima = 0;
+  for (let n = 1; n <= 5; n++) {
+    if (!(mapa[n] && mapa[n].length)) { proxima = n; break; }
+  }
+  let atualAv = 0;
+  if (socio && aberto && !proxima) {
+    for (let k = 6; k <= 8; k++) {
+      if (!avs[k] && !motivos[k]) { atualAv = k; break; }
+    }
+  }
+
+  const registrada = function (n) {
+    if (n <= 5) return !!(mapa[n] && mapa[n].length);
+    return !!avs[n];
+  };
+
+  const itens = [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) {
+    const regs = n <= 5 ? (mapa[n] || []) : [];
+    const avancada = n > 5;
+    let estado;
+    if (registrada(n)) estado = 'registrada';
+    else if (aberto && ((!avancada && n === proxima) || (avancada && n === atualAv))) estado = 'atual';
+    else estado = 'pendente';
+    const bloqueada = avancada && socio && estado === 'pendente' && !!motivos[n];
+    let rotuloEstado;
+    if (avancada && !socio) rotuloEstado = 'avaliação exclusiva dos sócios';
+    else if (estado === 'registrada') rotuloEstado = 'registrada';
+    else if (estado === 'atual') rotuloEstado = 'próxima a registrar';
+    else rotuloEstado = bloqueada ? 'bloqueada' : 'pendente';
+    const liga = n < 8 && registrada(n) && registrada(n + 1) ? '1' : '0';
+    const popId = 'icTlPop' + n;
+    const ctx = {
+      titulo: titulosPop[n] || rotulos[n],
+      socio: socio,
+      av: avancada ? avs[n] : null,
+      motivo: avancada ? motivos[n] : ''
+    };
+    return '<li class="ic-tl-item" data-ic-tl-item data-etapa="' + n + '" data-estado="' + estado + '" data-liga="' + liga + '"' +
+      (avancada ? ' data-avancada="1"' : '') + (bloqueada ? ' data-bloqueada="1"' : '') + '>' +
+      '<button type="button" class="ic-tl-btn" data-ic-tl-btn aria-expanded="false" aria-controls="' + popId + '" aria-describedby="' + popId + '"' +
+      (n === 8 ? ' aria-label="Notificação extrajudicial — ' + rotuloEstado + '"' : '') +
+      (estado === 'atual' ? ' aria-current="step"' : '') + '>' +
+      '<span class="ic-tl-circulo" aria-hidden="true">' + n + '</span>' +
+      '<span class="ic-tl-rotulo">' + rotulos[n] + '</span>' +
+      '<span class="ic-sr"> — ' + rotuloEstado + '</span>' +
+      '</button>' +
+      '<div class="ic-tl-pop" id="' + popId + '" role="tooltip"><div class="ic-tl-pop-corpo">' +
+      icPopTimeline(n, regs, estado, aberto, ctx) + '</div></div>' +
+      '</li>';
+  }).join('');
+  return '<section class="ic-timeline-wrap" aria-label="Progressão dos contatos de cobrança">' +
+    '<ol class="ic-timeline" role="list" data-ic-tl>' + itens + '</ol></section>';
+}
+
+function icValidarTratativa(form) {
+  const nota = form.elements.nota;
+  nota.setCustomValidity(
+    nota.value.trim() === '' ? 'Preencha a observação para registrar a tratativa.' : ''
+  );
+  return form.reportValidity();
+}
+
+/* Mudança de aria-label (integrar só o rótulo): no elemento da notificação,
+   acrescentar aria-label="Notificação de inadimplência" (ou o texto equivalente
+   já usado na tela), sem alterar handlers nem markup restante. */
+
+function icAvaliarCards(c, caso, eventos, avancados) {
+  if (!c || c.perfil !== 'socio' || !caso || !caso.aberto) return '';
+  const lista = Array.isArray(avancados) ? avancados : [];
+  const etapas = [6, 7, 8].map(function (etapa) {
+    const motivo = icMotivoBloqueio(caso, eventos, etapa);
+    const reg = icAvaliacaoRegistrada(eventos, etapa);
+    return {
+      etapa: etapa,
+      fase: IC_AV_FASES[etapa],
+      m: lista.find(function (a) { return a && Number(a.etapa) === etapa; }) || null,
+      motivo: motivo,
+      reg: reg,
+      estado: motivo ? 'bloqueada' : (reg ? 'registrada' : 'liberada')
+    };
+  });
+
+  const cards = etapas.map(function (x) {
+    const situacao = x.estado === 'bloqueada' ? 'Bloqueada' : (x.estado === 'registrada' ? 'Avaliação registrada' : 'Disponível');
+    let html = '<article class="card ic-av-card" data-ic-av-card="' + x.etapa + '" data-estado="' + x.estado + '">' +
+      '<h4 class="ic-av-nome">' + (x.estado === 'bloqueada' ? '<span aria-hidden="true">🔒 </span>' : '') + icEsc(x.fase.rotulo) + '</h4>' +
+      '<dl class="ic-valores">' +
+      '<div><dt>Prazo</dt><dd>' + x.fase.dias + ' dias</dd></div>' +
+      '<div><dt>Situação</dt><dd>' + situacao + '</dd></div>' +
+      (x.estado === 'registrada' && x.reg ? '<div><dt>Registro</dt><dd>' + icEsc(icData(x.reg.data_acao)) + '</dd></div>' : '') +
+      '</dl>';
+    if (x.estado === 'bloqueada') {
+      html += '<p class="ic-av-motivo">' + icEsc(x.motivo) + '</p>';
+    } else {
+      html += '<button type="button" class="btn ic-av-btn" data-ic-av-toggle="' + x.etapa + '" aria-expanded="false" aria-controls="icAvPainel">' +
+        '<span class="ic-av-btn-txt">Ver modelo</span><span class="ic-sr"> da ' + icEsc(x.fase.rotulo) + '</span></button>';
+    }
+    return html + '</article>';
+  }).join('');
+
+  const modelos = etapas.filter(function (x) { return x.estado !== 'bloqueada'; }).map(function (x) {
+    let conteudo;
+    if (x.m && typeof x.m.texto === 'string') {
+      conteudo = campoModelo('icModelo' + x.etapa, textoModelo(x.m.texto, caso, null));
+    } else {
+      conteudo = '<p class="ic-av-indisponivel">Modelo indisponível no momento.</p>';
+    }
+    return '<div class="ic-av-modelo" data-ic-av-modelo="' + x.etapa + '" hidden>' +
+      '<h5 class="ic-av-modelo-titulo">Modelo — ' + icEsc(x.fase.rotulo) + '</h5>' + conteudo + '</div>';
+  }).join('');
+
+  const painel = modelos
+    ? '<div class="ic-av-painel" id="icAvPainel" data-ic-av-painel data-ic-av-ativo="" role="region" aria-label="Modelo de mensagem da avaliação" hidden>' + modelos + '</div>'
+    : '';
+
+  return '<section class="ic-avaliacao" data-ic-av aria-label="Avaliação dos sócios">' +
+    '<h3 class="ic-av-titulo">Avaliação dos sócios</h3>' +
+    '<div class="ic-av-grid">' + cards + '</div>' + painel + '</section>';
+}
+
+function icPosicionarPop(li) {
+  const pop = li.querySelector('.ic-tl-pop');
+  const btn = li.querySelector('[data-ic-tl-btn]');
+  if (!pop || !btn) return;
+  const margem = 8;
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  const b = btn.getBoundingClientRect();
+  const w = pop.offsetWidth;
+  const h = pop.offsetHeight;
+  const centro = b.left + b.width / 2;
+  const ideal = centro - w / 2;
+  const esq = Math.max(margem, Math.min(ideal, vw - w - margem));
+  pop.style.setProperty('--ic-pop-dx', Math.round(esq - ideal) + 'px');
+  pop.style.setProperty('--ic-pop-seta', Math.round(Math.max(12, Math.min(centro - esq, w - 12))) + 'px');
+  const abaixo = vh - b.bottom;
+  const acima = b.top;
+  li.setAttribute('data-ic-pos', abaixo < h + margem + 10 && acima > abaixo ? 'cima' : 'baixo');
+}
+
+function icFecharPin(li) {
+  li.classList.remove('is-pinned');
+  const btn = li.querySelector('[data-ic-tl-btn]');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
+if (!detalhe.hasAttribute('data-ic-ui-bound')) {
+  detalhe.setAttribute('data-ic-ui-bound', '1');
+
+  detalhe.addEventListener('click', function (ev) {
+    const alvo = ev.target;
+    if (!alvo || !alvo.closest) return;
+
+    const tog = alvo.closest('[data-ic-av-toggle]');
+    if (tog) {
+      const raiz = tog.closest('[data-ic-av]');
+      const painel = raiz && raiz.querySelector('[data-ic-av-painel]');
+      if (!painel) return;
+      const etapa = tog.getAttribute('data-ic-av-toggle');
+      const fechar = !painel.hidden && painel.getAttribute('data-ic-av-ativo') === etapa;
+      painel.hidden = fechar;
+      painel.setAttribute('data-ic-av-ativo', fechar ? '' : etapa);
+      painel.querySelectorAll('[data-ic-av-modelo]').forEach(function (p) {
+        p.hidden = fechar || p.getAttribute('data-ic-av-modelo') !== etapa;
+      });
+      raiz.querySelectorAll('[data-ic-av-toggle]').forEach(function (b) {
+        const ativo = !fechar && b.getAttribute('data-ic-av-toggle') === etapa;
+        b.setAttribute('aria-expanded', String(ativo));
+        const txt = b.querySelector('.ic-av-btn-txt');
+        if (txt) txt.textContent = ativo ? 'Ocultar modelo' : 'Ver modelo';
+      });
+      return;
+    }
+
+    const btn = alvo.closest('[data-ic-tl-btn]');
+    if (btn) {
+      const li = btn.closest('[data-ic-tl-item]');
+      if (!li) return;
+      const abrir = !li.classList.contains('is-pinned');
+      detalhe.querySelectorAll('[data-ic-tl-item].is-pinned').forEach(icFecharPin);
+      if (abrir) {
+        li.classList.add('is-pinned');
+        li.removeAttribute('data-ic-dismiss');
+        btn.setAttribute('aria-expanded', 'true');
+        icPosicionarPop(li);
+      }
+      return;
+    }
+
+    if (!alvo.closest('.ic-tl-pop')) {
+      detalhe.querySelectorAll('[data-ic-tl-item].is-pinned').forEach(icFecharPin);
+    }
+  });
+
+  detalhe.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    let fechou = false;
+    detalhe.querySelectorAll('[data-ic-tl-item]').forEach(function (li) {
+      const btn = li.querySelector('[data-ic-tl-btn]');
+      const focoVisivel = !!btn && document.activeElement === btn && btn.matches(':focus-visible');
+      if (li.classList.contains('is-pinned') || li.matches(':hover') || focoVisivel) {
+        icFecharPin(li);
+        li.setAttribute('data-ic-dismiss', '');
+        fechou = true;
+      }
+    });
+    if (fechou) ev.stopPropagation();
+  });
+
+  detalhe.addEventListener('mouseover', function (ev) {
+    const li = ev.target.closest && ev.target.closest('[data-ic-tl-item]');
+    if (li) icPosicionarPop(li);
+  });
+
+  detalhe.addEventListener('focusin', function (ev) {
+    const li = ev.target.closest && ev.target.closest('[data-ic-tl-item]');
+    if (li) icPosicionarPop(li);
+  });
+
+  detalhe.addEventListener('mouseout', function (ev) {
+    const li = ev.target.closest && ev.target.closest('[data-ic-tl-item]');
+    if (li && !li.contains(ev.relatedTarget)) li.removeAttribute('data-ic-dismiss');
+  });
+
+  detalhe.addEventListener('focusout', function (ev) {
+    const li = ev.target.closest && ev.target.closest('[data-ic-tl-item]');
+    if (li && !li.contains(ev.relatedTarget)) li.removeAttribute('data-ic-dismiss');
+  });
+
+  window.addEventListener('resize', function () {
+    detalhe.querySelectorAll('[data-ic-tl-item].is-pinned').forEach(icPosicionarPop);
+  });
+}
+
+/* Prévia: próxima ação */
+let icProximaSeq = 0;
+
+const IC_PROXIMA_TITULOS_AGIR = {
+  1: 'Confira a fatura e o saldo do cliente',
+  2: 'Faça um acompanhamento discreto e identifique o interlocutor',
+  3: 'Busque uma previsão de pagamento',
+  4: 'Faça um acompanhamento cordial e atencioso',
+  5: 'Combine o próximo passo com o cliente'
+};
+
+function icProximaAcao(c, caso, eventos, sugestao, hoje) {
+  const s = sugestao || {};
+  const estado = String(s.estado || '');
+  const variante = String(s.variante || 'padrao');
+  const etapa = typeof s.etapa === 'number' && isFinite(s.etapa) ? s.etapa : null;
+  // Dias até a data sugerida (positivo = data futura).
+  const dd = s.data ? icDiff(s.data, hoje) : null;
+  const dias = typeof dd === 'number' && isFinite(dd) ? dd : null;
+  const aguardar = estado === 'aguardar';
+  const agir = estado === 'agir';
+  const socio = !!c && c.perfil === 'socio';
+  const texto = s.texto ? String(s.texto) : '';
+
+  const r = {
+    tom: 'neutro', icone: '📅', titulo: '', corpo: '', meta: '', dica: '',
+    espera: false, data: true, etapa: true, etapaForcada: null, rotuloData: 'Data'
+  };
+  const def = (tom, icone, titulo, extra) => Object.assign(r, { tom, icone, titulo }, extra || {});
+
+  const at = caso && caso.atendimento;
+  const atTxt = at && typeof at === 'object' ? String(at.nome || at.id || '') : (at == null ? '' : String(at));
+
+  if (!caso || !caso.aberto) {
+    const quitado = variante === 'quitado' ||
+      (estado === 'resolvido' && !!caso && caso.saldo != null && Number(caso.saldo) === 0);
+    if (quitado) {
+      def('ok', '✅', 'Parcela quitada', { corpo: 'Nenhuma ação é necessária.', data: false, etapa: false });
+    } else {
+      def('neutro', '✅', 'Caso fora da fila', {
+        corpo: 'Este caso não está na fila de cobrança. Nenhuma ação é necessária.', data: false, etapa: false
+      });
+    }
+  } else if (variante === 'regua_concluida') {
+    r.data = false;
+    r.etapa = false;
+    if (socio) {
+      const n = [6, 7, 8].find(k => icEtapaLiberada(caso, eventos, k) && !icAvaliacaoRegistrada(eventos, k));
+      if (n) {
+        def('acao', '✅', 'Avalie a Etapa ' + n, {
+          corpo: 'Use o card correspondente logo abaixo para registrar a avaliação.', etapa: true, etapaForcada: n
+        });
+      } else {
+        def('neutro', '✅', 'Régua de contatos concluída', {
+          corpo: 'Nenhuma avaliação está disponível no momento.'
+        });
+      }
+    } else {
+      def('neutro', '✅', 'Revise o caso com o Sócio', {
+        corpo: 'A régua regular foi concluída. Leve este caso à revisão manual com o Sócio.'
+      });
+    }
+  } else if (variante === 'quitado') {
+    def('ok', '✅', 'Parcela quitada', { data: false, etapa: false });
+  } else if (variante === 'promessa') {
+    def('espera', '⏳', 'Aguarde a data prometida', { espera: true, rotuloData: 'Aguardar até' });
+  } else if (variante === 'promessa_dia') {
+    def('atencao', '🧾', 'Confira o pagamento prometido com o Financeiro', { rotuloData: 'Conferir em' });
+  } else if (variante === 'promessa1' || variante === 'promessa2') {
+    if (aguardar) {
+      def('espera', '⏳', 'Aguarde o vencimento da promessa', { espera: true, rotuloData: 'Aguardar até' });
+    } else {
+      def('acao', '📞', variante === 'promessa1'
+        ? 'Confira o saldo com o Financeiro e retome com cordialidade'
+        : 'Confira o saldo com o Financeiro e peça uma data realista');
+    }
+  } else if (variante === 'escalonamento_interno') {
+    def('atencao', '✅', 'Alinhe com o Financeiro antes de novo contato', { data: false });
+  } else if (variante === 'contestacao') {
+    if (aguardar) def('espera', '⏳', 'Aguarde a resposta da contestação', { espera: true, rotuloData: 'Aguardar até' });
+    else def('atencao', '🧾', 'Verifique a contestação antes de novo contato', { rotuloData: 'Conferir em' });
+    if (atTxt.trim()) r.meta = 'Atendimento: ' + atTxt.trim();
+  } else if (variante === 'comprovante') {
+    def('atencao', '🧾', 'Verifique o comprovante com o Financeiro');
+  } else if (variante === 'parcial') {
+    def('atencao', '🧾', 'Confirme o pagamento parcial com o Financeiro');
+  } else if (variante === 'dados_invalidos') {
+    def('atencao', '✅', 'Confira a origem dos dados de contato');
+  } else if (variante === 'pausa') {
+    def('espera', '⏳', 'Mantenha o contato em pausa', { espera: true, rotuloData: 'Aguardar até' });
+  } else if (/^recus/.test(variante)) {
+    def('atencao', '✅', 'Revise a recusa antes de qualquer contato');
+  } else if (variante === 'irritacao1') {
+    def('atencao', '📞', 'Retome com cuidado e tom cordial');
+  } else if (variante === 'irritacao2') {
+    def('atencao', '✅', 'Reavalie a abordagem antes de contatar');
+  } else if (variante === 'sem_historico') {
+    def('atencao', '✅', 'Confira o histórico antes de contatar');
+  } else if (variante === 'janela_perdida') {
+    def('atencao', '✅', 'Reavalie o momento do contato');
+  } else if (agir) {
+    def(variante === 'atrasado' ? 'atencao' : 'acao', '📞',
+      IC_PROXIMA_TITULOS_AGIR[etapa] || 'Faça o próximo contato');
+    if (['padrao', 'pos_revisao', 'atrasado'].indexOf(variante) >= 0) {
+      r.dica = 'Confirme feriados e expediente antes de enviar.';
+    }
+  } else if (aguardar) {
+    if (dias !== null && dias >= 1 && dias <= 3) {
+      def('espera', '📅', 'Prepare o próximo contato', { espera: true, rotuloData: 'Aguardar até' });
+    } else if (dias !== null && dias > 3) {
+      def('espera', '⏳', 'Aguarde a data do próximo contato', { espera: true, rotuloData: 'Aguardar até' });
+    } else {
+      def('espera', '⏳', 'Aguarde antes de novo contato', { espera: true, rotuloData: 'Aguardar até' });
+    }
+  } else if (estado === 'conferir') {
+    def('atencao', '🧾', 'Confira as informações do caso');
+  } else if (estado === 'revisar') {
+    def('atencao', '✅', 'Revise o caso antes de agir');
+  } else if (estado === 'resolvido') {
+    def('ok', '✅', 'Nenhuma ação pendente', { data: false, etapa: false });
+  } else {
+    def('neutro', '📅', texto ? 'Siga a orientação do caso' : 'Sem ação sugerida');
+  }
+
+  // Textos curados da sugestão não são exibidos para quem não é Sócio na régua concluída.
+  const corpoTxt = r.corpo || (variante === 'regua_concluida' ? '' : texto);
+
+  if (r.espera) {
+    r.dica = s.data && r.data
+      ? 'Não envie nenhuma mensagem antes da data indicada.'
+      : 'Não envie novo contato por enquanto.';
+  }
+
+  const dataFmt = r.data && s.data ? String(icData(s.data) || '') : '';
+  const duplicada = !!dataFmt && (corpoTxt.indexOf(dataFmt) >= 0 || corpoTxt.indexOf(String(s.data)) >= 0);
+  const etapaSel = r.etapaForcada !== null ? r.etapaForcada : etapa;
+
+  const selos = [];
+  if (dataFmt && !duplicada) {
+    selos.push(
+      '<time class="ic-proxima__selo ic-proxima__data" datetime="' + icEsc(String(s.data)) + '">' +
+      '<span>' + icEsc(r.rotuloData) + '</span><strong>' + icEsc(dataFmt) + '</strong></time>'
+    );
+  }
+  if (r.etapa && etapaSel !== null) {
+    selos.push('<span class="ic-proxima__selo ic-proxima__etapa">Etapa ' + icEsc(String(etapaSel)) + '</span>');
+  }
+
+  const idTitulo = 'ic-proxima-titulo-' + (++icProximaSeq);
+  const dicaCls = r.espera ? 'ic-proxima__espera' : 'ic-proxima__nota';
+
+  return (
+    '<section class="ic-proxima ic-proxima--' + r.tom + '" aria-labelledby="' + idTitulo + '"' +
+    (r.etapaForcada !== null ? ' data-avaliacao="' + r.etapaForcada + '"' : '') +
+    ' data-estado="' + icEsc(estado) + '" data-variante="' + icEsc(variante) + '">' +
+      '<span class="ic-proxima__icone" aria-hidden="true">' + r.icone + '</span>' +
+      '<div class="ic-proxima__texto">' +
+        '<p class="ic-proxima__rotulo">Próxima ação sugerida</p>' +
+        '<h3 id="' + idTitulo + '">' + icEsc(r.titulo) + '</h3>' +
+        (corpoTxt ? '<p class="ic-proxima__corpo">' + icEsc(corpoTxt) + '</p>' : '') +
+        (r.meta ? '<p class="ic-proxima__meta">' + icEsc(r.meta) + '</p>' : '') +
+        (r.dica ? '<p class="' + dicaCls + '">' + icEsc(r.dica) + '</p>' : '') +
+      '</div>' +
+      (selos.length ? '<div class="ic-proxima__selos">' + selos.join('') + '</div>' : '') +
+    '</section>'
+  );
+}
+
   function pintarDetalhe(c, caso, eventos, avancados, levarFoco) {
     const sugestao = icSugerir(caso, eventos, dia());
     const modelo = modeloRegular(caso, sugestao);
-    const saida = '<p class="muted">Caso fora da fila. O histórico continua disponível para consulta.</p>';
     const ref = ['socio','financeiro'].includes(c.perfil)
       ? '<button type="button" class="btn secondary" data-ic="financeiro">Abrir Contas a Receber</button>'
       : '<button type="button" class="btn secondary" data-ic="projeto">Abrir OS</button>';
-    const aval = c.perfil === 'socio' && avancados.some(m => caso.dias_atraso >= m.dias)
-      ? '<details><summary>Avaliação dos sócios</summary><p class="muted">Confira o histórico e os documentos antes de decidir. Os modelos são rascunhos para avaliação.</p>'
-        + avancados.filter(m => caso.dias_atraso >= m.dias).map(m => '<details><summary>' + icEsc(m.rotulo) + '</summary>'
-          + campoModelo('icModelo' + m.etapa, textoModelo(m.texto, caso, null)) + '</details>').join('') + '</details>' : '';
-    detalhe.innerHTML = '<div class="card"><div class="ic-cab"><h2>' + icEsc(caso.cliente) + ' · ' + icEsc(caso.os) + '</h2>'
-      + '<button type="button" class="btn secondary" data-ic="fechar">Fechar detalhes</button></div>'
-      + '<p>' + icEsc(caso.titulo) + ' · Parcela ' + icEsc(caso.parcela) + (caso.agencia ? ' · Agência ' + icEsc(caso.agencia) : '') + '</p>'
-      + '<div class="ic-valores"><span><span class="ic-rotulo">Vencimento combinado</span>' + icEsc(icData(caso.vencimento))
-      + '</span><span><span class="ic-rotulo">Saldo da parcela</span>' + icEsc(icDinheiro(caso.saldo))
-      + '</span><span><span class="ic-rotulo">Recebido</span>' + icEsc(icDinheiro(caso.valor_recebido))
-      + '</span><span><span class="ic-rotulo">Atendimento</span>' + icEsc(caso.atendimento || 'Sem responsável') + '</span></div>'
-      + (caso.aberto ? '<div class="ic-plano"><b>Próxima ação sugerida</b><div>' + icEsc(sugestao.texto)
-        + (sugestao.data ? ' · ' + icEsc(icData(sugestao.data)) : '') + '</div></div>' : saida)
-      + '<div class="ic-acoes">' + ref + '</div><p id="icDetalheEstado" role="status"></p>'
-      + (modelo ? '<details><summary>Texto sugerido</summary>' + campoModelo('icModeloRegular', textoModelo(modelo, caso, sugestao))
-        + (caso.agencia && [4,5].includes(sugestao.etapa) ? '<p><label><input type="checkbox" id="icFornecedores" data-etapa="' + sugestao.etapa + '"> Fornecedores realmente aguardam pagamento e já cobraram a ZIP</label></p>' : '')
-        + '</details>' : '')
-      + (caso.aberto ? aval + '<details id="icRegistrarBox"><summary>Registrar tratativa</summary>'
-        + icFormHtml(caso, c.perfil, sugestao) + '</details>' : '')
-      + '<h3>Histórico da cobrança</h3>' + (eventos.length
-        ? '<ol class="ic-historico">' + eventos.slice().reverse().map(e => '<li><b>' + icEsc(icNomeEvento(e.tipo)) + (e.etapa ? ' · Etapa '+icEsc(e.etapa) : '') + '</b> · '
-          + icEsc(icData(e.data_acao)) + ' · ' + icEsc(e.autor || 'Responsável') + (e.canal ? ' · ' + icEsc(e.canal) : '')
-          + (e.data_retorno ? '<span class="ic-rotulo">Data de retorno: ' + icEsc(icData(e.data_retorno)) + '</span>' : '')
-          + (e.nota ? '<p>' + icEsc(e.nota) + '</p>' : '') + '</li>').join('') + '</ol>'
-        : '<p class="muted">Nenhuma tratativa registrada.</p>') + '</div>';
-    if (caso.aberto) ajustarCampos(detalhe.querySelector('form'), caso, c.perfil);
-    if (sugestao.estado === 'agir' && sugestao.data) detalhe.querySelector('.ic-plano').insertAdjacentHTML('beforeend','<small>Confira feriados locais antes de entrar em contato.</small>');
-    if (levarFoco) { detalhe.focus({preventScroll:true}); detalhe.scrollIntoView({block:'nearest'}); }
+    const aval = icAvaliarCards(c,caso,eventos,avancados);
+const valores = [
+  ['Vencimento', icData(caso.vencimento)],
+  ['Atraso', `${caso.dias_atraso} dias`],
+  ['Saldo em aberto', icDinheiro(caso.saldo)],
+  ['Recebido', icDinheiro(caso.valor_recebido)]
+];
+if (caso.atendimento) valores.push(['Atendimento', caso.atendimento]);
+if (caso.agencia) valores.push(['Agência', caso.agencia]);
+
+const valoresHtml = valores
+  .map(([rotulo, valor]) => `<div><dt>${icEsc(rotulo)}</dt><dd>${icEsc(valor)}</dd></div>`)
+  .join('');
+
+const planoHtml = icProximaAcao(c,caso,eventos,sugestao,dia());
+
+const etapaSugerida = Number(sugestao?.etapa);
+const pedeFornecedores = Boolean(modelo && caso.agencia) && (etapaSugerida === 4 || etapaSugerida === 5);
+
+const fornecedoresHtml = pedeFornecedores
+  ? `<label style="display:block;margin-top:10px">
+       <input type="checkbox" id="icFornecedores" data-etapa="${icEsc(sugestao.etapa)}">
+       Fornecedores aguardam pagamento e já cobraram a ZIP
+     </label>`
+  : '';
+
+const textoSugeridoHtml = modelo
+  ? campoModelo('icModeloRegular', textoModelo(modelo, caso, sugestao))
+  : `<p style="margin:0;color:var(--muted)">Sem texto sugerido para este caso.</p>`;
+
+const paineisHtml = caso.aberto
+  ? `
+    <div class="ic-paineis">
+      <section class="card ic-painel">
+        <h3>Texto sugerido</h3>
+        ${textoSugeridoHtml}
+        ${fornecedoresHtml}
+      </section>
+      <section class="card ic-painel" id="icRegistrarBox">
+        <h3>Registrar tratativa</h3>
+        ${icFormHtml(caso, c.perfil, sugestao)}
+      </section>
+    </div>
+    ${aval}`
+  : '';
+
+const historicoHtml = eventos.length
+  ? eventos.slice().reverse().map(e => {
+      const partes = [];
+      if (e.data_acao) partes.push(icData(e.data_acao));
+      if (e.autor) partes.push(e.autor);
+      if (e.canal) partes.push(e.canal);
+      if (e.data_retorno) partes.push(`Retorno: ${icData(e.data_retorno)}`);
+
+      const etapa = e.etapa ? ` <span style="color:var(--muted)">· Etapa ${icEsc(e.etapa)}</span>` : '';
+      const detalhes = partes.length
+        ? `<div style="color:var(--muted)">${partes.map(p => icEsc(p)).join(' · ')}</div>`
+        : '';
+      const nota = e.nota ? `<div>${icEsc(e.nota)}</div>` : '';
+
+      return `
+        <div class="ic-evento" style="border-top:1px solid var(--line);padding:8px 0">
+          <strong>${icEsc(icNomeEvento(e.tipo))}</strong>${etapa}
+          ${detalhes}
+          ${nota}
+        </div>`;
+    }).join('')
+  : `<p style="margin:0;color:var(--muted)">Nenhum evento registrado.</p>`;
+
+detalhe.innerHTML = `
+  <article class="card ic-prontuario">
+    <header class="ic-cab ic-detalhe-cab">
+      <div>
+        <h2>${icEsc(caso.cliente)}</h2>
+        <p style="margin:0;color:var(--muted)">${icEsc(caso.os)} · ${icEsc(caso.titulo)} · Parcela ${icEsc(caso.parcela)}</p>
+      </div>
+      <div class="ic-acoes">
+        ${ref}
+        <button type="button" class="btn" data-ic="fechar">Fechar detalhes</button>
+      </div>
+    </header>
+    ${icTimeline(caso,eventos,sugestao,c.perfil)}
+    <dl class="ic-valores">${valoresHtml}</dl>
+    ${planoHtml}
+    <div id="icDetalheEstado" role="status"></div>
+    ${paineisHtml}
+    <section class="ic-historico-bloco">
+      <h3>Histórico</h3>
+      ${historicoHtml}
+    </section>
+  </article>`;
+    if (caso.aberto) {
+      const form = detalhe.querySelector('form');
+      form.dataset.icEtapas = [6,7,8].filter(etapa => icEtapaLiberada(caso,eventos,etapa)).join(',');
+      ajustarCampos(form, caso, c.perfil);
+    }
+    if (levarFoco) { detalhe.focus({preventScroll:true}); detalhe.scrollIntoView({block:'start'}); }
   }
   async function abrir(caso, levarFoco = true, aviso = '') {
     const c = contexto, seq = ++abertura;
     const ok = () => vigente(c) && seq === abertura;
     selecionado = caso;
+    for (const b of lista.querySelectorAll('.ic-linha')) b.setAttribute('aria-pressed', String(b.dataset.parcela===caso.id));
     detalhe.textContent = 'Lendo histórico da cobrança…';
     try {
       const eventos = await paginar(c, 'inadimplencia_historico', { p_recebimento: caso.id }, ok);
@@ -54965,22 +55585,23 @@ function icFormHtml(caso, perfil, sugestao) {
     etapa.disabled = etapa.closest('label').hidden;
     for (const op of etapa.options) {
       const n = Number(op.value);
-      op.hidden = !!n && (tipo === 'contato' ? n > 5 : n < 6 || perfil !== 'socio' || caso.dias_atraso < [120,150,210][n-6]);
+      op.hidden = !!n && (tipo === 'contato' ? n > 5 : n < 6 || perfil !== 'socio' || !form.dataset.icEtapas.split(',').includes(String(n)));
       op.disabled = op.hidden;
     }
     if (etapa.selectedOptions[0]?.disabled) etapa.value = '';
     etapa.required = !etapa.disabled;
     retorno.closest('label').hidden = !['pausa','promessa','contestacao','comprovante','encaminhamento'].includes(tipo);
     retorno.disabled = retorno.closest('label').hidden;
-    retorno.required = tipo === 'promessa';
+    retorno.required = !retorno.disabled;
     retorno.min = form.elements.data_acao.value;
     form.elements.canal.closest('label').hidden = !['contato','promessa','vaga','sem_resposta','comprovante','contestacao','parcial','irritacao','recusa'].includes(tipo);
     form.elements.canal.disabled = form.elements.canal.closest('label').hidden;
-    form.elements.nota.required = ['avaliacao','encaminhamento','revisao'].includes(tipo);
+    form.elements.canal.required = !form.elements.canal.disabled;
   }
   async function salvar(form) {
     const c = contexto, caso = selecionado, seq = abertura;
     if (!vigente(c) || !caso?.aberto || form.dataset.salvando) return;
+    if (!icValidarTratativa(form)) return;
     const f = new FormData(form);
     const args = { p_perfil: c.perfil, p_recebimento: caso.id, p_tipo: f.get('tipo'),
       p_etapa: Number(f.get('etapa')) || null, p_data_acao: f.get('data_acao'), p_data_retorno: f.get('data_retorno') || null,
@@ -55016,6 +55637,7 @@ function icFormHtml(caso, perfil, sugestao) {
     } else if (acao === 'fechar') {
       const id = selecionado?.id;
       ++abertura; selecionado = null; detalhe.replaceChildren();
+      for (const b of lista.querySelectorAll('.ic-linha')) b.setAttribute('aria-pressed','false');
       Array.from(lista.querySelectorAll('button')).find(b => b.dataset.parcela === id)?.focus();
     } else if (acao === 'financeiro' && selecionado && foPode()) {
       voAbrirReceber(selecionado.os);
@@ -55031,13 +55653,15 @@ function icFormHtml(caso, perfil, sugestao) {
   });
   raiz.addEventListener('submit', e => { if (detalhe.contains(e.target)) { e.preventDefault(); salvar(e.target); } });
   raiz.addEventListener('change', e => {
-    if (e.target === resolvidos) carregar();
     if (e.target.id === 'icFornecedores' && selecionado && vigente(contexto)) {
       const campo = document.getElementById('icModeloRegular');
       const etapa = Number(e.target.dataset.etapa);
       if (campo && [4,5].includes(etapa)) campo.value = textoModelo((e.target.checked ? IC_MODELOS.agenciaConfirmada : IC_MODELOS.agencia)[etapa], selecionado, null);
     }
     if (e.target.form && detalhe.contains(e.target.form)) ajustarCampos(e.target.form, selecionado, contexto?.perfil);
+  });
+  detalhe.addEventListener('input', e => {
+    if (e.target.matches('textarea[name="nota"]')) e.target.setCustomValidity('');
   });
   busca.addEventListener('input', pintarLista);
   const mostrar = show;
@@ -55057,5 +55681,1280 @@ function icFormHtml(caso, perfil, sugestao) {
   limparVisaoGeralRealPorAuth = function() { limpar(); return limparVisao.apply(this, arguments); };
 })();
 </script>
+<style>
+#inadimplencia {
+  --ic-gap: 12px;
+  --ic-cols: minmax(0, 1fr) 96px 72px 120px;
+  --ic-hover: color-mix(in srgb, var(--accent) 8%, transparent);
+  --ic-active: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+/* Buttons: subtle motion, scoped */
+#inadimplencia .btn {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+  will-change: transform;
+}
+#inadimplencia .btn:hover,
+#inadimplencia .btn:focus-visible {
+  transform: translateY(-1px) scale(1.02);
+}
+#inadimplencia .btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* List card */
+#inadimplencia .ic-fila {
+  padding: 0;
+  overflow: hidden;
+}
+
+#inadimplencia .ic-colunas,
+#inadimplencia .ic-linha {
+  display: grid;
+  grid-template-columns: var(--ic-cols);
+  column-gap: var(--ic-gap);
+  align-items: center;
+}
+
+#inadimplencia .ic-colunas {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#inadimplencia .ic-linha {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+#inadimplencia .ic-linha:last-child {
+  border-bottom: 0;
+}
+#inadimplencia .ic-linha:hover {
+  background: var(--ic-hover);
+  color: var(--ink);
+}
+#inadimplencia .ic-linha[aria-pressed="true"] {
+  background: var(--ic-active);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+#inadimplencia .ic-linha:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+#inadimplencia .ic-linha > *,
+#inadimplencia .ic-colunas > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#inadimplencia .ic-colunas > :last-child,
+#inadimplencia .ic-linha > :last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+#inadimplencia .ic-colunas > :nth-child(3),
+#inadimplencia .ic-linha > :nth-child(3) {
+  font-variant-numeric: tabular-nums;
+}
+
+#inadimplencia .ic-cel-rotulo {
+  display: none;
+}
+
+#inadimplencia .ic-plano {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+/* Detail */
+#inadimplencia .ic-prontuario {
+  padding: 14px 16px;
+  margin-top: var(--ic-gap);
+  display: grid;
+  gap: 14px;
+}
+
+#inadimplencia .ic-detalhe-cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+#inadimplencia .ic-detalhe-cab p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+#inadimplencia #icDetalheEstado:empty {
+  display: none;
+}
+
+#inadimplencia dl.ic-valores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+  padding: 0;
+}
+#inadimplencia dl.ic-valores > div {
+  min-width: 0;
+}
+#inadimplencia dl.ic-valores dt {
+  margin: 0 0 2px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+#inadimplencia dl.ic-valores dd {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Panels */
+#inadimplencia .ic-paineis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ic-gap);
+  align-items: start;
+}
+#inadimplencia .ic-painel {
+  min-width: 0;
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+}
+#inadimplencia .ic-painel textarea {
+  width: 100%;
+  min-height: 160px;
+  box-sizing: border-box;
+  resize: vertical;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#inadimplencia .ic-painel form {
+  display: grid;
+  gap: 10px;
+}
+#inadimplencia .ic-painel label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+#inadimplencia .ic-painel input,
+#inadimplencia .ic-painel select {
+  min-height: 36px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#inadimplencia .ic-painel p,
+#inadimplencia .ic-painel pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* History */
+#inadimplencia .ic-historico-bloco {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+#inadimplencia .ic-evento {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+#inadimplencia .ic-evento > :first-child {
+  flex: 0 0 auto;
+  min-width: 92px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+#inadimplencia .ic-evento > :nth-child(2) {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+#inadimplencia .ic-evento > :last-child:not(:first-child) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Narrow */
+@media (max-width: 820px) {
+  #inadimplencia .ic-paineis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  #inadimplencia .ic-colunas {
+    display: none;
+  }
+  #inadimplencia .ic-linha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 4px;
+    padding: 10px 14px;
+  }
+  #inadimplencia .ic-linha > :first-child {
+    grid-column: 1 / -1;
+  }
+  #inadimplencia .ic-linha > :last-child {
+    text-align: right;
+  }
+  #inadimplencia .ic-cel-rotulo {
+    display: inline;
+    margin-right: 6px;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  #inadimplencia dl.ic-valores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #inadimplencia .ic-evento {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #inadimplencia .btn,
+  #inadimplencia .ic-linha {
+    transition: none;
+  }
+  #inadimplencia .btn:hover,
+  #inadimplencia .btn:focus-visible,
+  #inadimplencia .btn:active {
+    transform: none;
+  }
+}
+#inadimplencia .ic-paineis{align-items:stretch}
+#inadimplencia .ic-painel{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+#inadimplencia .ic-painel textarea{min-height:72px;resize:vertical}
+#inadimplencia .ic-painel textarea.ic-texto{flex:1 1 auto;min-height:194px}
+#inadimplencia .ic-painel{margin:0}
+#inadimplencia .ic-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#inadimplencia .ic-evento{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+#inadimplencia .ic-evento > :last-child{flex:1 1 100%;margin:0;min-width:0;overflow-wrap:anywhere}
+#inadimplencia .ic-plano strong{display:block}
+#inadimplencia .ic-detalhe{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}</style>
+<style>
+#inadimplencia .ic-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Linha do tempo */
+#inadimplencia .ic-timeline-wrap {
+  margin: 0.4rem 0 0.75rem;
+}
+
+#inadimplencia .ic-timeline {
+  --ic-c: 1.75rem;
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#inadimplencia .ic-tl-item {
+  position: relative;
+  z-index: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+#inadimplencia .ic-tl-item:hover,
+#inadimplencia .ic-tl-item:focus-within,
+#inadimplencia .ic-tl-item.is-pinned {
+  z-index: 30;
+}
+
+#inadimplencia .ic-tl-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: calc(0.15rem + var(--ic-c) / 2 - 1px);
+  left: calc(50% + var(--ic-c) / 2 + 0.2rem);
+  width: calc(100% - var(--ic-c) - 0.4rem);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+#inadimplencia .ic-tl-item[data-liga="1"]:not(:last-child)::after {
+  background: var(--green);
+}
+
+#inadimplencia .ic-tl-btn {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.15rem 0.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+#inadimplencia .ic-tl-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#inadimplencia .ic-tl-circulo {
+  display: grid;
+  place-items: center;
+  width: var(--ic-c);
+  height: var(--ic-c);
+  box-sizing: border-box;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+#inadimplencia .ic-tl-item[data-estado="registrada"] .ic-tl-circulo {
+  border-color: var(--green);
+  background: var(--green);
+  background: color-mix(in srgb, var(--green) 30%, var(--panel));
+  color: var(--ink);
+}
+
+#inadimplencia .ic-tl-item[data-estado="atual"] .ic-tl-circulo {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+#inadimplencia .ic-tl-btn:hover .ic-tl-circulo,
+#inadimplencia .ic-tl-btn:focus-visible .ic-tl-circulo {
+  transform: scale(1.08);
+}
+
+#inadimplencia .ic-tl-rotulo {
+  font-size: 0.68rem;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#inadimplencia .ic-tl-item[data-estado="registrada"] .ic-tl-rotulo {
+  color: var(--ink);
+}
+
+/* Popover */
+#inadimplencia .ic-tl-pop {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  left: 50%;
+  box-sizing: border-box;
+  width: min(17rem, calc(100vw - 16px));
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: left;
+  transform: translateX(calc(-50% + var(--ic-pop-dx, 0px)));
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, visibility 0.12s ease;
+}
+
+#inadimplencia .ic-tl-item[data-ic-pos="cima"] .ic-tl-pop {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+#inadimplencia .ic-tl-pop::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: var(--ic-pop-seta, 50%);
+  width: 8px;
+  height: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-bottom: 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+#inadimplencia .ic-tl-item[data-ic-pos="cima"] .ic-tl-pop::before {
+  top: auto;
+  bottom: -5px;
+  border: 1px solid var(--line);
+  border-left: 0;
+  border-top: 0;
+}
+
+#inadimplencia .ic-tl-pop::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}
+
+#inadimplencia .ic-tl-item[data-ic-pos="cima"] .ic-tl-pop::after {
+  top: auto;
+  bottom: -10px;
+}
+
+#inadimplencia .ic-tl-pop-corpo {
+  max-height: min(18rem, 60vh);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+#inadimplencia .ic-tl-btn:focus-visible ~ .ic-tl-pop,
+#inadimplencia .ic-tl-item.is-pinned .ic-tl-pop {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  #inadimplencia .ic-tl-item:hover .ic-tl-pop {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+#inadimplencia .ic-timeline .ic-tl-item[data-ic-dismiss] .ic-tl-pop {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#inadimplencia .ic-tl-pop-titulo {
+  margin: 0 0 0.3rem;
+  font-weight: 700;
+}
+
+#inadimplencia .ic-tl-pop-vazio {
+  margin: 0;
+  color: var(--muted);
+}
+
+#inadimplencia .ic-tl-dados {
+  margin: 0 0 0.4rem;
+  padding: 0 0 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+#inadimplencia .ic-tl-dados:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+#inadimplencia .ic-tl-dados > div {
+  display: flex;
+  gap: 0.4rem;
+}
+
+#inadimplencia .ic-tl-dados dt {
+  flex: 0 0 4.2rem;
+  color: var(--muted);
+}
+
+#inadimplencia .ic-tl-dados dd {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Avaliação */
+#inadimplencia .ic-avaliacao {
+  margin-top: 0.75rem;
+}
+
+#inadimplencia .ic-av-titulo {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+#inadimplencia .ic-av-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+#inadimplencia .ic-av-card.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+#inadimplencia .ic-av-card[data-estado="liberada"] {
+  border-color: var(--green);
+  border-left-width: 4px;
+}
+
+#inadimplencia .ic-av-card[data-estado="registrada"] {
+  border-color: var(--green);
+  border-left-width: 4px;
+  background: color-mix(in srgb, var(--green) 12%, var(--panel));
+}
+
+#inadimplencia .ic-av-card[data-estado="bloqueada"] {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+#inadimplencia .ic-av-nome {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+#inadimplencia .ic-av-card dl.ic-valores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+}
+
+#inadimplencia .ic-av-card dl.ic-valores > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+#inadimplencia .ic-av-card dl.ic-valores dt {
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+#inadimplencia .ic-av-card dl.ic-valores dd {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+#inadimplencia .ic-av-motivo {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+#inadimplencia .ic-av-card .btn {
+  align-self: flex-start;
+  min-height: 2rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+#inadimplencia .ic-av-card .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#inadimplencia .ic-av-painel {
+  margin-top: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+#inadimplencia .ic-av-painel[hidden],
+#inadimplencia .ic-av-modelo[hidden] {
+  display: none;
+}
+
+#inadimplencia .ic-av-modelo-titulo {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+#inadimplencia .ic-av-indisponivel {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  #inadimplencia .ic-av-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  #inadimplencia .ic-timeline {
+    --ic-c: 1.6rem;
+  }
+
+  #inadimplencia .ic-tl-btn {
+    padding-inline: 0.1rem;
+  }
+
+  #inadimplencia .ic-tl-rotulo {
+    font-size: 0.64rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #inadimplencia .ic-tl-circulo,
+  #inadimplencia .ic-tl-pop {
+    transition: none;
+  }
+
+  #inadimplencia .ic-tl-btn:hover .ic-tl-circulo,
+  #inadimplencia .ic-tl-btn:focus-visible .ic-tl-circulo {
+    transform: none;
+  }
+}
+#inadimplencia .ic-prontuario > dl.ic-valores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+  gap: 8px;
+}
+
+#inadimplencia .ic-prontuario > dl.ic-valores > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--line) 18%, var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+#inadimplencia .ic-prontuario > dl.ic-valores > div > dt {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+#inadimplencia .ic-prontuario > dl.ic-valores > div > dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+#inadimplencia .ic-av-card:first-child {
+  display: flex;
+  flex-direction: column;
+}
+
+#inadimplencia .ic-av-card:first-child .ic-av-btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+@media (max-width: 420px) {
+  #inadimplencia .ic-prontuario > dl.ic-valores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+#inadimplencia .ic-tl-pop { display: none; }
+
+#inadimplencia .ic-tl-btn:focus-visible ~ .ic-tl-pop,
+#inadimplencia .ic-tl-item.is-pinned .ic-tl-pop {
+  display: block;
+}
+
+@media (hover: hover) {
+  #inadimplencia .ic-tl-item:hover .ic-tl-pop { display: block; }
+}
+
+#inadimplencia .ic-timeline .ic-tl-item[data-ic-dismiss] .ic-tl-pop { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #inadimplencia .ic-tl-pop { animation: ic-tl-pop-in .12s ease-out; }
+  @keyframes ic-tl-pop-in { from { opacity: 0; } }
+}
+</style>
+<style>
+#inadimplencia .ic-proxima {
+  --ic-tom: var(--accent);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 14px;
+  margin: 0 0 16px;
+  padding: 16px 18px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ic-tom) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ic-tom) 35%, var(--line));
+  border-left: 4px solid var(--ic-tom);
+  border-radius: 10px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+#inadimplencia .ic-proxima--acao { --ic-tom: var(--accent); }
+#inadimplencia .ic-proxima--espera { --ic-tom: var(--muted); }
+#inadimplencia .ic-proxima--neutro { --ic-tom: var(--muted); }
+#inadimplencia .ic-proxima--atencao { --ic-tom: var(--yellow, #c99a06); }
+#inadimplencia .ic-proxima--ok { --ic-tom: var(--green); }
+
+#inadimplencia .ic-proxima__icone {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  line-height: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ic-tom) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ic-tom) 30%, var(--line));
+}
+
+#inadimplencia .ic-proxima__texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#inadimplencia .ic-proxima__rotulo {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#inadimplencia .ic-proxima h3 {
+  margin: 2px 0 6px;
+  padding: 0;
+  font-size: clamp(17px, 3.5vw, 20px);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+#inadimplencia .ic-proxima__corpo,
+#inadimplencia .ic-proxima__meta,
+#inadimplencia .ic-proxima__nota,
+#inadimplencia .ic-proxima__espera {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+#inadimplencia .ic-proxima__corpo { color: var(--ink); }
+
+#inadimplencia .ic-proxima__meta,
+#inadimplencia .ic-proxima__nota {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+#inadimplencia .ic-proxima__espera {
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+#inadimplencia .ic-proxima__selos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+#inadimplencia .ic-proxima__selo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ic-tom) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ic-tom) 40%, var(--line));
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+#inadimplencia .ic-proxima__data span { color: var(--muted); }
+#inadimplencia .ic-proxima__data strong { font-weight: 650; }
+
+@media (max-width: 640px) {
+  #inadimplencia .ic-proxima {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  #inadimplencia .ic-proxima__selos {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  #inadimplencia .ic-proxima__selo {
+    white-space: normal;
+  }
+}
+</style>
+<style>
+#inadimplencia .ic-timeline {
+  --ic-c: 38px;
+  --ic-sup: #ffffff;
+  --ic-tx: #1f2328;
+  --ic-mut: #59636e;
+  --ic-linha: #d0d7de;
+  --ic-foco: #2563eb;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+html[data-theme="dark"] #inadimplencia .ic-timeline {
+  --ic-sup: #1d2127;
+  --ic-tx: #e6e8eb;
+  --ic-mut: #9aa4af;
+  --ic-linha: #3b424a;
+  --ic-foco: #60a5fa;
+}
+@media (max-width: 640px) {
+  #inadimplencia .ic-timeline {
+    --ic-c: 33px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #inadimplencia .ic-timeline li.ic-tl-item:nth-child(4)::after,
+  #inadimplencia .ic-timeline li.ic-tl-item:nth-child(8)::after {
+    display: none;
+  }
+}
+
+#inadimplencia .ic-timeline li.ic-tl-item {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+#inadimplencia .ic-timeline li.ic-tl-item::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--ic-c) / 2 - 1px);
+  left: calc(50% + var(--ic-c) / 2 + 6px);
+  width: calc(100% - var(--ic-c) - 12px);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ic-linha);
+}
+#inadimplencia .ic-timeline li.ic-tl-item:last-child::after {
+  display: none;
+}
+#inadimplencia .ic-timeline li.ic-tl-item[data-liga="1"]::after {
+  background: var(--ic-cor);
+}
+
+#inadimplencia .ic-timeline li.ic-tl-item[data-etapa="1"],
+#inadimplencia .ic-timeline li.ic-tl-item[data-etapa="2"],
+#inadimplencia .ic-timeline li.ic-tl-item[data-etapa="3"] {
+  --ic-cor: #2e9e5b;
+  --ic-rgb: 46, 158, 91;
+  --ic-on: #111b15;
+}
+#inadimplencia .ic-timeline li.ic-tl-item[data-etapa="4"] {
+  --ic-cor: #e0a800;
+  --ic-rgb: 224, 168, 0;
+  --ic-on: #1f2328;
+}
+#inadimplencia .ic-timeline li.ic-tl-item[data-etapa="5"] {
+  --ic-cor: #f26a14;
+  --ic-rgb: 242, 106, 20;
+  --ic-on: #21160f;
+}
+#inadimplencia .ic-timeline li.ic-tl-item[data-etapa="6"],
+#inadimplencia .ic-timeline li.ic-tl-item[data-etapa="7"] {
+  --ic-cor: #d92d2d;
+  --ic-rgb: 217, 45, 45;
+  --ic-on: #ffffff;
+}
+#inadimplencia .ic-timeline li.ic-tl-item[data-etapa="8"] {
+  --ic-cor: #24282e;
+  --ic-borda: #24282e;
+  --ic-rgb: 36, 40, 46;
+  --ic-on: #ffffff;
+}
+html[data-theme="dark"] #inadimplencia .ic-timeline li.ic-tl-item[data-etapa="8"] {
+  --ic-cor: #3a4049;
+  --ic-borda: #c9d1d9;
+  --ic-rgb: 201, 209, 217;
+  --ic-on: #ffffff;
+}
+
+#inadimplencia .ic-timeline .ic-tl-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ic-tx);
+  font: inherit;
+  cursor: pointer;
+  transform: none;
+  will-change: auto;
+}
+#inadimplencia .ic-timeline .ic-tl-btn:hover,
+#inadimplencia .ic-timeline .ic-tl-btn:active,
+#inadimplencia .ic-timeline .ic-tl-btn:focus,
+#inadimplencia .ic-timeline .ic-tl-btn:focus-visible {
+  transform: none;
+}
+#inadimplencia .ic-timeline .ic-tl-btn:focus-visible {
+  outline: 2px solid var(--ic-foco);
+  outline-offset: 3px;
+}
+
+#inadimplencia .ic-timeline .ic-tl-circulo {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ic-c);
+  height: var(--ic-c);
+  border: 2px solid var(--ic-borda, var(--ic-cor));
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transform: none;
+  will-change: auto;
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+@media (max-width: 640px) {
+  #inadimplencia .ic-timeline .ic-tl-circulo {
+    font-size: 13px;
+  }
+}
+
+#inadimplencia .ic-timeline li.ic-tl-item[data-estado="pendente"] .ic-tl-circulo {
+  background: transparent;
+  color: var(--ic-tx);
+  box-shadow: none;
+}
+#inadimplencia .ic-timeline li.ic-tl-item[data-estado="registrada"] .ic-tl-circulo {
+  background: var(--ic-cor);
+  color: var(--ic-on, #ffffff);
+  box-shadow: none;
+}
+#inadimplencia .ic-timeline li.ic-tl-item[data-estado="atual"] .ic-tl-circulo {
+  background: rgba(var(--ic-rgb), .16);
+  color: var(--ic-tx);
+  box-shadow: 0 0 0 3px var(--ic-sup), 0 0 0 5px var(--ic-borda, var(--ic-cor));
+}
+#inadimplencia .ic-timeline li.ic-tl-item .ic-tl-btn:hover .ic-tl-circulo,
+#inadimplencia .ic-timeline li.ic-tl-item .ic-tl-btn:active .ic-tl-circulo {
+  transform: none;
+  box-shadow: 0 0 0 4px rgba(var(--ic-rgb), .18), 0 0 10px rgba(var(--ic-rgb), .38);
+}
+#inadimplencia .ic-timeline li.ic-tl-item[data-estado="atual"] .ic-tl-btn:hover .ic-tl-circulo,
+#inadimplencia .ic-timeline li.ic-tl-item[data-estado="atual"] .ic-tl-btn:active .ic-tl-circulo {
+  box-shadow: 0 0 0 3px var(--ic-sup), 0 0 0 5px var(--ic-borda, var(--ic-cor)), 0 0 12px rgba(var(--ic-rgb), .45);
+}
+
+#inadimplencia .ic-timeline .ic-tl-rotulo {
+  display: block;
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--ic-mut);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  #inadimplencia .ic-timeline .ic-tl-rotulo {
+    font-size: 11px;
+  }
+}
+#inadimplencia .ic-timeline .ic-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+#inadimplencia .ic-av-card[data-ic-av-card] {
+  --ic-av-cor: #d92d2d;
+  --ic-av-rgb: 217, 45, 45;
+  box-sizing: border-box;
+  border: 1px solid rgba(var(--ic-av-rgb), .45);
+  border-left: 4px solid var(--ic-av-cor);
+  border-radius: 10px;
+  background: rgba(var(--ic-av-rgb), .06);
+}
+#inadimplencia .ic-av-card[data-ic-av-card][data-avaliacao="8"],
+#inadimplencia .ic-av-card[data-ic-av-card="8"],
+#inadimplencia .ic-av-card[data-ic-av-card][data-n="8"] {
+  --ic-av-cor: #24282e;
+  --ic-av-rgb: 36, 40, 46;
+}
+html[data-theme="dark"] #inadimplencia .ic-av-card[data-ic-av-card][data-avaliacao="8"],
+html[data-theme="dark"] #inadimplencia .ic-av-card[data-ic-av-card="8"],
+html[data-theme="dark"] #inadimplencia .ic-av-card[data-ic-av-card][data-n="8"] {
+  --ic-av-cor: #c9d1d9;
+  --ic-av-rgb: 201, 209, 217;
+}
+#inadimplencia .ic-av-card[data-ic-av-card][data-estado="bloqueada"],
+#inadimplencia .ic-av-card[data-ic-av-card].is-bloqueada {
+  border-style: dashed;
+  border-left-style: dashed;
+  background: rgba(127, 127, 127, .09);
+  box-shadow: none;
+}
+#inadimplencia .ic-av-card[data-ic-av-card][data-estado="liberada"],
+#inadimplencia .ic-av-card[data-ic-av-card].is-liberada {
+  border-style: solid;
+  border-color: var(--ic-av-cor);
+  background: rgba(var(--ic-av-rgb), .12);
+  box-shadow: 0 0 0 3px rgba(var(--ic-av-rgb), .18);
+}
+#inadimplencia .ic-av-card[data-ic-av-card][data-estado="registrada"],
+#inadimplencia .ic-av-card[data-ic-av-card].is-registrada {
+  border-style: solid;
+  border-color: rgba(var(--ic-av-rgb), .35);
+  border-left-color: var(--ic-av-cor);
+  background: rgba(127, 127, 127, .06);
+  box-shadow: none;
+}
+
+#inadimplencia :is(.btn, .ic-av-btn, [data-ic="atualizar"]) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  min-height: 38px;
+  padding-block: 8px;
+  padding-inline: 14px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+  transform: none;
+  will-change: auto;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+#inadimplencia :is(.btn-sm, .btn.sm, .btn.small) {
+  min-height: 32px;
+  padding-block: 5px;
+  padding-inline: 10px;
+}
+#inadimplencia :is(.btn, .ic-av-btn, [data-ic="atualizar"]):is(:hover, :active, :focus, :focus-visible) {
+  transform: none;
+  will-change: auto;
+}
+#inadimplencia :is(.btn, .ic-av-btn, [data-ic="atualizar"]):hover:not(:disabled):not([aria-disabled="true"]) {
+  background-image: linear-gradient(rgba(127, 127, 127, .12), rgba(127, 127, 127, .12));
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .16), 0 2px 6px rgba(0, 0, 0, .14);
+}
+#inadimplencia :is(.btn, .ic-av-btn, [data-ic="atualizar"]):active:not(:disabled):not([aria-disabled="true"]) {
+  background-image: linear-gradient(rgba(127, 127, 127, .2), rgba(127, 127, 127, .2));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .22);
+}
+#inadimplencia :is(.btn, .ic-av-btn, [data-ic="atualizar"]):focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+html[data-theme="dark"] #inadimplencia :is(.btn, .ic-av-btn, [data-ic="atualizar"]):focus-visible {
+  outline-color: #60a5fa;
+}
+#inadimplencia :is(.btn, .ic-av-btn, [data-ic="atualizar"]):is(:disabled, [disabled], [aria-disabled="true"]) {
+  opacity: .55;
+  cursor: not-allowed;
+  background-image: none;
+  box-shadow: none;
+  transform: none;
+}
+
+#inadimplencia .ic-detalhe-cab .ic-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  #inadimplencia .ic-detalhe-cab {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  #inadimplencia .ic-detalhe-cab .ic-acoes {
+    width: 100%;
+  }
+  #inadimplencia .ic-detalhe-cab .ic-acoes > * {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #inadimplencia :is(.btn, .ic-av-btn, [data-ic="atualizar"]),
+  #inadimplencia .ic-timeline .ic-tl-circulo,
+  #inadimplencia .ic-timeline .ic-tl-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Borda do círculo: vence a regra anterior que deixava 4 e 5 verdes nas completas */
+#inadimplencia .ic-timeline li.ic-tl-item[data-estado] .ic-tl-circulo {
+  border-color: var(--ic-borda, var(--ic-cor));
+}
+
+/* Sem scale no foco; a sombra existente é preservada */
+#inadimplencia .ic-timeline li.ic-tl-item[data-estado] .ic-tl-btn:focus-visible .ic-tl-circulo {
+  transform: none;
+  scale: none;
+}
+
+/* Etapa 8 (assume data-etapa="8" no li; ajuste o atributo se for outro): grafite visível mesmo pendente */
+#inadimplencia .ic-timeline li.ic-tl-item[data-estado][data-etapa="8"] .ic-tl-circulo {
+  background: #17191c;
+  border-color: #4b5563;
+  color: #fff;
+}
+html[data-theme="dark"] #inadimplencia .ic-timeline li.ic-tl-item[data-estado][data-etapa="8"] .ic-tl-circulo {
+  border-color: #d1d5db;
+}
+
+/* Próxima ação: vermelho padrão, grafite com texto branco no estágio 8, nos dois temas */
+#inadimplencia .ic-proxima[data-avaliacao] {
+  --ic-tom: #d92d2d;
+  color: var(--ic-tom);
+}
+#inadimplencia .ic-proxima[data-avaliacao="8"] {
+  --ic-tom: #17191c;
+  background: var(--ic-tom);
+  color: #fff;
+  border-color: #4b5563;
+}
+
+/* Cards: 8 com fundo grafite e contraste; 6/7 mantêm o vermelho existente */
+#inadimplencia .ic-av-card[data-ic-av-card="8"][data-estado] {
+  background: #17191c;
+  color: #fff;
+  border-color: #4b5563;
+  opacity: 1;
+}
+</style>
 </body>
 </html>

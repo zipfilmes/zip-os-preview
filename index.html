@@ -174,6 +174,112 @@ html:not([data-co91-modelos="visivel"]) [data-co91-modelo]{display:none!importan
 .dash-alert-item{font-size:13px;padding:8px 0;border-bottom:1px solid var(--line)}
 .dash-alert-clickable{cursor:pointer;border-radius:8px;padding:8px 8px;transition:transform .15s,box-shadow .15s,background .15s}
 .dash-alert-clickable:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,24,40,.08);background:#f9fafb}
+/* Wrapper keeps the card's original sizing; the button only overlays it */
+.vo-atalho {
+  position: relative;
+  display: block;
+  min-width: 0;
+  height: 100%;
+  border-radius: 16px;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.vo-atalho-btn {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vo-atalho:has(.vo-atalho-btn):hover,
+.vo-atalho:has(.vo-atalho-btn:focus-visible) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, .18);
+  z-index: 5;
+}
+.vo-atalho:has(.vo-atalho-btn):hover,
+.vo-atalho-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.vo-atalho-btn:focus-visible { outline-offset: -2px; }
+
+/* Preview tooltip: a descendant of the wrapper, so hovering it keeps :hover alive */
+.vo-previa {
+  position: absolute;
+  bottom: 100%;
+  inset-inline: 0;
+  z-index: 6;
+  padding-bottom: .25rem;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.vo-atalho:hover .vo-previa,
+.vo-atalho:focus-within .vo-previa {
+  visibility: visible;
+  opacity: 1;
+}
+.vo-previa-lista {
+  max-height: 11rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: .4rem .55rem;
+  list-style: none;
+  font-size: .78rem;
+  line-height: 1.35;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .18);
+}
+.vo-previa-lista li { display: flex; gap: .5rem; padding: .15rem 0; }
+.vo-previa-lista li + li { border-top: 1px solid var(--line); }
+.vo-previa-lista .vo-pv-data { flex: none; font-variant-numeric: tabular-nums; }
+.vo-previa-lista .vo-pv-os { flex: none; font-weight: 600; }
+.vo-previa-lista .vo-pv-cli { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .vo-atalho > :not(.vo-atalho-btn):not(.vo-previa) {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vo-atalho, .vo-previa { transition: none; }
+  .vo-atalho:has(.vo-atalho-btn):hover,
+  .vo-atalho:has(.vo-atalho-btn:focus-visible) { transform: none; }
+}
+#dashSocioCards .vo-atalho > .card { height: 100%; margin: 0; }
+#dashSocioPlacar .vo-atalho { flex: 1 1 200px; height: auto; }
+#dashSocioPlacar .vo-atalho > div:first-child { min-width: 0 !important; height: 100%; }
+.vo-atalho:focus-within, .vo-atalho:has(.vo-previa):hover { z-index: 5; }
+.vo-projeto-atalho { cursor: pointer; transition: transform .15s ease; }
+.vo-projeto-atalho:hover, .vo-projeto-atalho:focus-within { transform: translateY(-1px); }
+.vo-projeto-atalho:hover > td, .vo-projeto-atalho:focus-within > td {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.vo-projeto-botao {
+  margin: 0; padding: 0; border: 0; background: none; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.vo-projeto-botao:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .vo-projeto-atalho { transition: none; }
+  .vo-projeto-atalho:hover, .vo-projeto-atalho:focus-within { transform: none; }
+}
 button.dash-alert-item{display:block;width:100%;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:left}
 button.dash-alert-clickable:focus-visible{outline:2px solid var(--blue);outline-offset:2px;background:#f9fafb}
 #dashSocioAlertas .dash-alert-clickable:hover,#dashSocioAlertas button.dash-alert-clickable:focus-visible{background:color-mix(in srgb,currentColor 8%,transparent);color:inherit}
@@ -1011,7 +1117,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.8.0 · Termo de Imagem</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.8.1 · Visão Geral Interativa</div>
 </aside>
 
 <main class="main">
@@ -29422,6 +29528,9 @@ function direitoImagemEstiloFolha() {
 .di-folha { width: 210mm; min-height: 297mm; background: #fff; color: #000; overflow: visible; }
 .di-corpo { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; overflow: visible; overflow-wrap: anywhere; white-space: normal; -webkit-user-select: text; user-select: text; }
 .di-corpo p { margin: 2mm 0; overflow-wrap: anywhere; }
+.di-corpo > p:nth-of-type(n+2):nth-of-type(-n+4) { margin-top: 5.5mm; }
+.di-corpo > p:nth-last-of-type(2) { margin-top: 5mm; }
+.di-corpo > p:last-of-type { margin-top: 7mm; }
 @page { size: A4 portrait; margin: 0; }
 @media print {
   .di-folha { width: 210mm; height: 296.6mm; min-height: 0; margin: 0; box-shadow: none; overflow: visible; break-inside: avoid; page-break-inside: avoid; break-after: avoid; }
@@ -38039,7 +38148,7 @@ function voCalcularPlacar(d, hoje, so){
   d.roster.forEach(function(r){
     if(!r || !voIdOk(r.usuario_id)) return;
     if(so && String(r.usuario_id) !== String(so)) return;
-    pess[r.usuario_id] = { id: r.usuario_id, metaC: null, vendidoC: 0, nVendas: 0, comPrevC: 0, comPotC: 0, nPot: 0, potSemOrc: 0, ativoLista: r.participante_ativo === true, mov: false };
+    pess[r.usuario_id] = { id: r.usuario_id, metaC: null, vendidoC: 0, nVendas: 0, comPrevC: 0, comPotC: 0, nPot: 0, potSemOrc: 0, vendas: [], ativoLista: r.participante_ativo === true, mov: false };
     if(!nomesD[r.usuario_id]) nomesD[r.usuario_id] = { nome_exibicao: r.nome_exibicao, nome_curto: r.nome_curto };
   });
   var dn = { usuarios: nomesD };
@@ -38054,8 +38163,10 @@ function voCalcularPlacar(d, hoje, so){
       var dt = fech[l.id];
       if(!dt){ aviso.semData++; return; }
       if(dt.slice(0, 7) !== mes.ym) return;
+      var p = pegar(l.atendimento_id, true);
+      if(p) p.vendas.push({ data: dt, os: l.os || '—', cliente: l.cliente_nome || l.titulo || '—' });
       if(!o){ aviso.semValor++; return; }
-      var p = pegar(l.atendimento_id, true); if(!p){ aviso.foraLista++; return; }
+      if(!p){ aviso.foraLista++; return; }
       p.vendidoC = voSomaC(p.vendidoC, o.valorC); p.nVendas++; tot.vendidoC = voSomaC(tot.vendidoC, o.valorC); tot.nVendas++;
       if(o.elegivel && o.resp && o.comC > 0){ var pr = pegar(o.resp, true); if(pr) pr.comPrevC = voSomaC(pr.comPrevC, o.comC); }
     } else if(l.etapa === 'orcamento' || l.etapa === 'negociacao'){
@@ -38311,13 +38422,14 @@ function voAtivosDoUsuario(g, uid, campos){ return g.ativos.filter(function(l){ 
 function voProjetosTabela(g, hoje, e, nomes){
   var lista = g.ativos, tit = voDom('dashSocioProjetosTitle');
   if(tit) tit.innerHTML = '&#128293; Projetos ativos <span style="font-size:14px;font-weight:400;color:var(--muted)">(' + lista.length + ')</span>';
-  var mostrar = lista.slice(0, voLinhasMais);
+  var mostrar = lista.slice(0, voLinhasMais), podeAbrir = voDestinoAcessivel('projeto');
   var cab = function(t, d){ return '<th style="text-align:' + (d || 'left') + ';padding:8px 12px;font-size:12px;color:var(--muted);font-weight:700">' + t + '</th>'; };
   var html = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="border-bottom:2px solid var(--line)">' + cab('Cliente') + cab('OS') + cab('Fase') + cab('Atendimento') + cab('Prazo', 'right') + '</tr></thead><tbody>'
     + mostrar.map(function(p, i){
       var u = voUrgenciaPrazo(p.prazo, hoje), cor = VO_STATUS_FASE[p.status] || ['#f1f5f9', '#344054'], bg = i % 2 === 0 ? 'white' : '#fafafa';
-      return '<tr class="ap-row" style="border-bottom:1px solid var(--line);background:' + bg + '">'
-        + '<td style="padding:11px 12px;font-size:14px;font-weight:700;color:var(--ink)">' + voEsc(p.cliente || p.titulo) + '</td>'
+      var chave = p.id || p.os, nome = voEsc(p.cliente || p.titulo), link = podeAbrir && chave;
+      return '<tr class="ap-row' + (link ? ' vo-projeto-atalho" data-vo-projeto="' + voEsc(chave) + '" onclick="voAbrirProjeto(this.dataset.voProjeto)' : '') + '" style="border-bottom:1px solid var(--line);background:' + bg + '">'
+        + '<td style="padding:11px 12px;font-size:14px;font-weight:700;color:var(--ink)">' + (link ? '<button type="button" class="vo-projeto-botao" aria-label="Abrir ' + voEsc(p.os || chave) + ' de ' + nome + '">' + nome + '</button>' : nome) + '</td>'
         + '<td style="padding:11px 12px;font-size:12px;color:var(--muted)">' + voEsc(p.os) + '</td>'
         + '<td style="padding:11px 12px"><span style="background:' + cor[0] + ';color:' + cor[1] + ';border-radius:999px;font-size:11px;font-weight:700;padding:4px 10px;white-space:nowrap">' + voEsc(p.status) + '</span></td>'
         + '<td style="padding:11px 12px;font-size:13px;color:var(--muted)">&#128100; ' + voEsc(p.atend ? voNomeDe(p.atend, e, '') : '—') + '</td>'
@@ -38415,6 +38527,51 @@ function voCardsFinanceiros(g, hoje){   // → { caixa, receber, atraso, nf? } (
   return out;
 }
 
+const VO_SECOES_ATALHO = ['comercial', 'projetos', 'financeiro'];
+const VO_ABAS_FIN_ATALHO = ['finMensal', 'finMetas', 'finCaixa', 'finReceber'];
+
+function voAtalhoAcessivel(secao, aba) {
+  return VO_SECOES_ATALHO.includes(secao) && !!vgBotaoNav(secao)
+    && (secao === 'financeiro' ? foPode() && VO_ABAS_FIN_ATALHO.includes(aba) : !aba);
+}
+function voCardAtalho(html, secao, aba, rotulo, previa) {
+  const prev = previa?.html || '';
+  const idPrev = previa?.id;
+  const desc = idPrev ? ` aria-describedby="${idPrev}"` : '';
+  if (!voAtalhoAcessivel(secao, aba)) return prev ? `<div class="vo-atalho" tabindex="0"${desc}>${html}${prev}</div>` : html;
+  return `<div class="vo-atalho">${html}`
+    + `<button type="button" class="vo-atalho-btn"`
+    + ` data-vo-secao="${voEsc(secao)}" data-vo-aba="${voEsc(aba || '')}"`
+    + ` aria-label="${voEsc(rotulo)}"${desc}></button>`
+    + `${prev}</div>`;
+}
+
+function voAbrirAtalho(secao, aba) {
+  if (!voAtalhoAcessivel(secao, aba)) return;
+  ++voNavSeq;
+  if (voIrSecao(secao) && secao === 'financeiro') foAbrirAba(aba);
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.vo-atalho-btn');
+  if (!b) return;
+  voAbrirAtalho(b.dataset.voSecao, b.dataset.voAba);
+});
+
+function voPreviaPlacar(p) {
+  const vendas = Array.isArray(p && p.vendas) ? p.vendas.slice() : [];
+  vendas.sort((a, b) =>
+    String(a.data).localeCompare(String(b.data))
+    || String(a.os).localeCompare(String(b.os), 'pt-BR', { numeric: true }));
+  const id = 'vo-previa-' + voEsc(String(p.id)).replace(/\s+/g, '-');
+  const itens = vendas.map(v =>
+    `<li><span class="vo-pv-data">${voEsc(voDataBR(v.data))}</span>`
+    + `<span class="vo-pv-os">${voEsc(v.os)}</span>`
+    + `<span class="vo-pv-cli">${voEsc(v.cliente)}</span></li>`).join('');
+  const lista = itens || '<li>Nenhuma venda fechada no mês.</li>';
+  return { id, html: `<div class="vo-previa" role="tooltip" id="${id}"><ul class="vo-previa-lista">${lista}</ul></div>` };
+}
+
 function voDashGestao(g, hoje, e){
   voMostrar('dashSocio'); voDom('dashTitulo').textContent = '🏠 Visão Geral';
   var pl = voPlacarSeguro(), p = pl.p, fin = voCardsFinanceiros(g, hoje), projOk = g.fontes.proj && g.fontes.proj.st === 'ok';
@@ -38422,11 +38579,18 @@ function voDashGestao(g, hoje, e){
   var vendas = p ? voCard('&#128176; Vendas do m&#234;s', voReais(p.vendidoC), p.nVendas + ' venda(s) fechada(s)') : voCard('&#128176; Vendas do m&#234;s', '—', voMotivoCurto(pl.motivo));
   var proj = projOk ? voCard('&#128293; Projetos ativos', String(g.ativos.length), 'em andamento agora') : voCard('&#128293; Projetos ativos', '—', voMotivoCurto(g.fontes.proj ? g.fontes.proj.st : 'erro'));
   var cards = voDom('dashSocioCards');
-  if(cards){ cards.className = 'grid6'; cards.style.cssText = 'background:linear-gradient(135deg,#1e3a5f,#2d5282);border-radius:18px;padding:24px;margin-bottom:14px;gap:12px'; cards.innerHTML = meta + vendas + proj + fin.caixa + fin.receber + fin.atraso; }
+  if(cards){ cards.className = 'grid6'; cards.style.cssText = 'background:linear-gradient(135deg,#1e3a5f,#2d5282);border-radius:18px;padding:24px;margin-bottom:14px;gap:12px'; cards.innerHTML = voCardAtalho(meta, 'financeiro', 'finMensal', 'Meta da Zip — abrir Resultado mensal')
+    + voCardAtalho(vendas, 'comercial', '', 'Vendas do mês — abrir Comercial')
+    + voCardAtalho(proj, 'projetos', '', 'Projetos ativos — abrir Projetos Ativos')
+    + voCardAtalho(fin.caixa, 'financeiro', 'finCaixa', 'Caixa do mês — abrir Fluxo de caixa')
+    + voCardAtalho(fin.receber, 'financeiro', 'finReceber', 'A receber — abrir Contas a Receber')
+    + voCardAtalho(fin.atraso, 'financeiro', 'finReceber', 'Em atraso — abrir Contas a Receber'); }
   voRenderAlertas(g, hoje, e);
   if(projOk) voProjetosTabela(g, hoje, e, null); else voHtml('activeProjects', voPlacarIndisp(g.fontes.proj ? g.fontes.proj.st : 'erro'));
   var mesEl = voDom('dashSocioPlacarMes'); if(mesEl) mesEl.textContent = voMesRotulo(hoje.slice(0, 7));
-  voHtml('dashSocioPlacar', p ? (p.pessoas.length ? '<div style="display:flex;gap:14px;flex-wrap:wrap">' + p.pessoas.map(voPlacarPessoaDash).join('') + '</div>' : voPlacarVazio(p)) + voAvisoPlacar(p) : voPlacarIndisp(pl.motivo, true));
+  voHtml('dashSocioPlacar', p ? (p.pessoas.length ? '<div style="display:flex;gap:14px;flex-wrap:wrap">' + p.pessoas.map(function(pessoa){
+    return voCardAtalho(voPlacarPessoaDash(pessoa), 'financeiro', 'finMetas', pessoa.nome + ' — abrir Metas Comercial', voPreviaPlacar(pessoa));
+  }).join('') + '</div>' : voPlacarVazio(p)) + voAvisoPlacar(p) : voPlacarIndisp(pl.motivo, true));
 }
 
 function voRadarLinha(icone, bg, borda, titulo, sub){

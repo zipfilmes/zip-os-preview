@@ -1091,6 +1091,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
 <div class="nav" style="margin:0">
 <button data-role="socio financeiro atendimento producao edicao admin" class="active" onclick="show('dashboard',this)">🏠 Visão Geral</button>
 <button data-role="socio atendimento" onclick="show('agenda107',this)">📅 Agenda</button>
+<button data-role="socio atendimento" onclick="show('prospeccao',this)">🎯 Prospecção</button>
 <button data-role="socio financeiro atendimento admin" onclick="show('comercial',this)">💼 Comercial</button>
 <button data-role="socio financeiro atendimento admin" onclick="show('clientes',this)">🤝 Clientes</button>
 <button data-role="socio financeiro atendimento admin" onclick="show('fornecedores',this)">👥 Fornecedores</button>
@@ -1118,7 +1119,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.9.3 · Histórico de Inadimplência</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.8.0.0 · Prospecção</div>
 </aside>
 
 <main class="main">
@@ -1338,6 +1339,216 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
 <div id="ag107Modal"></div>
 <div id="ag107Prev" class="ag-prev" role="tooltip" hidden></div>
 <div id="ag107Live" class="ag-sr" role="status" aria-live="polite"></div>
+</section>
+<section id="prospeccao" class="section" aria-label="Prospecção">
+  <header class="pr-topo">
+    <div class="pr-titulo">
+      <h2>Prospecção</h2>
+      <p class="pr-sub">Oportunidades na vitrine, em andamento e arquivadas.</p>
+    </div>
+    <div class="pr-topo-acoes">
+      <span class="pr-status" data-pr="status"></span>
+      <button type="button" class="btn" data-acao="atualizar">Atualizar</button>
+      <button type="button" class="btn pr-btn-p" data-acao="novo" hidden>Novo prospecto</button>
+    </div>
+  </header>
+
+  <nav class="pr-abas" aria-label="Visões da Prospecção">
+    <button type="button" class="pr-aba" data-aba="quadro" aria-current="page">Quadro</button>
+    <button type="button" class="pr-aba" data-aba="arquivo">Arquivados</button>
+    <button type="button" class="pr-aba" data-aba="gestao" hidden>Gestão</button>
+  </nav>
+
+  <p class="pr-bloqueio card" data-pr="bloqueio" hidden>Sessão indisponível. Entre novamente para acessar a Prospecção.</p>
+
+  <div class="pr-vista" data-pr-vista="quadro">
+    <section class="pr-vitrine card" aria-label="Vitrine">
+      <header class="pr-bloco-cab">
+        <h3>Vitrine <span class="pr-cont" data-pr="cont-vitrine">0</span></h3>
+        <div class="pr-rolar">
+          <button type="button" class="btn pr-btn-ico" data-acao="rolar-esq" aria-label="Rolar a vitrine para a esquerda">‹</button>
+          <button type="button" class="btn pr-btn-ico" data-acao="rolar-dir" aria-label="Rolar a vitrine para a direita">›</button>
+        </div>
+      </header>
+      <div class="pr-vitrine-lista" data-pr="vitrine" tabindex="0" role="region" aria-label="Prospectos na vitrine"></div>
+      <p class="pr-vazio" data-pr="vazio-vitrine" hidden></p>
+    </section>
+
+    <p class="pr-aviso card" data-pr="aviso-faixas" hidden>Seu perfil acompanha a Prospecção pela visão de Gestão. As faixas de atendimento ficam disponíveis para quem atua nos contatos.</p>
+
+    <div class="pr-faixas" data-pr="faixas">
+      <section class="pr-faixa card" data-etapa="a_contatar" aria-label="A contatar">
+        <header class="pr-bloco-cab">
+          <h3>A contatar <span class="pr-cont" data-pr="cont-a_contatar">0</span></h3>
+          <span class="pr-venc" data-pr="venc-a_contatar" hidden></span>
+        </header>
+        <div class="pr-faixa-lista" data-pr="lista-a_contatar"></div>
+        <p class="pr-vazio" data-pr="vazio-a_contatar" hidden></p>
+      </section>
+      <section class="pr-faixa card" data-etapa="em_contato" aria-label="Em contato">
+        <header class="pr-bloco-cab">
+          <h3>Em contato <span class="pr-cont" data-pr="cont-em_contato">0</span></h3>
+          <span class="pr-venc" data-pr="venc-em_contato" hidden></span>
+        </header>
+        <div class="pr-faixa-lista" data-pr="lista-em_contato"></div>
+        <p class="pr-vazio" data-pr="vazio-em_contato" hidden></p>
+      </section>
+    </div>
+  </div>
+
+  <div class="pr-vista" data-pr-vista="arquivo" hidden>
+    <div class="pr-filtros card">
+      <div class="pr-filtro-grupo" role="group" aria-label="Filtrar por situação">
+        <button type="button" class="pr-chip-btn" data-filtro="todos" aria-pressed="true">Todos</button>
+        <button type="button" class="pr-chip-btn" data-filtro="convertido" aria-pressed="false">Convertidos</button>
+        <button type="button" class="pr-chip-btn" data-filtro="encerrado" aria-pressed="false">Encerrados</button>
+      </div>
+      <label class="pr-busca">
+        <span class="pr-so-leitor">Buscar arquivados</span>
+        <input type="search" data-pr="busca" placeholder="Buscar por nome ou empresa" autocomplete="off">
+      </label>
+    </div>
+    <div class="pr-arquivo-lista" data-pr="arquivo"></div>
+    <p class="pr-vazio" data-pr="vazio-arquivo" hidden></p>
+  </div>
+
+  <div class="pr-vista" data-pr-vista="gestao" hidden>
+    <div data-pr="gestao-conteudo"></div>
+<div class="pgx" data-pgx hidden>
+  <section class="card pgx-bloco">
+    <header class="pgx-topo">
+      <h3>Alertas da prospecção</h3>
+      <button type="button" class="btn" data-pgx-atualizar>Atualizar</button>
+    </header>
+    <div class="pgx-estado" data-pgx-estado-alertas></div>
+    <div class="pgx-alertas" data-pgx-alertas></div>
+  </section>
+
+  <section class="card pgx-bloco">
+    <header class="pgx-topo"><h3>Feriados</h3></header>
+    <p class="pgx-nota">Feriados cadastrados não contam como dias úteis nos prazos. Prazos já gravados não são recalculados.</p>
+    <form class="pgx-form" data-pgx-feriado-form novalidate>
+      <label class="pgx-campo"><span>Data *</span>
+        <input name="data" type="date" min="2000-01-01" max="2100-12-31"></label>
+      <label class="pgx-campo"><span>Descrição *</span>
+        <input name="descricao" type="text" maxlength="120" autocomplete="off"></label>
+      <button type="submit" class="btn" data-pgx-feriado-salvar>Adicionar feriado</button>
+    </form>
+    <p class="pgx-erro" data-pgx-feriado-erro role="alert"></p>
+    <p class="pgx-aviso" data-pgx-feriado-aviso role="status" aria-live="polite"></p>
+    <div class="pgx-estado" data-pgx-estado-feriados></div>
+    <div class="pgx-lista" data-pgx-feriados></div>
+  </section>
+</div>
+<div class="pcg" data-pcg>
+  <button type="button" class="btn pcg-abrir" data-pcg-abrir aria-expanded="false" hidden>Regras da prospecção</button>
+
+  <section class="card pcg-painel" data-pcg-painel tabindex="-1" aria-labelledby="pcgTitulo" hidden>
+    <header class="pcg-topo">
+      <h3 id="pcgTitulo">Regras da prospecção</h3>
+      <div class="pcg-acoes">
+        <button type="button" class="btn" data-pcg-nova>Nova regra</button>
+        <button type="button" class="btn" data-pcg-fechar>Fechar</button>
+      </div>
+    </header>
+
+    <p class="pcg-aviso" data-pcg-aviso role="status" aria-live="polite"></p>
+    <div class="pcg-estado" data-pcg-estado></div>
+    <div class="pcg-lista" data-pcg-lista></div>
+
+    <form class="pcg-form" data-pcg-form novalidate hidden>
+      <h4 data-pcg-form-titulo>Nova regra</h4>
+      <p class="pcg-nota" data-pcg-escopo></p>
+
+      <label class="pcg-campo"><span>Nome *</span>
+        <input name="nome" type="text" maxlength="120" autocomplete="off"></label>
+      <label class="pcg-campo"><span>Categoria</span>
+        <input name="categoria" type="text" maxlength="40" autocomplete="off"></label>
+      <div class="pcg-campo pcg-cliente">
+  <span>Cliente (regra individual)</span>
+  <p class="pcg-meta" data-pcg-cliente-atual></p>
+  <input name="cliente_busca" type="search" maxlength="100" autocomplete="off"
+         placeholder="Digite ao menos 2 letras do nome" aria-label="Buscar cliente por nome">
+  <div class="pcg-resultados" data-pcg-cliente-lista></div>
+  <button type="button" class="btn" data-pcg-cliente-limpar hidden>Usar regra geral</button>
+</div>
+      <label class="pcg-campo"><span>Tipo da regra</span>
+        <select name="tipo">
+          <option value="sazonal">Sazonal (data do ano)</option>
+          <option value="renovacao">Renovação</option>
+          <option value="reativacao">Reativação</option>
+          <option value="recuperacao">Recuperação</option>
+        </select></label>
+
+      <label class="pcg-campo"><span>Palavras que indicam o cliente</span>
+        <textarea name="termos" rows="2"></textarea>
+        <small>Separe por vírgula.</small></label>
+      <label class="pcg-campo"><span>Palavras que excluem o cliente</span>
+        <textarea name="termos_excluir" rows="2"></textarea>
+        <small>Separe por vírgula.</small></label>
+      <label class="pcg-campo"><span>Oferta sugerida</span>
+        <textarea name="oferta" rows="2"></textarea></label>
+
+      <div class="pcg-grupo" data-pcg-tipo="sazonal">
+        <label class="pcg-campo"><span>Como a data é definida</span>
+          <select name="estrategia">
+            <option value="fixa">Dia fixo do ano</option>
+            <option value="semana_n">Semana e dia da semana do mês</option>
+          </select></label>
+        <label class="pcg-campo"><span>Mês</span><select name="mes" data-pcg-meses></select></label>
+        <label class="pcg-campo" data-pcg-est="fixa"><span>Dia do mês</span>
+          <input name="dia" type="number" min="1" max="31" step="1"></label>
+        <label class="pcg-campo" data-pcg-est="semana_n"><span>Qual semana do mês (1 a 5)</span>
+          <input name="semana_n" type="number" min="1" max="5" step="1"></label>
+        <label class="pcg-campo" data-pcg-est="semana_n"><span>Dia da semana</span>
+          <select name="dia_semana" data-pcg-semana></select></label>
+        <label class="pcg-campo"><span>Ajuste em dias (pode ser negativo)</span>
+          <input name="offset_dias" type="number" step="1"></label>
+        <label class="pcg-campo"><span>Quando começa a divulgação</span>
+          <select name="modo_inicio">
+            <option value="antecedencia">Alguns dias antes da data</option>
+            <option value="data">Em uma data fixa</option>
+          </select></label>
+        <label class="pcg-campo" data-pcg-modo="antecedencia"><span>Dias de antecedência</span>
+          <input name="antecedencia_dias" type="number" min="0" step="1"></label>
+        <label class="pcg-campo" data-pcg-modo="data"><span>Mês de início</span>
+          <select name="inicio_mes" data-pcg-meses></select></label>
+        <label class="pcg-campo" data-pcg-modo="data"><span>Dia de início</span>
+          <input name="inicio_dia" type="number" min="1" max="31" step="1"></label>
+      </div>
+
+      <div class="pcg-grupo" data-pcg-tipo="renovacao reativacao">
+        <label class="pcg-campo"><span>Intervalo (em meses)</span>
+          <input name="intervalo_meses" type="number" min="1" step="1"></label>
+      </div>
+      <div class="pcg-grupo" data-pcg-tipo="recuperacao">
+        <label class="pcg-campo"><span>Intervalo (em dias)</span>
+          <input name="intervalo_dias" type="number" min="1" step="1"></label>
+      </div>
+
+      <label class="pcg-campo"><span>Janela de aviso (em dias)</span>
+        <input name="janela_dias" type="number" min="1" step="1"></label>
+      <label class="pcg-check"><input name="ativa" type="checkbox" checked> <span>Regra ativa</span></label>
+
+      <p class="pcg-erro" data-pcg-erro role="alert"></p>
+      <div class="pcg-acoes">
+        <button type="submit" class="btn" data-pcg-salvar>Salvar regra</button>
+        <button type="button" class="btn" data-pcg-cancelar>Cancelar</button>
+      </div>
+    </form>
+  </section>
+</div>
+  </div>
+
+  <div class="pr-toasts" data-pr="toasts" role="status" aria-live="polite"></div>
+  <div class="pr-tip" data-pr="tip" role="tooltip" popover="manual"></div>
+
+  <dialog class="pr-dialogo pr-dialogo-grande" data-pr="dlg-pront">
+    <div class="pr-dialogo-corpo" data-pr="pront-corpo"></div>
+  </dialog>
+  <dialog class="pr-dialogo" data-pr="dlg-acao">
+    <div class="pr-dialogo-corpo" data-pr="acao-corpo"></div>
+  </dialog>
 </section>
 <section id="comercial" class="section">
 <div class="top"><h1>💼 Comercial</h1><div style="display:flex;gap:8px"><button class="btn" id="btnNovoAtendimentoComercial" onclick="abrirNovoAtendimento()">+ Novo atendimento</button><button class="btn" id="btnNovoAtendimentoReal" style="display:none" onclick="abrirCriacaoAtendimentoReal()">+ Novo atendimento</button></div></div>
@@ -57563,5 +57774,2591 @@ html[data-theme="dark"] #inadimplencia .ic-sit-encerrada { background: #334155; 
   #inadimplencia .ic-cons-pag { justify-content: space-between; }
 }
 </style>
+<style>
+#prospeccao{
+  --pr-o-recorrencia:#4338ca;
+  --pr-o-site:#0e7490;
+  --pr-o-quente:#be185d;
+  --pr-o-frio:#475569;
+  --pr-o-reativacao:#6d28d9;
+  --pr-o-recuperacao:#8a5a2b;
+  --pr-o-outra:#64748b;
+  --pr-sup:color-mix(in srgb,var(--ink,#0f172a) 4%,var(--panel,#fff));
+  --pr-sombra:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.07);
+  --pr-raio:12px;
+  position:relative;
+}
+html[data-theme="dark"] #prospeccao{
+  --pr-o-recorrencia:#a5b4fc;
+  --pr-o-site:#67e8f9;
+  --pr-o-quente:#f9a8d4;
+  --pr-o-frio:#cbd5e1;
+  --pr-o-reativacao:#c4b5fd;
+  --pr-o-recuperacao:#d9b48a;
+  --pr-o-outra:#94a3b8;
+  --pr-sup:color-mix(in srgb,var(--ink,#e5e7eb) 6%,var(--panel,#111827));
+  --pr-sombra:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+}
+#prospeccao [hidden]{display:none !important}
+#prospeccao *,#prospeccao *::before,#prospeccao *::after{box-sizing:border-box}
+#prospeccao :focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:2px}
+#prospeccao .pr-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Cabeçalho e abas */
+#prospeccao .pr-topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+#prospeccao .pr-titulo h2{margin:0;font-size:22px;letter-spacing:-.01em;color:var(--ink,#0f172a)}
+#prospeccao .pr-sub{margin:3px 0 0;color:var(--muted,#64748b);font-size:13px}
+#prospeccao .pr-topo-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#prospeccao .pr-status{font-size:12px;color:var(--muted,#64748b)}
+#prospeccao .pr-status.is-falha{color:var(--red,#dc2626)}
+#prospeccao .pr-btn-p{background:var(--accent,#2563eb);border-color:transparent;color:#fff}
+#prospeccao .pr-btn-p:hover{filter:brightness(1.08)}
+#prospeccao .pr-btn-mini{padding:4px 10px;font-size:12px;min-height:0}
+#prospeccao .pr-btn-ico{padding:2px 10px;font-size:16px;line-height:1.3}
+#prospeccao .pr-abas{display:flex;gap:4px;border-bottom:1px solid var(--line,#e2e8f0);margin-bottom:14px}
+#prospeccao .pr-aba{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:9px 14px;font:inherit;font-weight:600;font-size:13px;color:var(--muted,#64748b);cursor:pointer;transition:color .15s,border-color .15s}
+#prospeccao .pr-aba:hover{color:var(--ink,#0f172a)}
+#prospeccao .pr-aba[aria-current="page"]{color:var(--ink,#0f172a);border-bottom-color:var(--accent,#2563eb)}
+#prospeccao .pr-bloqueio,#prospeccao .pr-aviso{padding:16px;color:var(--muted,#64748b);font-size:13px;margin:0 0 14px}
+
+/* Blocos */
+#prospeccao .pr-vista{display:flex;flex-direction:column;gap:14px}
+#prospeccao .pr-vitrine,#prospeccao .pr-faixa,#prospeccao .pr-filtros{padding:14px;border-radius:var(--pr-raio)}
+#prospeccao .pr-bloco-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#prospeccao .pr-bloco-cab h3{margin:0;font-size:14px;font-weight:700;color:var(--ink,#0f172a);display:flex;align-items:center;gap:8px}
+#prospeccao .pr-cont{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--pr-sup);border:1px solid var(--line,#e2e8f0);font-size:11px;font-weight:600;color:var(--muted,#64748b);text-align:center}
+#prospeccao .pr-rolar{display:flex;gap:4px}
+#prospeccao .pr-venc{font-size:11px;font-weight:600;color:var(--red,#dc2626);background:color-mix(in srgb,var(--red,#dc2626) 10%,transparent);border:1px solid color-mix(in srgb,var(--red,#dc2626) 35%,transparent);padding:2px 8px;border-radius:999px}
+#prospeccao .pr-vazio{margin:6px 0 0;padding:14px;border:1px dashed var(--line,#e2e8f0);border-radius:10px;color:var(--muted,#64748b);font-size:13px;text-align:center}
+#prospeccao .pr-vitrine-lista{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;border-radius:8px}
+#prospeccao .pr-vitrine-lista .pr-card{flex:0 0 252px;scroll-snap-align:start}
+#prospeccao .pr-faixas{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){#prospeccao .pr-faixas{grid-template-columns:1fr}}
+#prospeccao .pr-faixa{transition:opacity .18s ease,box-shadow .18s ease,transform .18s ease,outline-color .18s ease;outline:2px dashed transparent;outline-offset:-2px}
+#prospeccao .pr-faixa-lista{display:flex;gap:10px;min-height:56px;overflow-x:auto;padding:6px 4px 12px;scroll-snap-type:x proximity}
+#prospeccao .pr-faixa.pr-aceita{outline-color:color-mix(in srgb,var(--accent,#2563eb) 55%,transparent)}
+#prospeccao .pr-faixa.is-alvo{outline-style:solid;outline-color:var(--accent,#2563eb);background:color-mix(in srgb,var(--accent,#2563eb) 7%,var(--panel,#fff));transform:scale(1.006)}
+#prospeccao[data-arrasto] .pr-faixa:not(.pr-aceita){opacity:.55}
+
+/* Cartões */
+#prospeccao [data-origem="recorrencia"]{--o:var(--pr-o-recorrencia)}
+#prospeccao [data-origem="site"]{--o:var(--pr-o-site)}
+#prospeccao [data-origem="quente"]{--o:var(--pr-o-quente)}
+#prospeccao [data-origem="frio"]{--o:var(--pr-o-frio)}
+#prospeccao [data-origem="reativacao"]{--o:var(--pr-o-reativacao)}
+#prospeccao [data-origem="recuperacao"]{--o:var(--pr-o-recuperacao)}
+#prospeccao [data-origem="outra"]{--o:var(--pr-o-outra)}
+#prospeccao .pr-card{--o:var(--pr-o-outra);position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;padding:10px 11px 10px 12px;background:var(--panel,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-left:3px solid var(--o);border-radius:10px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease,border-color .16s ease;animation:pr-entra .22s ease both}
+#prospeccao .pr-card:hover{box-shadow:var(--pr-sombra);transform:translateY(-1px)}
+#prospeccao .pr-card[draggable="true"]{cursor:grab}
+#prospeccao .pr-card.is-arrastando{opacity:.55;transform:scale(.97);cursor:grabbing}
+#prospeccao .pr-card.pr-vencido{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red,#dc2626) 45%,transparent)}
+#prospeccao .pr-card.is-pendente{opacity:.6;pointer-events:none}
+#prospeccao .pr-card.is-pendente::after{content:"Aguardando confirmação…";position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--muted,#64748b)}
+#prospeccao .pr-card-topo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#prospeccao .pr-dias{font-size:11px;color:var(--muted,#64748b);white-space:nowrap}
+#prospeccao .pr-card-abrir{appearance:none;background:none;border:0;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:1px;min-width:0;border-radius:6px}
+#prospeccao .pr-card-nome{font-weight:700;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+#prospeccao .pr-card-empresa{font-size:12px;color:var(--muted,#64748b);overflow-wrap:anywhere}
+#prospeccao .pr-card-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#prospeccao .pr-card-acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+
+#prospeccao .pr-origem{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:.02em;padding:2px 8px;border-radius:999px;color:var(--o);background:color-mix(in srgb,var(--o) 13%,transparent);border:1px solid color-mix(in srgb,var(--o) 32%,transparent);cursor:help;white-space:nowrap}
+#prospeccao .pr-ponto{width:6px;height:6px;border-radius:50%;background:var(--o);display:inline-block}
+#prospeccao .pr-selo{display:inline-block;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--pr-sup);border:1px solid var(--line,#e2e8f0);color:var(--muted,#64748b)}
+#prospeccao .pr-selo-vencido{color:var(--red,#dc2626);font-weight:600;background:color-mix(in srgb,var(--red,#dc2626) 10%,transparent);border-color:color-mix(in srgb,var(--red,#dc2626) 40%,transparent)}
+#prospeccao .pr-selo-ok{color:var(--green,#16a34a);font-weight:600;background:color-mix(in srgb,var(--green,#16a34a) 10%,transparent);border-color:color-mix(in srgb,var(--green,#16a34a) 40%,transparent)}
+#prospeccao .pr-selo-info{color:var(--ink,#0f172a)}
+#prospeccao .pr-resp{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted,#64748b)}
+#prospeccao .pr-avatar{width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--accent,#2563eb) 18%,var(--panel,#fff));color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;overflow:hidden;flex:none}
+#prospeccao .pr-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+#prospeccao .pr-avatar.pr-avatar-g{width:40px;height:40px;font-size:14px}
+
+/* Arquivo */
+#prospeccao .pr-filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#prospeccao .pr-filtro-grupo{display:flex;gap:6px;flex-wrap:wrap}
+#prospeccao .pr-chip-btn{appearance:none;font:inherit;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--line,#e2e8f0);background:var(--panel,#fff);color:var(--muted,#64748b);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+#prospeccao .pr-chip-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--accent,#2563eb) 14%,transparent);border-color:color-mix(in srgb,var(--accent,#2563eb) 45%,transparent);color:var(--ink,#0f172a)}
+#prospeccao .pr-busca input{min-width:240px}
+#prospeccao .pr-arquivo-lista,#prospeccao .pr-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+
+/* Gestão */
+#prospeccao .pr-gestao{display:flex;flex-direction:column;gap:18px}
+#prospeccao .pr-resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#prospeccao .pr-tile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line,#e2e8f0);border-radius:var(--pr-raio);background:var(--panel,#fff)}
+#prospeccao .pr-tile-v{font-size:24px;line-height:1.1;color:var(--ink,#0f172a)}
+#prospeccao .pr-tile-r{font-size:12px;color:var(--muted,#64748b)}
+#prospeccao .pr-tile.is-alerta .pr-tile-v{color:var(--red,#dc2626)}
+#prospeccao .pr-ger-tit{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink,#0f172a)}
+#prospeccao .pr-pessoas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+#prospeccao .pr-pessoa{appearance:none;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line,#e2e8f0);border-radius:var(--pr-raio);background:var(--panel,#fff);transition:box-shadow .16s,transform .16s,border-color .16s}
+#prospeccao .pr-pessoa:hover{box-shadow:var(--pr-sombra);transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent,#2563eb) 40%,var(--line,#e2e8f0))}
+#prospeccao .pr-pessoa-topo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+#prospeccao .pr-metricas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#prospeccao .pr-metrica{display:flex;flex-direction:column;align-items:flex-start;font-size:11px;color:var(--muted,#64748b)}
+#prospeccao .pr-metrica b{font-size:16px;color:var(--ink,#0f172a);font-weight:700}
+#prospeccao .pr-metrica.is-alerta b{color:var(--red,#dc2626)}
+#prospeccao .pr-pessoa-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#prospeccao .pr-pessoa-cab h3{margin:0;font-size:18px;color:var(--ink,#0f172a)}
+#prospeccao .pr-movs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#prospeccao .pr-mov{border:1px solid var(--line,#e2e8f0);border-radius:10px;background:var(--panel,#fff)}
+#prospeccao .pr-mov-btn,#prospeccao .pr-mov-txt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%;padding:8px 12px;font:inherit;font-size:13px;color:inherit;text-align:left;background:none;border:0;border-radius:10px}
+#prospeccao .pr-mov-btn{cursor:pointer}
+#prospeccao .pr-mov-btn:hover{background:var(--pr-sup)}
+#prospeccao .pr-mov-meta{font-size:12px;color:var(--muted,#64748b)}
+
+/* Tooltip e avisos */
+#prospeccao .pr-tip{position:fixed;inset:auto;margin:0;display:none;max-width:250px;padding:6px 9px;border:0;overflow:visible;border-radius:8px;background:var(--ink,#0f172a);color:var(--panel,#fff);font-size:12px;line-height:1.35;pointer-events:none;z-index:80;box-shadow:var(--pr-sombra)}
+#prospeccao .pr-tip.is-on{display:block}
+#prospeccao .pr-toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:70;max-width:min(420px,calc(100vw - 36px))}
+#prospeccao .pr-toast{padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.4;background:var(--panel,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-left:4px solid var(--accent,#2563eb);box-shadow:var(--pr-sombra);animation:pr-entra .2s ease both}
+#prospeccao .pr-toast.is-ok{border-left-color:var(--green,#16a34a)}
+#prospeccao .pr-toast.is-erro{border-left-color:var(--red,#dc2626)}
+
+/* Diálogos */
+#prospeccao dialog.pr-dialogo{padding:0;border:1px solid var(--line,#e2e8f0);border-radius:16px;background:var(--panel,#fff);color:var(--ink,#0f172a);width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 24px 70px rgba(2,6,23,.35);overflow:hidden}
+#prospeccao dialog.pr-dialogo-grande{width:min(760px,calc(100vw - 24px))}
+#prospeccao dialog.pr-dialogo[open]{animation:pr-dlg .2s ease both}
+#prospeccao dialog.pr-dialogo::backdrop{background:rgba(8,12,22,.55);backdrop-filter:blur(2px)}
+#prospeccao .pr-dialogo-corpo{max-height:calc(100vh - 34px);overflow-y:auto;padding:20px 22px 22px}
+#prospeccao .pr-dlg-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+#prospeccao .pr-dlg-titulo{margin:0;font-size:18px;line-height:1.25;color:var(--ink,#0f172a)}
+#prospeccao .pr-dlg-titulo:focus{outline:none}
+#prospeccao .pr-fechar{padding:2px 10px;font-size:18px;line-height:1.3}
+#prospeccao .pr-dlg-rodape{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
+#prospeccao .is-busy{opacity:.65;cursor:progress}
+#prospeccao .pr-pront-tit{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+#prospeccao .pr-pront-empresa{margin:0;color:var(--muted,#64748b);font-size:13px}
+#prospeccao .pr-secao{padding:14px 0;border-top:1px solid var(--line,#e2e8f0)}
+#prospeccao .pr-secao-tit{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#64748b)}
+#prospeccao .pr-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 16px;margin:0}
+#prospeccao .pr-dl-item{min-width:0}
+#prospeccao .pr-dl dt{font-size:11px;color:var(--muted,#64748b);margin-bottom:2px}
+#prospeccao .pr-dl dd{margin:0;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+#prospeccao .pr-dl dd a{color:var(--accent,#2563eb)}
+#prospeccao .pr-vazio-val{color:var(--muted,#64748b);font-style:italic}
+#prospeccao .pr-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;margin-bottom:10px;border-radius:10px;font-size:13px;background:color-mix(in srgb,var(--accent,#2563eb) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent,#2563eb) 35%,transparent)}
+#prospeccao .pr-eventos{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line,#e2e8f0);display:flex;flex-direction:column;gap:12px}
+#prospeccao .pr-evento{position:relative}
+#prospeccao .pr-evento::before{content:"";position:absolute;left:-20px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--accent,#2563eb);border:2px solid var(--panel,#fff)}
+#prospeccao .pr-evento-cab{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:13px}
+#prospeccao .pr-evento-meta{font-size:12px;color:var(--muted,#64748b)}
+#prospeccao .pr-evento-desc{margin:3px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+#prospeccao .pr-nota{margin:0 0 8px;font-size:12px;color:var(--muted,#64748b)}
+#prospeccao .pr-acoes-pront{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Formulários */
+#prospeccao .pr-form{display:flex;flex-direction:column;gap:12px}
+#prospeccao .pr-intro{margin:0;font-size:13px;color:var(--muted,#64748b)}
+#prospeccao .pr-campo{display:flex;flex-direction:column;gap:4px}
+#prospeccao .pr-rotulo{font-size:12px;font-weight:600;color:var(--ink,#0f172a)}
+#prospeccao .pr-obrig{color:var(--red,#dc2626)}
+#prospeccao .pr-opc{font-weight:400;color:var(--muted,#64748b)}
+#prospeccao .pr-campo input,#prospeccao .pr-campo select,#prospeccao .pr-campo textarea,#prospeccao .pr-busca input{width:100%;font:inherit;font-size:13px;padding:9px 10px;border:1px solid var(--line,#e2e8f0);border-radius:8px;background:var(--panel,#fff);color:var(--ink,#0f172a);transition:border-color .15s,box-shadow .15s}
+#prospeccao .pr-campo textarea{resize:vertical;min-height:76px}
+#prospeccao .pr-campo input:focus,#prospeccao .pr-campo select:focus,#prospeccao .pr-campo textarea:focus,#prospeccao .pr-busca input:focus{border-color:var(--accent,#2563eb);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#2563eb) 22%,transparent)}
+#prospeccao .pr-campo [aria-invalid="true"]{border-color:var(--red,#dc2626)}
+#prospeccao .pr-erro,#prospeccao .pr-form-erro{margin:0;font-size:12px;color:var(--red,#dc2626)}
+#prospeccao .pr-form-erro{padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--red,#dc2626) 9%,transparent);border:1px solid color-mix(in srgb,var(--red,#dc2626) 35%,transparent)}
+#prospeccao .pr-tipo{border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:8px 10px 10px;margin:0;display:flex;gap:8px;flex-wrap:wrap}
+#prospeccao .pr-tipo legend{font-size:12px;font-weight:600;padding:0 6px}
+#prospeccao .pr-radio{flex:1 1 180px;display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--line,#e2e8f0);border-radius:8px;cursor:pointer;font-size:13px}
+#prospeccao .pr-radio:has(input:checked){border-color:var(--accent,#2563eb);background:color-mix(in srgb,var(--accent,#2563eb) 9%,transparent)}
+#prospeccao .pr-radio small{display:block;color:var(--muted,#64748b);font-size:11px}
+
+@keyframes pr-entra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes pr-dlg{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #prospeccao *,#prospeccao *::before,#prospeccao *::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+  #prospeccao .pr-faixa.is-alvo,#prospeccao .pr-card:hover,#prospeccao .pr-pessoa:hover,#prospeccao .pr-card.is-arrastando{transform:none}
+}
+@media (max-width:560px){
+  #prospeccao .pr-metricas{grid-template-columns:repeat(2,1fr)}
+  #prospeccao .pr-busca input{min-width:0}
+  #prospeccao .pr-dialogo-corpo{padding:16px}
+}
+#prospeccao .pr-faixa-lista .pr-card{flex:0 0 min(280px,82vw);scroll-snap-align:start}
+#prospeccao .pr-faixa,#prospeccao .pr-vitrine{min-width:0}
+#prospeccao .pr-card-resumo{margin:4px 0;font-size:12px;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#prospeccao .pr-selo-proximo{color:#996505;background:color-mix(in srgb,#ecad26 17%,transparent)}
+[data-theme=dark] #prospeccao .pr-selo-proximo{color:#ffd579}
+
+#prospeccao .pcg { margin: 12px 0; color: var(--ink); }
+#prospeccao .pcg-abrir[hidden],
+#prospeccao .pcg-painel[hidden],
+#prospeccao .pcg [hidden] { display: none !important; }
+
+#prospeccao .pcg-painel { margin-top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; outline: none; }
+#prospeccao .pcg-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+#prospeccao .pcg-topo h3,
+#prospeccao .pcg-form h4 { margin: 0; color: var(--ink); }
+#prospeccao .pcg-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+#prospeccao .pcg-aviso,
+#prospeccao .pcg-estado,
+#prospeccao .pcg-nota { margin: 6px 0; font-size: 13px; color: var(--muted); }
+#prospeccao .pcg-aviso:empty,
+#prospeccao .pcg-estado:empty,
+#prospeccao .pcg-erro:empty { display: none; }
+#prospeccao .pcg-estado .btn { margin-left: 8px; }
+#prospeccao .pcg-erro { margin: 6px 0; font-size: 13px; font-weight: 600; color: #b42318; }
+
+#prospeccao .pcg-lista { display: grid; gap: 8px; }
+#prospeccao .pcg-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
+#prospeccao .pcg-item.pcg-inativa { opacity: .65; }
+#prospeccao .pcg-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#prospeccao .pcg-cab strong { color: var(--ink); margin-right: 4px; }
+#prospeccao .pcg-tag { font-size: 11px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+#prospeccao .pcg-meta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+#prospeccao .pcg-confirma { font-size: 13px; font-weight: 600; color: #b42318; align-self: center; }
+
+#prospeccao .pcg-form { display: grid; gap: 10px; }
+#prospeccao .pcg-grupo { display: grid; gap: 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; }
+#prospeccao .pcg-campo { display: grid; gap: 4px; font-size: 13px; color: var(--ink); }
+#prospeccao .pcg-campo span { font-weight: 600; }
+#prospeccao .pcg-campo small { color: var(--muted); }
+#prospeccao .pcg-campo input,
+#prospeccao .pcg-campo select,
+#prospeccao .pcg-campo textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#prospeccao .pcg-campo textarea { resize: vertical; }
+#prospeccao .pcg-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); }
+
+@media (min-width: 720px) {
+  #prospeccao .pcg-grupo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+<script>
+function criarProspeccao(opcoes) {
+  'use strict';
+  const { raiz, api, identidade, abrirComercial } = opcoes;
+
+  const seqInst = (criarProspeccao._n = (criarProspeccao._n || 0) + 1);
+  const pfx = 'pr' + seqInst + '-';
+  let contador = 0;
+  const novoId = (s) => pfx + s + '-' + (++contador);
+
+  const INTERVALO = 25000;
+  const OUTROS = 'Outros motivos';
+  const ETAPAS = { disponivel: 'Vitrine', a_contatar: 'A contatar', em_contato: 'Em contato', convertido: 'Convertido', encerrado: 'Encerrado' };
+  const DESTINO = { disponivel: 'a_contatar', a_contatar: 'em_contato' };
+  const ORIGENS = {
+    recorrencia: { rotulo: 'Recorrência', dica: 'Recorrência: oportunidade ligada à recorrência de um cliente.' },
+    site: { rotulo: 'Site', dica: 'Site: contato recebido pelo site.' },
+    quente: { rotulo: 'Quente', dica: 'Quente: contato com um ponto de conexão identificado.' },
+    frio: { rotulo: 'Frio', dica: 'Frio: abordagem sem relacionamento prévio.' },
+    reativacao: { rotulo: 'Reativação', dica: 'Reativação: retomada de um contato inativo.' },
+    recuperacao: { rotulo: 'Recuperação', dica: 'Recuperação: retomada de uma oportunidade anterior.' }
+  };
+  const MEIOS = [['telefone', 'Telefone'], ['whatsapp', 'WhatsApp'], ['email', 'E-mail'], ['reuniao', 'Reunião'], ['presencial', 'Presencial'], ['outro', 'Outro']];
+  const MOTIVOS = [
+    'Cliente sem interesse',
+    'Cliente já possui outro fornecedor',
+    'Cliente sem orçamento disponível',
+    'Cliente não respondeu às tentativas de contato',
+    'Dados de contato inválidos',
+    'Oportunidade fora do perfil da ZIP',
+    'Oportunidade perdeu a validade',
+    'Prospecto duplicado',
+    'Empresa encerrou suas atividades',
+    OUTROS
+  ];
+  const TIPOS_EVENTO = {
+    criado: 'Prospecto criado', criacao: 'Prospecto criado', assumido: 'Assumido', assumir: 'Assumido',
+    contato: 'Contato registrado', contatado: 'Contato registrado', contatar: 'Contato registrado',
+    agendado: 'Retorno agendado', agendar: 'Retorno agendado', devolvido: 'Devolvido à vitrine', devolver: 'Devolvido à vitrine',
+    encerrado: 'Encerrado', encerrar: 'Encerrado', convertido: 'Convertido', atendimento: 'Atendimento criado'
+  };
+
+  /* ---------- utilitários ---------- */
+  const el = (tag, cls, texto) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texto != null) e.textContent = texto;
+    return e;
+  };
+  const txt = (v) => (v == null ? '' : String(v));
+  const limpo = (v) => txt(v).trim();
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const digitos = (v) => txt(v).replace(/\D/g, '');
+  const semAcento = (v) => txt(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const tempo = (v) => Date.parse(txt(v)) || 0;
+  const reduzido = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function dataBR(v) {
+    const s = limpo(v);
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : s;
+  }
+  function quandoBR(v) {
+    const s = limpo(v);
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return dataBR(s);
+    const d = new Date(s);
+    if (isNaN(d.getTime())) return s;
+    return d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function hora(ts) {
+    return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function rotuloDias(v) {
+    if (v == null || v === '') return '';
+    const n = Number(v);
+    if (!isFinite(n)) return '';
+    return n + (n === 1 ? ' dia útil' : ' dias úteis');
+  }
+  function rotuloTipo(t) {
+    const k = limpo(t).toLowerCase();
+    if (TIPOS_EVENTO[k]) return TIPOS_EVENTO[k];
+    const s = k.replace(/_/g, ' ');
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Movimentação';
+  }
+  function iniciais(nome) {
+    const p = limpo(nome).split(/\s+/).filter(Boolean);
+    if (!p.length) return '?';
+    return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+  }
+  function fotoSegura(u) {
+    const s = limpo(u);
+    if (!s) return '';
+    if (/^https:\/\//i.test(s) || /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(s) || /^\/(?!\/)/.test(s)) return s;
+    return '';
+  }
+  function msgErro(e) {
+    let m = '';
+    if (e) m = typeof e === 'string' ? e : (e.message || e.mensagem || '');
+    m = limpo(m).replace(/\s+/g, ' ');
+    if (!m) m = 'o servidor não confirmou a operação';
+    if (m.length > 200) m = m.slice(0, 197) + '…';
+    return m.replace(/[.\s]+$/, '') + '.';
+  }
+  function botao(texto, acao, cls) {
+    const b = el('button', cls || 'btn', texto);
+    b.type = 'button';
+    if (acao) b.dataset.acao = acao;
+    return b;
+  }
+  function botaoFechar() {
+    const b = botao('×', 'fechar-dlg', 'btn pr-fechar');
+    b.setAttribute('aria-label', 'Fechar');
+    return b;
+  }
+
+  /* ---------- referências e estado ---------- */
+  const $ = (k) => raiz.querySelector('[data-pr="' + k + '"]');
+  const ref = {
+    status: $('status'), bloqueio: $('bloqueio'), vitrine: $('vitrine'), vazioVitrine: $('vazio-vitrine'), contVitrine: $('cont-vitrine'),
+    avisoFaixas: $('aviso-faixas'), faixas: $('faixas'), arquivo: $('arquivo'), vazioArquivo: $('vazio-arquivo'), busca: $('busca'),
+    gestao: $('gestao-conteudo'), toasts: $('toasts'), tip: $('tip'),
+    dlgPront: $('dlg-pront'), prontCorpo: $('pront-corpo'), dlgAcao: $('dlg-acao'), acaoCorpo: $('acao-corpo'),
+    abas: raiz.querySelector('.pr-abas'), btnNovo: raiz.querySelector('[data-acao="novo"]'),
+    listas: { a_contatar: $('lista-a_contatar'), em_contato: $('lista-em_contato') },
+    cont: { a_contatar: $('cont-a_contatar'), em_contato: $('cont-em_contato') },
+    vazio: { a_contatar: $('vazio-a_contatar'), em_contato: $('vazio-em_contato') },
+    venc: { a_contatar: $('venc-a_contatar'), em_contato: $('venc-em_contato') }
+  };
+  const est = {
+    dados: { prospectos: [], responsaveis: [], eventos: [] }, mapaResp: new Map(), uid: null, aberto: false,
+    vista: 'quadro', pessoa: null, filtro: 'todos', busca: '', pendentes: new Set(), seq: 0, carregando: false,
+    carregou: false, falha: false, avisouFalha: false, ultima: 0, timer: null, arrastando: null, adiado: null,
+    pront: null, reqDet: 0, tipAlvo: null, foco: { pront: null, acao: null }, sigGestao: ''
+  };
+
+  /* ---------- identidade e dados ---------- */
+  function quem() {
+    let i = null;
+    try { i = identidade(); } catch (e) { i = null; }
+    if (!i || i.uid == null || i.uid === '') return null;
+    return { uid: String(i.uid), gestao: !!i.gestao, operacional: !!i.operacional };
+  }
+  function verificarEscopo() {
+    const q = quem();
+    const uid = q ? q.uid : null;
+    if (uid !== est.uid) {
+      est.uid = uid;
+      est.dados = { prospectos: [], responsaveis: [], eventos: [] };
+      est.mapaResp = new Map();
+      est.carregou = false; est.falha = false; est.avisouFalha = false;
+      est.vista = 'quadro'; est.pessoa = null; est.sigGestao = '';
+      est.pendentes.clear(); est.adiado = null; est.seq++; est.carregando = false; est.pront = null;
+      fecharDialogos();
+      ref.vitrine.replaceChildren(); ref.arquivo.replaceChildren(); ref.gestao.replaceChildren();
+      Object.keys(ref.listas).forEach((k) => ref.listas[k].replaceChildren());
+    }
+    if (q && !q.gestao && est.vista === 'gestao') { est.vista = 'quadro'; est.pessoa = null; }
+    return q;
+  }
+  function normalizar(r) {
+    return {
+      prospectos: arr(r && r.prospectos).filter((p) => p && typeof p === 'object' && p.id != null && ETAPAS[p.etapa]),
+      responsaveis: arr(r && r.responsaveis).filter((x) => x && typeof x === 'object' && x.id != null),
+      eventos: arr(r && r.eventos).filter((e) => e && typeof e === 'object')
+    };
+  }
+  const buscar = (id) => est.dados.prospectos.find((p) => String(p.id) === String(id)) || null;
+  function nomeResp(id) {
+    if (id == null || id === '') return '';
+    const r = est.mapaResp.get(String(id));
+    return r ? (limpo(r.nome) || 'Responsável sem nome') : 'Responsável não identificado';
+  }
+  function permissoes(c, q) {
+    const proprio = !!q && c.responsavel_id != null && String(c.responsavel_id) === q.uid;
+    const oper = !!q && q.operacional;
+    return {
+      assumir: oper && c.etapa === 'disponivel',
+      agir: oper && proprio && (c.etapa === 'a_contatar' || c.etapa === 'em_contato')
+    };
+  }
+  function dadosSig(c) {
+    return [c.id, c.origem, c.nome, c.empresa, c.telefone, c.email, c.descricao, c.oferta, c.conexao, c.responsavel_id, c.etapa, c.prazo, c.retorno, c.vencido, c.dias_uteis, c.ja_abordado, c.cliente_id].map(txt).join('\u0001');
+  }
+  function situacaoAtual(id) {
+    const c = buscar(id);
+    if (!c) return 'O prospecto não está mais disponível na sua lista.';
+    const r = nomeResp(c.responsavel_id);
+    return 'Situação atual: ' + ETAPAS[c.etapa] + (r ? ' · responsável: ' + r : '') + '.';
+  }
+
+  /* ---------- carregamento ---------- */
+  async function carregar(op) {
+    op = op || {};
+    const q = verificarEscopo();
+    if (!q) { renderizar(); return false; }
+    if (est.carregando && !op.forcar) return false;
+    const meu = ++est.seq;
+    est.carregando = true;
+    atualizarStatus();
+    let r = null, falhou = false;
+    try { r = await api('listar', {}); } catch (e) { falhou = true; }
+    if (meu !== est.seq) return false;
+    est.carregando = false;
+    const q2 = quem();
+    if (!q2 || q2.uid !== est.uid) { renderizar(); return false; }
+    if (falhou || !r || typeof r !== 'object') {
+      est.falha = true;
+      if (est.carregou && !est.avisouFalha) {
+        est.avisouFalha = true;
+        toast('Não foi possível atualizar a lista agora. Uma nova tentativa será feita automaticamente.', 'erro');
+      }
+      renderizar();
+      return false;
+    }
+    if (est.pendentes.size && !op.aposAcao) return false;
+    est.falha = false; est.avisouFalha = false;
+    const d = normalizar(r);
+    if (est.arrastando) { est.adiado = d; return true; }
+    aplicarDados(d);
+    return true;
+  }
+  function aplicarDados(d) {
+    est.dados = d;
+    est.mapaResp = new Map(d.responsaveis.map((r) => [String(r.id), r]));
+    est.carregou = true;
+    est.ultima = Date.now();
+    renderizar();
+    checarProntuario();
+  }
+  function agendar() {
+    clearTimeout(est.timer);
+    est.timer = null;
+    if (!est.aberto) return;
+    est.timer = setTimeout(async () => {
+      est.timer = null;
+      if (!est.aberto) return;
+      if (!document.hidden && !est.pendentes.size && !est.arrastando) await carregar();
+      agendar();
+    }, INTERVALO);
+  }
+  function aoVisivel() {
+    if (!est.aberto || document.hidden) return;
+    if (Date.now() - est.ultima > INTERVALO * 0.8 && !est.pendentes.size) carregar();
+    agendar();
+  }
+  function aoRolar() { esconderTip(); }
+
+  async function executar(passo, payload) {
+    const chave = payload && payload.id != null ? String(payload.id) : null;
+    if (chave) {
+      if (est.pendentes.has(chave)) return { ok: false, ignorado: true, erro: 'Já existe uma ação em andamento para este prospecto.' };
+      est.pendentes.add(chave);
+      renderizar();
+    }
+    let res;
+    try {
+      const q = verificarEscopo();
+      if (!q || !q.operacional) throw new Error('Sua sessão não permite esta ação.');
+      await api(passo, payload);
+      res = { ok: true };
+    } catch (e) {
+      res = { ok: false, erro: msgErro(e) };
+    }
+    try { await carregar({ forcar: true, aposAcao: true }); }
+    finally {
+      if (chave) { est.pendentes.delete(chave); renderizar(); }
+    }
+    return res;
+  }
+  const falha = (verbo, c, erro) => 'Não foi possível ' + verbo + (c ? ' “' + (limpo(c.nome) || 'prospecto') + '”' : '') + ': ' + erro + (c ? ' ' + situacaoAtual(c.id) : '');
+
+  /* ---------- renderização geral ---------- */
+  function msgVazio(tipo) {
+    if (!est.carregou) return est.falha ? 'Não foi possível carregar as prospecções agora. Nova tentativa em instantes.' : 'Carregando prospecções…';
+    return ({
+      vitrine: 'Nenhum prospecto disponível na vitrine.',
+      a_contatar: 'Nenhum prospecto aguardando o primeiro contato.',
+      em_contato: 'Nenhum prospecto em contato no momento.',
+      arquivo: 'Nenhum prospecto arquivado corresponde ao filtro.'
+    })[tipo];
+  }
+  function atualizarStatus() {
+    const s = ref.status;
+    s.classList.toggle('is-falha', est.falha);
+    if (est.falha) s.textContent = 'Sem atualização do servidor' + (est.ultima ? ' · última às ' + hora(est.ultima) : '') + '. Tentando novamente.';
+    else if (!est.carregou) s.textContent = est.carregando ? 'Carregando…' : '';
+    else s.textContent = 'Atualizado às ' + hora(est.ultima);
+  }
+  function capturarFoco() {
+    const a = document.activeElement;
+    if (!a || a === document.body || !raiz.contains(a) || a.closest('dialog')) return null;
+    const card = a.closest('[data-id]');
+    const pes = a.closest('[data-pessoa]');
+    return { el: a, acao: a.dataset ? a.dataset.acao || null : null, id: card ? card.dataset.id : null, pessoa: pes ? pes.dataset.pessoa : null };
+  }
+  function restaurarFoco(f) {
+    if (!f) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && raiz.contains(a)) return;
+    if (f.el.isConnected) { f.el.focus({ preventScroll: true }); return; }
+    const acao = f.acao || 'abrir';
+    const cand = Array.from(raiz.querySelectorAll('[data-acao]')).filter((b) => {
+      if (b.closest('dialog') || b.dataset.acao !== acao) return false;
+      if (f.pessoa) { const p = b.closest('[data-pessoa]'); return !!p && p.dataset.pessoa === f.pessoa; }
+      if (f.id) { const c = b.closest('[data-id]'); return !!c && c.dataset.id === f.id; }
+      return true;
+    });
+    if (cand[0]) cand[0].focus({ preventScroll: true });
+  }
+  function renderizar() {
+    const q = verificarEscopo();
+    ref.bloqueio.hidden = !!q;
+    ref.abas.hidden = !q;
+    ref.btnNovo.hidden = !(q && q.operacional);
+    raiz.querySelectorAll('[data-aba]').forEach((b) => {
+      if (b.dataset.aba === 'gestao') b.hidden = !(q && q.gestao);
+      if (b.dataset.aba === est.vista) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    raiz.querySelectorAll('[data-pr-vista]').forEach((p) => { p.hidden = !q || p.dataset.prVista !== est.vista; });
+    if (!q) { atualizarStatus(); return; }
+    const foco = capturarFoco();
+    if (est.vista === 'quadro') renderQuadro(q);
+    else if (est.vista === 'arquivo') renderArquivo(q);
+    else renderGestao(q);
+    restaurarFoco(foco);
+    atualizarStatus();
+  }
+
+  /* ---------- cartões ---------- */
+  function chipOrigem(o) {
+    const d = ORIGENS[o] || { rotulo: 'Outra origem', dica: 'Origem não classificada.' };
+    const s = el('span', 'pr-origem');
+    s.dataset.origem = ORIGENS[o] ? o : 'outra';
+    s.tabIndex = 0;
+    s.dataset.tip = d.dica;
+    const ponto = el('i', 'pr-ponto');
+    ponto.setAttribute('aria-hidden', 'true');
+    s.append(ponto, document.createTextNode(d.rotulo));
+    return s;
+  }
+  function avatar(resp, grande) {
+    const s = el('span', 'pr-avatar' + (grande ? ' pr-avatar-g' : ''));
+    const ini = iniciais(resp ? resp.nome : '');
+    const foto = resp ? fotoSegura(resp.foto) : '';
+    if (foto) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.addEventListener('error', () => { img.remove(); s.textContent = ini; });
+      img.src = foto;
+      s.append(img);
+    } else s.textContent = ini;
+    s.setAttribute('aria-hidden', 'true');
+    return s;
+  }
+  function linhaResp(id) {
+    const r = el('span', 'pr-resp');
+    r.append(avatar(est.mapaResp.get(String(id)) || null), document.createTextNode(nomeResp(id)));
+    return r;
+  }
+  function selos(c) {
+    const out = [];
+    if (c.etapa === 'convertido' || c.etapa === 'encerrado') {
+      out.push(el('span', 'pr-selo ' + (c.etapa === 'convertido' ? 'pr-selo-ok' : ''), ETAPAS[c.etapa]));
+      return out;
+    }
+    if (c.vencido) out.push(el('span', 'pr-selo pr-selo-vencido', 'Vencido'));
+    if (limpo(c.prazo)) out.push(el('span', 'pr-selo ' + (c.vencido ? 'pr-selo-vencido' : Number(c.dias_uteis) <= 1 ? 'pr-selo-proximo' : 'pr-selo-ok'), 'Prazo ' + dataBR(c.prazo)));
+    if (limpo(c.retorno)) out.push(el('span', 'pr-selo', 'Retorno ' + dataBR(c.retorno)));
+    if (c.ja_abordado) out.push(el('span', 'pr-selo pr-selo-info', 'Já abordado'));
+    return out;
+  }
+  function assinaturaCard(c, modo, q) {
+    const p = permissoes(c, q);
+    return [modo, p.assumir ? 1 : 0, p.agir ? 1 : 0, est.pendentes.has(String(c.id)) ? 1 : 0, dadosSig(c), nomeResp(c.responsavel_id)].join('\u0002');
+  }
+  function construirCard(c, modo, q) {
+    const perm = permissoes(c, q);
+    const pend = est.pendentes.has(String(c.id));
+    const nome = limpo(c.nome) || 'Prospecto sem nome';
+    const art = el('article', 'pr-card');
+    art.dataset.id = String(c.id);
+    art.dataset.origem = ORIGENS[c.origem] ? c.origem : 'outra';
+    art.dataset.etapa = c.etapa;
+    art.dataset.modo = modo;
+    if (c.vencido && c.etapa !== 'convertido' && c.etapa !== 'encerrado') art.classList.add('pr-vencido');
+    if (pend) { art.classList.add('is-pendente'); art.setAttribute('aria-busy', 'true'); }
+    if (modo !== 'leitura' && !pend && ((c.etapa === 'disponivel' && perm.assumir) || (c.etapa === 'a_contatar' && perm.agir))) art.draggable = true;
+
+    const topo = el('div', 'pr-card-topo');
+    topo.append(chipOrigem(c.origem));
+    const dias = c.etapa === 'convertido' || c.etapa === 'encerrado' ? '' : rotuloDias(c.dias_uteis);
+    if (dias) {
+      const d = el('span', 'pr-dias', dias);
+      d.title = 'Dias úteis informados pelo sistema';
+      topo.append(d);
+    }
+    const abrir = botao('', 'abrir', 'pr-card-abrir');
+    abrir.setAttribute('aria-label', 'Abrir prontuário de ' + nome);
+    abrir.append(el('span', 'pr-card-nome', nome));
+    if (limpo(c.empresa)) abrir.append(el('span', 'pr-card-empresa', c.empresa));
+
+    const meta = el('div', 'pr-card-meta');
+    selos(c).forEach((s) => meta.append(s));
+    if (modo === 'leitura' && c.responsavel_id != null && c.responsavel_id !== '') meta.append(linhaResp(c.responsavel_id));
+
+    const ac = el('div', 'pr-card-acoes');
+    if (modo !== 'leitura') {
+      if (c.etapa === 'disponivel' && perm.assumir) ac.append(botao('Assumir', 'assumir', 'btn pr-btn-p pr-btn-mini'));
+      if (c.etapa === 'a_contatar' && perm.agir) ac.append(botao('Contatar', 'contatar', 'btn pr-btn-p pr-btn-mini'));
+      if (c.etapa === 'em_contato' && modo === 'faixa') ac.append(botao('Criar novo atendimento', 'atendimento', 'btn pr-btn-p pr-btn-mini'));
+    }
+    ac.append(botao('Prontuário', 'abrir', 'btn pr-btn-mini'));
+    art.append(topo, abrir);
+    if (limpo(c.descricao)) art.append(el('p', 'pr-card-resumo', c.descricao));
+    art.append(meta, ac);
+    return art;
+  }
+  function sincronizar(lista, itens, modo, q) {
+    const existentes = new Map();
+    Array.from(lista.children).forEach((no) => existentes.set(no.dataset.id, no));
+    const manter = new Set();
+    const nos = itens.map((c) => {
+      const id = String(c.id);
+      manter.add(id);
+      const sig = assinaturaCard(c, modo, q);
+      let no = existentes.get(id);
+      if (!no || no.dataset.sig !== sig) {
+        const novo = construirCard(c, modo, q);
+        novo.dataset.sig = sig;
+        if (no && no.parentNode === lista) lista.replaceChild(novo, no);
+        no = novo;
+      }
+      return no;
+    });
+    existentes.forEach((no, id) => { if (!manter.has(id) && no.parentNode === lista) no.remove(); });
+    let cursor = lista.firstChild;
+    nos.forEach((no) => {
+      if (no === cursor) cursor = cursor.nextSibling;
+      else lista.insertBefore(no, cursor);
+    });
+  }
+
+  /* ---------- quadro ---------- */
+  function renderQuadro(q) {
+    const ps = est.dados.prospectos;
+    const vit = ps.filter((p) => p.etapa === 'disponivel');
+    sincronizar(ref.vitrine, vit, 'vitrine', q);
+    ref.contVitrine.textContent = String(vit.length);
+    ref.vazioVitrine.hidden = vit.length > 0;
+    ref.vazioVitrine.textContent = msgVazio('vitrine');
+    ref.avisoFaixas.hidden = q.operacional;
+    ref.faixas.hidden = !q.operacional;
+    ['a_contatar', 'em_contato'].forEach((et) => {
+      const itens = q.operacional ? ps.filter((p) => p.etapa === et && p.responsavel_id != null && String(p.responsavel_id) === q.uid) : [];
+      sincronizar(ref.listas[et], itens, 'faixa', q);
+      ref.cont[et].textContent = String(itens.length);
+      const v = itens.filter((p) => p.vencido).length;
+      ref.venc[et].hidden = v === 0;
+      ref.venc[et].textContent = v + (v === 1 ? ' vencido' : ' vencidos');
+      ref.vazio[et].hidden = itens.length > 0;
+      ref.vazio[et].textContent = msgVazio(et);
+    });
+  }
+
+  /* ---------- arquivo ---------- */
+  function renderArquivo(q) {
+    raiz.querySelectorAll('[data-filtro]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === est.filtro)));
+    const termo = semAcento(est.busca.trim());
+    const itens = est.dados.prospectos.filter((p) => {
+      if (p.etapa !== 'convertido' && p.etapa !== 'encerrado') return false;
+      if (!q.gestao && !(p.responsavel_id != null && String(p.responsavel_id) === q.uid)) return false;
+      if (est.filtro !== 'todos' && p.etapa !== est.filtro) return false;
+      if (termo && semAcento(txt(p.nome) + ' ' + txt(p.empresa)).indexOf(termo) < 0) return false;
+      return true;
+    });
+    sincronizar(ref.arquivo, itens, 'leitura', q);
+    ref.vazioArquivo.hidden = itens.length > 0;
+    ref.vazioArquivo.textContent = msgVazio('arquivo');
+  }
+
+  /* ---------- gestão ---------- */
+  function listaPessoas() {
+    const lista = est.dados.responsaveis.slice();
+    const ids = new Set(lista.map((r) => String(r.id)));
+    est.dados.prospectos.forEach((p) => {
+      if (p.responsavel_id != null && p.responsavel_id !== '' && !ids.has(String(p.responsavel_id))) {
+        ids.add(String(p.responsavel_id));
+        lista.push({ id: p.responsavel_id, nome: 'Responsável não identificado', foto: '' });
+      }
+    });
+    return lista;
+  }
+  function metricas(uid) {
+    const m = { ativo: 0, a_contatar: 0, em_contato: 0, vencidos: 0 };
+    est.dados.prospectos.forEach((p) => {
+      if (p.responsavel_id == null || String(p.responsavel_id) !== String(uid)) return;
+      if (p.etapa !== 'a_contatar' && p.etapa !== 'em_contato') return;
+      m.ativo++; m[p.etapa]++;
+      if (p.vencido) m.vencidos++;
+    });
+    return m;
+  }
+  function blocoMetricas(m) {
+    const g = el('div', 'pr-metricas');
+    [['Ativos', m.ativo, false], ['A contatar', m.a_contatar, false], ['Em contato', m.em_contato, false], ['Vencidos', m.vencidos, m.vencidos > 0]].forEach(([r, v, a]) => {
+      const d = el('span', 'pr-metrica' + (a ? ' is-alerta' : ''));
+      d.append(el('b', null, String(v)), document.createTextNode(r));
+      g.append(d);
+    });
+    return g;
+  }
+  function tile(valor, rotulo, alerta) {
+    const d = el('div', 'pr-tile' + (alerta ? ' is-alerta' : ''));
+    d.append(el('strong', 'pr-tile-v', String(valor)), el('span', 'pr-tile-r', rotulo));
+    return d;
+  }
+  function tituloGestao(t) { return el('h3', 'pr-ger-tit', t); }
+  function dicaPessoa(r) {
+    const nome = limpo(r.nome);
+    const ev = est.dados.eventos.filter((e) => limpo(e.autor) === nome && nome).sort((a, b) => tempo(b.quando) - tempo(a.quando))[0];
+    return ev ? 'Última movimentação: ' + rotuloTipo(ev.tipo) + ' em ' + quandoBR(ev.quando) + '.' : 'Sem movimentações recentes registradas.';
+  }
+  function renderGestao(q) {
+    if (!q.gestao) return;
+    const sig = [est.pessoa || '', est.dados.prospectos.map(dadosSig).join('\u0003'), est.dados.responsaveis.map((r) => [r.id, r.nome, r.foto].map(txt).join('|')).join(','), est.dados.eventos.map((e) => txt(e.id)).join(',')].join('\u0004');
+    if (sig === est.sigGestao && ref.gestao.firstChild) return;
+    est.sigGestao = sig;
+    const ps = est.dados.prospectos;
+    const raizG = el('div', 'pr-gestao');
+    const vitCont = ps.filter((p) => p.etapa === 'disponivel').length;
+    const ativos = ps.filter((p) => p.etapa === 'a_contatar' || p.etapa === 'em_contato').length;
+    const vencEc = ps.filter((p) => p.etapa === 'em_contato' && p.vencido);
+    const resumo = el('div', 'pr-resumo');
+    resumo.append(tile(vitCont, 'Na vitrine'), tile(ativos, 'Em atendimento (ativos)'), tile(vencEc.length, 'Em contato vencidos', vencEc.length > 0));
+    raizG.append(resumo);
+
+    const pessoas = listaPessoas();
+    const sel = est.pessoa ? pessoas.find((r) => String(r.id) === est.pessoa) : null;
+    if (est.pessoa && !sel) est.pessoa = null;
+
+    if (sel) {
+      const cab = el('div', 'pr-pessoa-cab');
+      cab.append(botao('← Responsáveis', 'voltar-pessoas', 'btn pr-btn-mini'), avatar(sel, true), el('h3', null, limpo(sel.nome) || 'Responsável sem nome'));
+      raizG.append(cab, blocoMetricas(metricas(sel.id)));
+      const minhas = ps.filter((p) => p.responsavel_id != null && String(p.responsavel_id) === String(sel.id));
+      [['Em contato', 'em_contato'], ['A contatar', 'a_contatar'], ['Arquivados', 'arq']].forEach(([titulo, et]) => {
+        const itens = minhas.filter((p) => (et === 'arq' ? p.etapa === 'convertido' || p.etapa === 'encerrado' : p.etapa === et));
+        const bloco = el('section');
+        bloco.append(tituloGestao(titulo + ' (' + itens.length + ')'));
+        if (!itens.length) bloco.append(el('p', 'pr-vazio', 'Nenhum prospecto nesta situação.'));
+        else {
+          const g = el('div', 'pr-grade');
+          itens.forEach((c) => g.append(construirCard(c, 'leitura', q)));
+          bloco.append(g);
+        }
+        raizG.append(bloco);
+      });
+    } else {
+      const bP = el('section');
+      bP.append(tituloGestao('Responsáveis'));
+      if (!pessoas.length) bP.append(el('p', 'pr-vazio', msgVazio('vitrine') === 'Carregando prospecções…' ? 'Carregando prospecções…' : 'Nenhum responsável cadastrado.'));
+      else {
+        const g = el('div', 'pr-pessoas');
+        pessoas.forEach((r) => {
+          const b = botao('', 'abrir-pessoa', 'pr-pessoa');
+          b.dataset.pessoa = String(r.id);
+          b.dataset.tip = dicaPessoa(r);
+          const t = el('span', 'pr-pessoa-topo');
+          t.append(avatar(r, true), el('span', null, limpo(r.nome) || 'Responsável sem nome'));
+          b.append(t, blocoMetricas(metricas(r.id)));
+          g.append(b);
+        });
+        bP.append(g);
+      }
+      raizG.append(bP);
+
+      const bV = el('section');
+      bV.append(tituloGestao('Em contato vencidos (' + vencEc.length + ')'));
+      if (!vencEc.length) bV.append(el('p', 'pr-vazio', 'Nenhum prospecto em contato vencido.'));
+      else {
+        const g = el('div', 'pr-grade');
+        vencEc.forEach((c) => g.append(construirCard(c, 'leitura', q)));
+        bV.append(g);
+      }
+      raizG.append(bV);
+
+      const bM = el('section');
+      bM.append(tituloGestao('Movimentações recentes'));
+      const recentes = est.dados.eventos.slice().sort((a, b) => tempo(b.quando) - tempo(a.quando)).slice(0, 10);
+      if (!recentes.length) bM.append(el('p', 'pr-vazio', 'Nenhuma movimentação recente.'));
+      else {
+        const ul = el('ul', 'pr-movs');
+        recentes.forEach((e) => {
+          const li = el('li', 'pr-mov');
+          const existe = e.prospecto_id != null && buscar(e.prospecto_id);
+          const corpo = existe ? botao('', 'abrir', 'pr-mov-btn') : el('div', 'pr-mov-txt');
+          if (existe) { li.dataset.id = String(e.prospecto_id); li.dataset.modo = 'leitura'; }
+          corpo.append(el('strong', null, rotuloTipo(e.tipo)), el('span', null, limpo(e.nome)));
+          corpo.append(el('span', 'pr-mov-meta', [limpo(e.autor) ? 'por ' + e.autor : '', quandoBR(e.quando)].filter(Boolean).join(' · ')));
+          li.append(corpo);
+          ul.append(li);
+        });
+        bM.append(ul);
+      }
+      raizG.append(bM);
+    }
+    const foco = capturarFoco();
+    ref.gestao.replaceChildren(raizG);
+    restaurarFoco(foco);
+  }
+  function abrirPessoa(id) {
+    est.pessoa = String(id);
+    est.sigGestao = '';
+    renderizar();
+    const b = ref.gestao.querySelector('[data-acao="voltar-pessoas"]');
+    if (b) b.focus();
+  }
+  function voltarPessoas() {
+    const antes = est.pessoa;
+    est.pessoa = null;
+    est.sigGestao = '';
+    renderizar();
+    const alvo = Array.from(ref.gestao.querySelectorAll('[data-pessoa]')).find((b) => b.dataset.pessoa === antes);
+    if (alvo) alvo.focus();
+  }
+
+  /* ---------- tooltip e toast ---------- */
+  function mostrarTip(alvo) {
+    const t = alvo.getAttribute('data-tip');
+    if (!t) return;
+    esconderTip();
+    if (!ref.tip.id) ref.tip.id = novoId('tip');
+    ref.tip.textContent = t;
+    ref.tip.classList.add('is-on');
+    try { if (ref.tip.showPopover) ref.tip.showPopover(); } catch (e) { /* sem popover */ }
+    const r = alvo.getBoundingClientRect();
+    const tr = ref.tip.getBoundingClientRect();
+    let x = r.left + r.width / 2 - tr.width / 2;
+    x = Math.max(8, Math.min(x, window.innerWidth - tr.width - 8));
+    let y = r.bottom + 8;
+    if (y + tr.height > window.innerHeight - 8) y = Math.max(8, r.top - tr.height - 8);
+    ref.tip.style.left = x + 'px';
+    ref.tip.style.top = y + 'px';
+    alvo.setAttribute('aria-describedby', ref.tip.id);
+    est.tipAlvo = alvo;
+  }
+  function esconderTip() {
+    if (est.tipAlvo) { est.tipAlvo.removeAttribute('aria-describedby'); est.tipAlvo = null; }
+    ref.tip.classList.remove('is-on');
+    try { if (ref.tip.hidePopover && ref.tip.matches(':popover-open')) ref.tip.hidePopover(); } catch (e) { /* sem popover */ }
+  }
+  function toast(msg, tipo) {
+    const t = el('div', 'pr-toast' + (tipo === 'erro' ? ' is-erro' : tipo === 'ok' ? ' is-ok' : ''), msg);
+    if (tipo === 'erro') t.setAttribute('role', 'alert');
+    ref.toasts.append(t);
+    while (ref.toasts.children.length > 3) ref.toasts.firstChild.remove();
+    setTimeout(() => t.remove(), tipo === 'erro' ? 9000 : 5000);
+  }
+
+  /* ---------- foco e diálogos ---------- */
+  function marcarOrigem() {
+    const a = document.activeElement;
+    const card = a && a.closest ? a.closest('[data-id]') : null;
+    return { el: a, id: card ? card.dataset.id : null, acao: a && a.dataset ? a.dataset.acao || null : null };
+  }
+  function devolverFoco(info) {
+    const a = document.activeElement;
+    if (a && a !== document.body && a.isConnected && raiz.contains(a)) return;
+    if (info && info.el && info.el.isConnected && !info.el.closest('[hidden]')) { info.el.focus({ preventScroll: true }); return; }
+    if (info && info.id) {
+      const cand = Array.from(raiz.querySelectorAll('.pr-card[data-id]')).find((c) => c.dataset.id === info.id && !c.closest('dialog'));
+      const b = cand && cand.querySelector('[data-acao]');
+      if (b) { b.focus({ preventScroll: true }); return; }
+    }
+    const aba = raiz.querySelector('[data-aba][aria-current="page"]');
+    if (aba) aba.focus({ preventScroll: true });
+  }
+  function fecharDialogos() {
+    [ref.dlgAcao, ref.dlgPront].forEach((d) => { if (d && d.open) d.close(); });
+  }
+  ref.dlgPront.addEventListener('close', () => {
+    est.pront = null; est.reqDet++;
+    ref.prontCorpo.replaceChildren();
+    delete ref.prontCorpo.dataset.id;
+    const info = est.foco.pront; est.foco.pront = null;
+    esconderTip();
+    devolverFoco(info);
+  });
+  ref.dlgAcao.addEventListener('close', () => {
+    ref.acaoCorpo.replaceChildren();
+    const info = est.foco.acao; est.foco.acao = null;
+    devolverFoco(info);
+  });
+  function fecharProntuarioSeId(id) {
+    if (est.pront && est.pront.id === String(id) && ref.dlgPront.open) ref.dlgPront.close();
+  }
+
+  /* ---------- prontuário ---------- */
+  const cartaoProntuario = (p) => buscar(p.id) || p.detalhe || null;
+  function secao(titulo, conteudo, chave) {
+    const s = el('section', 'pr-secao');
+    if (chave) s.dataset.prsec = chave;
+    s.append(el('h3', 'pr-secao-tit', titulo));
+    if (conteudo) s.append(conteudo);
+    return s;
+  }
+  function listaDl(pares) {
+    const dl = el('dl', 'pr-dl');
+    pares.forEach(([r, v]) => {
+      const d = el('div', 'pr-dl-item');
+      d.append(el('dt', null, r));
+      const dd = el('dd');
+      if (v instanceof Node) dd.append(v);
+      else if (limpo(v)) dd.textContent = limpo(v);
+      else { dd.textContent = 'Não informado'; dd.className = 'pr-vazio-val'; }
+      d.append(dd);
+      dl.append(d);
+    });
+    return dl;
+  }
+  function abrirProntuario(id, leitura, origem) {
+    const c = buscar(id);
+    if (!c || !verificarEscopo()) return;
+    est.foco.pront = origem || marcarOrigem();
+    est.pront = { id: String(c.id), leitura: !!leitura, sig: dadosSig(c), detalhe: null, eventos: null, erroEv: '', carregandoEv: true };
+    desenharProntuario();
+    if (!ref.dlgPront.open) ref.dlgPront.showModal();
+    carregarDetalhe();
+  }
+  function desenharProntuario() {
+    const p = est.pront;
+    const corpo = ref.prontCorpo;
+    corpo.replaceChildren();
+    corpo.dataset.id = p.id;
+    const c = cartaoProntuario(p);
+    const q = quem();
+    const tid = novoId('t');
+    ref.dlgPront.setAttribute('aria-labelledby', tid);
+    const cab = el('header', 'pr-dlg-cab pr-pront-cab');
+    const tit = el('div', 'pr-pront-tit');
+    const h = el('h2', 'pr-dlg-titulo', c ? limpo(c.nome) || 'Prospecto sem nome' : 'Prospecto indisponível');
+    h.id = tid; h.tabIndex = -1;
+    if (c) tit.append(chipOrigem(c.origem));
+    tit.append(h);
+    if (c && limpo(c.empresa)) tit.append(el('p', 'pr-pront-empresa', c.empresa));
+    cab.append(tit, botaoFechar());
+    corpo.append(cab);
+    if (!c) { corpo.append(el('p', 'pr-nota', 'Este prospecto não está mais disponível para você nesta visão.')); return; }
+
+    const aviso = el('div', 'pr-banner');
+    aviso.dataset.pr = 'pront-aviso';
+    aviso.setAttribute('role', 'status');
+    aviso.hidden = true;
+    aviso.append(el('span', 'pr-banner-texto'), botao('Atualizar visão', 'pront-atualizar', 'btn pr-btn-mini'));
+    const erro = el('p', 'pr-form-erro');
+    erro.dataset.pr = 'pront-erro';
+    erro.setAttribute('role', 'alert');
+    erro.hidden = true;
+    corpo.append(aviso, erro);
+
+    const tel = limpo(c.telefone);
+    let telNo = tel;
+    if (tel && digitos(tel).length >= 6) {
+      telNo = el('a', null, tel);
+      telNo.href = 'tel:' + tel.replace(/[^\d+]/g, '');
+    }
+    const mail = limpo(c.email);
+    let mailNo = mail;
+    if (mail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
+      mailNo = el('a', null, mail);
+      mailNo.href = 'mailto:' + encodeURIComponent(mail).replace(/%40/g, '@');
+    }
+    corpo.append(secao('Identificação', listaDl([['Nome', c.nome], ['Empresa', c.empresa], ['Telefone', telNo], ['E-mail', mailNo], ['Descrição', c.descricao]])));
+
+    corpo.append(secao('Oportunidade', listaDl([
+      ['Origem', chipOrigem(c.origem)], ['Oferta', c.oferta], ['Ponto de conexão', c.conexao],
+      ['Abordagem', c.ja_abordado ? 'Já abordado anteriormente' : 'Ainda não abordado'],
+      ['Cliente', c.cliente_id != null && c.cliente_id !== '' ? 'Vinculado a um cliente cadastrado' : 'Sem cliente vinculado']
+    ])));
+
+    const resp = c.responsavel_id != null && c.responsavel_id !== '' ? linhaResp(c.responsavel_id) : 'Sem responsável (na vitrine)';
+    const situ = el('span', 'pr-card-meta');
+    situ.append(el('span', 'pr-selo', ETAPAS[c.etapa]));
+    selos(c).forEach((s) => { if (c.etapa !== 'convertido' && c.etapa !== 'encerrado') situ.append(s); });
+    corpo.append(secao('Responsável e prazo', listaDl([
+      ['Responsável', resp], ['Situação', situ],
+      ['Prazo', dataBR(c.prazo)], ['Retorno agendado', dataBR(c.retorno)], ['Dias úteis', rotuloDias(c.dias_uteis)]
+    ])));
+
+    corpo.append(secao('Eventos', null, 'eventos'));
+
+    if (!p.leitura && q) {
+      const perm = permissoes(c, q);
+      const ac = el('div', 'pr-acoes-pront');
+      if (perm.assumir) ac.append(botao('Assumir', 'assumir', 'btn pr-btn-p'));
+      if (perm.agir) {
+        if (c.etapa === 'em_contato') ac.append(botao('Criar novo atendimento', 'atendimento', 'btn pr-btn-p'));
+        ac.append(botao('Registrar contato', 'contatar', c.etapa === 'a_contatar' ? 'btn pr-btn-p' : 'btn'));
+        ac.append(botao('Agendar próximo contato', 'agendar', 'btn'));
+        ac.append(botao('Devolver à vitrine', 'devolver', 'btn'));
+        ac.append(botao('Encerrar', 'encerrar', 'btn'));
+      }
+      if (ac.children.length) corpo.append(secao('Ações', ac, 'acoes'));
+    }
+    desenharEventos();
+  }
+  function desenharEventos() {
+    const p = est.pront;
+    const sec = ref.prontCorpo.querySelector('[data-prsec="eventos"]');
+    if (!p || !sec) return;
+    Array.from(sec.querySelectorAll('.pr-nota,.pr-eventos,.pr-ev-retry')).forEach((n) => n.remove());
+    if (p.carregandoEv && !p.eventos) { sec.append(el('p', 'pr-nota', 'Carregando movimentações…')); return; }
+    let lista = p.eventos;
+    if (!lista) {
+      lista = est.dados.eventos.filter((e) => String(e.prospecto_id) === p.id);
+      sec.append(el('p', 'pr-nota', 'Não foi possível carregar o histórico completo (' + p.erroEv.replace(/\.$/, '') + '). Exibindo as movimentações já carregadas.'));
+      const r = botao('Tentar novamente', 'pront-eventos', 'btn pr-btn-mini pr-ev-retry');
+      sec.append(r);
+    }
+    if (!lista.length) { sec.append(el('p', 'pr-nota', 'Nenhuma movimentação registrada.')); return; }
+    const ol = el('ol', 'pr-eventos');
+    lista.slice().sort((a, b) => tempo(b.quando) - tempo(a.quando)).forEach((e) => {
+      const li = el('li', 'pr-evento');
+      const cab = el('div', 'pr-evento-cab');
+      cab.append(el('strong', null, rotuloTipo(e.tipo)), el('span', 'pr-evento-meta', [limpo(e.autor) ? 'por ' + e.autor : '', quandoBR(e.quando)].filter(Boolean).join(' · ')));
+      li.append(cab);
+      if (limpo(e.descricao)) li.append(el('p', 'pr-evento-desc', e.descricao));
+      ol.append(li);
+    });
+    sec.append(ol);
+  }
+  async function carregarDetalhe() {
+    const p = est.pront;
+    if (!p) return;
+    const req = ++est.reqDet;
+    const uid = est.uid;
+    p.carregandoEv = true; p.erroEv = '';
+    desenharEventos();
+    const c = buscar(p.id);
+    let r = null, erro = '';
+    try { r = await api('detalhar', { id: c ? c.id : p.id }); } catch (e) { erro = msgErro(e); }
+    if (est.pront !== p || req !== est.reqDet || est.uid !== uid) return;
+    p.carregandoEv = false;
+    if (erro) p.erroEv = erro;
+    else {
+      p.eventos = arr(r && r.eventos).filter((e) => e && typeof e === 'object');
+      if (r && r.prospecto && typeof r.prospecto === 'object') p.detalhe = r.prospecto;
+    }
+    desenharEventos();
+  }
+  function checarProntuario() {
+    const p = est.pront;
+    if (!p || !ref.dlgPront.open) return;
+    const aviso = ref.prontCorpo.querySelector('[data-pr="pront-aviso"]');
+    if (!aviso) return;
+    const texto = aviso.querySelector('.pr-banner-texto');
+    const btn = aviso.querySelector('[data-acao="pront-atualizar"]');
+    const c = buscar(p.id);
+    if (!c) {
+      texto.textContent = 'Este prospecto não está mais disponível para você nesta visão. As ações foram desativadas.';
+      btn.hidden = true;
+      aviso.hidden = false;
+      ref.prontCorpo.querySelectorAll('[data-prsec="acoes"] button').forEach((b) => { b.disabled = true; });
+    } else if (dadosSig(c) !== p.sig) {
+      texto.textContent = 'Este prospecto foi atualizado. Atualize a visão para ver as informações e as ações atuais.';
+      btn.hidden = false;
+      aviso.hidden = false;
+    } else aviso.hidden = true;
+  }
+  function atualizarProntuario() {
+    const p = est.pront;
+    if (!p) return;
+    const c = buscar(p.id);
+    if (!c) { ref.dlgPront.close(); return; }
+    p.sig = dadosSig(c); p.eventos = null; p.detalhe = null;
+    desenharProntuario();
+    const h = ref.prontCorpo.querySelector('.pr-dlg-titulo');
+    if (h) h.focus();
+    carregarDetalhe();
+  }
+  function erroProntuario(id, msg) {
+    const box = ref.prontCorpo.querySelector('[data-pr="pront-erro"]');
+    if (!box || !ref.dlgPront.open || !est.pront || est.pront.id !== String(id)) return false;
+    box.textContent = msg;
+    box.hidden = false;
+    return true;
+  }
+
+  /* ---------- formulários ---------- */
+  function criarCampo(d) {
+    const id = novoId('c');
+    const wrap = el('div', 'pr-campo');
+    wrap.dataset.campo = d.nome;
+    const rot = el('label', 'pr-rotulo');
+    rot.htmlFor = id;
+    rot.append(document.createTextNode(d.rotulo));
+    const marca = el('span', 'pr-obrig', ' *');
+    marca.setAttribute('aria-hidden', 'true');
+    const opc = el('span', 'pr-opc', ' (opcional)');
+    rot.append(marca, opc);
+    let ent;
+    if (d.tipo === 'textarea') { ent = el('textarea'); ent.rows = d.linhas || 3; }
+    else if (d.tipo === 'select') {
+      ent = el('select');
+      ent.append(new Option('Selecione…', ''));
+      d.opcoes.forEach((o) => ent.append(new Option(o[1], o[0])));
+    } else { ent = el('input'); ent.type = d.tipo || 'text'; }
+    ent.id = id;
+    ent.name = d.nome;
+    if (d.max) ent.maxLength = d.max;
+    if (d.placeholder) ent.placeholder = d.placeholder;
+    if (d.tipo !== 'select') ent.autocomplete = d.autocomplete || 'off';
+    const erro = el('p', 'pr-erro');
+    erro.id = novoId('e');
+    erro.hidden = true;
+    ent.setAttribute('aria-describedby', erro.id);
+    wrap.append(rot, ent, erro);
+    const obr = typeof d.obrig === 'function' ? d.obrig : () => !!d.obrig;
+    return { d, wrap, ent, erro, marca, opc, obrigatorio: obr, valida: d.valida };
+  }
+  function sincObrig(c) {
+    const o = c.obrigatorio();
+    c.ent.setAttribute('aria-required', o ? 'true' : 'false');
+    c.marca.hidden = !o;
+    c.opc.hidden = o;
+  }
+  function mostrarErroCampo(c, m) { c.erro.textContent = m; c.erro.hidden = false; c.ent.setAttribute('aria-invalid', 'true'); }
+  function limparErroCampo(c) { c.erro.hidden = true; c.erro.textContent = ''; c.ent.removeAttribute('aria-invalid'); }
+
+  function montarFormulario(cfg) {
+    const corpo = ref.acaoCorpo;
+    corpo.replaceChildren();
+    const tid = novoId('t');
+    ref.dlgAcao.setAttribute('aria-labelledby', tid);
+    const cab = el('header', 'pr-dlg-cab');
+    const h = el('h2', 'pr-dlg-titulo', cfg.titulo);
+    h.id = tid;
+    cab.append(h, botaoFechar());
+    const form = el('form', 'pr-form');
+    form.noValidate = true;
+    form.autocomplete = 'off';
+    if (cfg.intro) form.append(el('p', 'pr-intro', cfg.intro));
+    (cfg.antes || []).forEach((n) => form.append(n));
+    cfg.campos.forEach((c) => form.append(c.wrap));
+    const erro = el('p', 'pr-form-erro');
+    erro.setAttribute('role', 'alert');
+    erro.hidden = true;
+    const rod = el('footer', 'pr-dlg-rodape');
+    rod.append(botao('Cancelar', 'fechar-dlg', 'btn'));
+    const envios = cfg.envios.map((e) => {
+      const b = el('button', e.primario ? 'btn pr-btn-p' : 'btn', e.texto);
+      b.type = 'submit';
+      b.dataset.rotulo = e.texto;
+      if (e.assumir) b.dataset.assumir = '1';
+      rod.append(b);
+      return b;
+    });
+    form.append(erro, rod);
+    corpo.append(cab, form);
+
+    const sync = () => { if (cfg.aoMudar) cfg.aoMudar(); cfg.campos.forEach(sincObrig); };
+    form.addEventListener('change', sync);
+    form.addEventListener('input', (ev) => {
+      const c = cfg.campos.find((x) => x.ent === ev.target);
+      if (c) limparErroCampo(c);
+    });
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (form.dataset.enviando === '1') return;
+      cfg.campos.forEach(limparErroCampo);
+      erro.hidden = true;
+      let primeiro = null;
+      cfg.campos.forEach((c) => {
+        if (c.wrap.hidden) return;
+        const v = c.ent.value.trim();
+        let m = '';
+        if (c.obrigatorio() && !v) m = 'Campo obrigatório.';
+        else if (c.valida) m = c.valida(v) || '';
+        if (m) { mostrarErroCampo(c, m); if (!primeiro) primeiro = c; }
+      });
+      if (primeiro) { primeiro.ent.focus(); return; }
+      const sub = ev.submitter && envios.indexOf(ev.submitter) >= 0 ? ev.submitter : envios[0];
+      form.dataset.enviando = '1';
+      envios.forEach((b) => { b.classList.add('is-busy'); b.setAttribute('aria-disabled', 'true'); });
+      sub.textContent = 'Enviando…';
+      const valores = {};
+      cfg.campos.forEach((c) => { valores[c.d.nome] = c.wrap.hidden ? '' : c.ent.value.trim(); });
+      let r;
+      try { r = await cfg.enviar(valores, sub.dataset.assumir === '1'); } catch (e) { r = { ok: false, erro: msgErro(e) }; }
+      form.dataset.enviando = '';
+      envios.forEach((b) => { b.classList.remove('is-busy'); b.removeAttribute('aria-disabled'); b.textContent = b.dataset.rotulo; });
+      if (r && r.ok) {
+        if (ref.dlgAcao.open) ref.dlgAcao.close();
+        if (cfg.idCard != null) fecharProntuarioSeId(cfg.idCard);
+        toast(r.mensagem, 'ok');
+      } else if (r && r.ignorado) {
+        erro.textContent = r.erro; erro.hidden = false;
+      } else {
+        const m = (r && r.erro) || 'Não foi possível concluir a operação.';
+        if (ref.dlgAcao.open && form.isConnected) { erro.textContent = m; erro.hidden = false; }
+        else toast(m, 'erro');
+      }
+    });
+    est.foco.acao = cfg.origem || marcarOrigem();
+    sync();
+    ref.dlgAcao.showModal();
+    const primeiroCampo = cfg.campos.find((c) => !c.wrap.hidden);
+    if (primeiroCampo) primeiroCampo.ent.focus();
+  }
+
+  function abrirAcao(tipo, c, opts) {
+    opts = opts || {};
+    const q = verificarEscopo();
+    if (!q || !q.operacional) { toast('Seu perfil não permite esta ação.', 'erro'); return; }
+    const atual = buscar(c.id);
+    if (!atual) { toast(falha('continuar com', c, 'o prospecto não está mais disponível.'), 'erro'); return; }
+    c = atual;
+    const nome = limpo(c.nome) || 'prospecto';
+    const base = { idCard: c.id, origem: opts.origem };
+    if (tipo === 'contatar') {
+      const meio = criarCampo({ nome: 'meio', rotulo: 'Meio de contato', tipo: 'select', opcoes: MEIOS, obrig: true });
+      const desc = criarCampo({ nome: 'descricao', rotulo: 'O que foi tratado', tipo: 'textarea', obrig: true, max: 1000, placeholder: 'Descreva o contato realizado' });
+      const res = criarCampo({ nome: 'resultado', rotulo: 'Resultado', max: 300, placeholder: 'Resultado do contato' });
+      montarFormulario(Object.assign({
+        titulo: 'Registrar contato — ' + nome,
+        intro: c.etapa === 'a_contatar' ? 'O primeiro contato é obrigatório para iniciar o atendimento. O prospecto só muda de etapa depois da confirmação do sistema.' : 'Registre mais um contato com este prospecto.',
+        campos: [meio, desc, res], envios: [{ texto: 'Registrar contato', primario: true }],
+        enviar: async (v) => {
+          const r = await executar('contatar', { id: c.id, meio: v.meio, descricao: v.descricao, resultado: v.resultado });
+          return r.ok ? { ok: true, mensagem: 'Contato registrado: ' + nome + '.' } : { ok: false, ignorado: r.ignorado, erro: falha('registrar o contato de', c, r.erro) };
+        }
+      }, base));
+    } else if (tipo === 'agendar') {
+      const data = criarCampo({ nome: 'data', rotulo: 'Data do próximo contato', tipo: 'date', obrig: true });
+      const mot = criarCampo({ nome: 'motivo', rotulo: 'Motivo', obrig: true, max: 300, placeholder: 'Motivo do retorno' });
+      montarFormulario(Object.assign({
+        titulo: 'Agendar próximo contato — ' + nome, campos: [data, mot], envios: [{ texto: 'Agendar', primario: true }],
+        enviar: async (v) => {
+          const r = await executar('agendar', { id: c.id, data: v.data, motivo: v.motivo });
+          return r.ok ? { ok: true, mensagem: 'Próximo contato agendado para ' + dataBR(v.data) + '.' } : { ok: false, ignorado: r.ignorado, erro: falha('agendar', c, r.erro) };
+        }
+      }, base));
+    } else if (tipo === 'devolver') {
+      const obs = criarCampo({ nome: 'observacao', rotulo: 'Descrição', tipo: 'textarea', max: 600, placeholder: 'Observação sobre a devolução' });
+      montarFormulario(Object.assign({
+        titulo: 'Devolver à vitrine — ' + nome, intro: 'O prospecto volta para a vitrine e deixa de ficar sob sua responsabilidade.',
+        campos: [obs], envios: [{ texto: 'Devolver à vitrine', primario: true }],
+        enviar: async (v) => {
+          const r = await executar('devolver', { id: c.id, observacao: v.observacao });
+          return r.ok ? { ok: true, mensagem: 'Prospecto devolvido à vitrine.' } : { ok: false, ignorado: r.ignorado, erro: falha('devolver', c, r.erro) };
+        }
+      }, base));
+    } else if (tipo === 'encerrar') {
+      const mot = criarCampo({ nome: 'motivo', rotulo: 'Motivo do encerramento', tipo: 'select', opcoes: MOTIVOS.map((m) => [m, m]), obrig: true });
+      const obs = criarCampo({ nome: 'observacao', rotulo: 'Observação', tipo: 'textarea', max: 600, placeholder: 'Detalhe o motivo', obrig: () => mot.ent.value === OUTROS });
+      montarFormulario(Object.assign({
+        titulo: 'Encerrar prospecto — ' + nome, intro: 'O prospecto sai das faixas ativas e passa a ser consultado em Arquivados.',
+        campos: [mot, obs], envios: [{ texto: 'Encerrar prospecto', primario: true }],
+        enviar: async (v) => {
+          const r = await executar('encerrar', { id: c.id, motivo: v.motivo, observacao: v.observacao });
+          return r.ok ? { ok: true, mensagem: 'Prospecto encerrado. Consulte-o em Arquivados.' } : { ok: false, ignorado: r.ignorado, erro: falha('encerrar', c, r.erro) };
+        }
+      }, base));
+    }
+  }
+
+  function abrirNovo(origem) {
+    const q = verificarEscopo();
+    if (!q || !q.operacional) return;
+    const radios = [];
+    const fs = el('fieldset', 'pr-tipo');
+    fs.append(el('legend', null, 'Tipo de prospecto'));
+    [['quente', 'Quente', 'Com ponto de conexão'], ['frio', 'Frio', 'Sem relacionamento prévio']].forEach(([v, t, s], i) => {
+      const lab = el('label', 'pr-radio');
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'origem'; inp.value = v; inp.checked = i === 0;
+      const tx = el('span');
+      tx.append(document.createTextNode(t), el('small', null, s));
+      lab.append(inp, tx);
+      fs.append(lab);
+      radios.push(inp);
+    });
+    const origemSel = () => (radios.find((r) => r.checked) || radios[0]).value;
+    const nomeC = criarCampo({ nome: 'nome', rotulo: 'Nome do contato', obrig: true, max: 120, placeholder: 'Nome completo', autocomplete: 'off' });
+    const empC = criarCampo({ nome: 'empresa', rotulo: 'Empresa', max: 120, placeholder: 'Nome da empresa' });
+    const emailC = criarCampo({
+      nome: 'email', rotulo: 'E-mail', tipo: 'email', max: 160, placeholder: 'nome@empresa.com',
+      valida: (v) => (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? 'Informe um e-mail válido.' : '')
+    });
+    const telC = criarCampo({
+      nome: 'telefone', rotulo: 'Telefone', tipo: 'tel', max: 30, placeholder: '(00) 00000-0000',
+      obrig: () => origemSel() === 'quente',
+      valida: (v) => {
+        if (!v && origemSel() === 'frio' && !emailC.ent.value.trim()) return 'Informe ao menos um contato: telefone ou e-mail.';
+        return v && digitos(v).length < 8 ? 'Informe um telefone válido com DDD.' : '';
+      }
+    });
+    const conC = criarCampo({ nome: 'conexao', rotulo: 'Ponto de conexão', obrig: true, max: 200, placeholder: 'Como chegamos a este contato' });
+    const ofC = criarCampo({ nome: 'oferta', rotulo: 'Oferta', max: 200, placeholder: 'Oferta que pretende apresentar' });
+    const desC = criarCampo({ nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', obrig: true, max: 1000, placeholder: 'Descreva a oportunidade' });
+    const envios = [{ texto: 'Enviar para a vitrine', primario: false }, { texto: 'Assumir para mim', primario: true, assumir: true }];
+    montarFormulario({
+      titulo: 'Novo prospecto', antes: [fs], campos: [nomeC, empC, telC, emailC, conC, ofC, desC], envios, origem,
+      aoMudar: () => { conC.wrap.hidden = origemSel() !== 'quente'; ofC.wrap.hidden = origemSel() !== 'frio'; },
+      enviar: async (v, assumir) => {
+        const r = await executar('criar', {
+          origem: origemSel(), nome: v.nome, empresa: v.empresa, telefone: v.telefone, email: v.email,
+          descricao: v.descricao, oferta: v.oferta, conexao: v.conexao, assumir: !!assumir
+        });
+        return r.ok ? { ok: true, mensagem: assumir ? 'Prospecto criado e assumido por você.' : 'Prospecto enviado para a vitrine.' } : { ok: false, erro: falha('criar o prospecto', null, r.erro) };
+      }
+    });
+  }
+
+  /* ---------- ações diretas ---------- */
+  async function assumir(id) {
+    const c = buscar(id);
+    if (!c) return;
+    const r = await executar('assumir', { id: c.id });
+    if (r.ignorado) return;
+    if (r.ok) {
+      fecharProntuarioSeId(id);
+      toast('Prospecto assumido: ' + (limpo(c.nome) || 'sem nome') + '.', 'ok');
+    } else {
+      const m = falha('assumir', c, r.erro);
+      if (!erroProntuario(id, m)) toast(m, 'erro');
+    }
+  }
+  function criarAtendimento(c) {
+    const atual = buscar(c.id) || c;
+    fecharDialogos();
+    try { abrirComercial(Object.assign({}, atual)); }
+    catch (e) { toast('Não foi possível abrir o Comercial agora.', 'erro'); }
+  }
+
+  /* ---------- eventos da interface ---------- */
+  function tratarAcao(acao, b) {
+    const noId = b.closest('[data-id]');
+    const id = noId ? noId.dataset.id : null;
+    const card = id != null ? buscar(id) : null;
+    switch (acao) {
+      case 'atualizar': carregar({ forcar: true }); break;
+      case 'novo': abrirNovo(marcarOrigem()); break;
+      case 'abrir': {
+        const modoNo = b.closest('[data-modo]');
+        if (card) abrirProntuario(id, !!modoNo && modoNo.dataset.modo === 'leitura', marcarOrigem());
+        break;
+      }
+      case 'assumir': if (card) assumir(id); break;
+      case 'contatar': case 'agendar': case 'devolver': case 'encerrar':
+        if (card) abrirAcao(acao, card, { origem: marcarOrigem() });
+        break;
+      case 'atendimento': if (card) criarAtendimento(card); break;
+      case 'pront-atualizar': atualizarProntuario(); break;
+      case 'pront-eventos': carregarDetalhe(); break;
+      case 'fechar-dlg': { const d = b.closest('dialog'); if (d && d.open) d.close(); break; }
+      case 'rolar-esq': ref.vitrine.scrollBy({ left: -Math.round(ref.vitrine.clientWidth * 0.8), behavior: reduzido() ? 'auto' : 'smooth' }); break;
+      case 'rolar-dir': ref.vitrine.scrollBy({ left: Math.round(ref.vitrine.clientWidth * 0.8), behavior: reduzido() ? 'auto' : 'smooth' }); break;
+      case 'abrir-pessoa': abrirPessoa(b.dataset.pessoa); break;
+      case 'voltar-pessoas': voltarPessoas(); break;
+      default: break;
+    }
+  }
+  raiz.addEventListener('click', (ev) => {
+    const alvo = ev.target instanceof Element ? ev.target : null;
+    if (!alvo) return;
+    if (alvo === ref.dlgPront) { ref.dlgPront.close(); return; }
+    const b = alvo.closest('[data-acao]');
+    if (b && raiz.contains(b)) {
+      if (b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+      tratarAcao(b.dataset.acao, b);
+      return;
+    }
+    const aba = alvo.closest('[data-aba]');
+    if (aba) {
+      const q = verificarEscopo();
+      if (aba.dataset.aba === 'gestao' && !(q && q.gestao)) return;
+      est.vista = aba.dataset.aba; est.pessoa = null; est.sigGestao = '';
+      renderizar();
+      return;
+    }
+    const filtro = alvo.closest('[data-filtro]');
+    if (filtro) { est.filtro = filtro.dataset.filtro; renderizar(); return; }
+    const card = alvo.closest('.pr-card');
+    if (card && !card.closest('dialog') && !alvo.closest('button,a,input,select,textarea,.pr-origem')) {
+      abrirProntuario(card.dataset.id, card.dataset.modo === 'leitura', marcarOrigem());
+    }
+  });
+  ref.busca.addEventListener('input', () => { est.busca = ref.busca.value; renderizar(); });
+
+  raiz.addEventListener('mouseover', (ev) => {
+    const a = ev.target instanceof Element ? ev.target.closest('[data-tip]') : null;
+    if (a && a !== est.tipAlvo) mostrarTip(a);
+  });
+  raiz.addEventListener('mouseout', (ev) => {
+    const a = ev.target instanceof Element ? ev.target.closest('[data-tip]') : null;
+    if (a && a === est.tipAlvo && !(ev.relatedTarget instanceof Node && a.contains(ev.relatedTarget)) && document.activeElement !== a) esconderTip();
+  });
+  raiz.addEventListener('focusin', (ev) => {
+    const a = ev.target instanceof Element ? ev.target.closest('[data-tip]') : null;
+    if (a) mostrarTip(a); else if (est.tipAlvo) esconderTip();
+  });
+  raiz.addEventListener('focusout', (ev) => { if (est.tipAlvo && ev.target === est.tipAlvo) esconderTip(); });
+  raiz.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && est.tipAlvo) esconderTip(); });
+
+  /* ---------- arrastar e soltar ---------- */
+  function limparArrasto() {
+    est.arrastando = null;
+    delete raiz.dataset.arrasto;
+    raiz.querySelectorAll('.is-arrastando').forEach((n) => n.classList.remove('is-arrastando'));
+    raiz.querySelectorAll('.pr-faixa').forEach((f) => f.classList.remove('pr-aceita', 'is-alvo'));
+    if (est.adiado) {
+      const d = est.adiado;
+      est.adiado = null;
+      const q = quem();
+      if (q && q.uid === est.uid && est.aberto) aplicarDados(d);
+    }
+  }
+  raiz.addEventListener('dragstart', (ev) => {
+    const alvo = ev.target instanceof Element ? ev.target : null;
+    if (!alvo) return;
+    const dentro = alvo.closest('.pr-card');
+    if (!dentro) return;
+    const card = alvo.closest('.pr-card[draggable="true"]');
+    if (!card || card.closest('dialog')) { ev.preventDefault(); return; }
+    const id = card.dataset.id;
+    const c = buscar(id);
+    const q = verificarEscopo();
+    const perm = c && q ? permissoes(c, q) : null;
+    const ok = !!perm && !est.pendentes.has(id) && ((c.etapa === 'disponivel' && perm.assumir) || (c.etapa === 'a_contatar' && perm.agir));
+    if (!ok) { ev.preventDefault(); toast('Você não pode mover este prospecto.', 'erro'); return; }
+    esconderTip();
+    est.arrastando = { id, etapa: c.etapa };
+    ev.dataTransfer.effectAllowed = 'move';
+    try { ev.dataTransfer.setData('text/plain', id); } catch (e) { /* ignora */ }
+    card.classList.add('is-arrastando');
+    raiz.dataset.arrasto = c.etapa;
+    raiz.querySelectorAll('.pr-faixa').forEach((f) => { if (f.dataset.etapa === DESTINO[c.etapa]) f.classList.add('pr-aceita'); });
+  });
+  raiz.addEventListener('dragover', (ev) => {
+    const f = ev.target instanceof Element ? ev.target.closest('.pr-faixa') : null;
+    if (!f || !est.arrastando || !f.classList.contains('pr-aceita')) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = 'move';
+    f.classList.add('is-alvo');
+  });
+  raiz.addEventListener('dragleave', (ev) => {
+    const f = ev.target instanceof Element ? ev.target.closest('.pr-faixa') : null;
+    if (f && !(ev.relatedTarget instanceof Node && f.contains(ev.relatedTarget))) f.classList.remove('is-alvo');
+  });
+  raiz.addEventListener('drop', (ev) => {
+    const f = ev.target instanceof Element ? ev.target.closest('.pr-faixa') : null;
+    if (!f || !est.arrastando) return;
+    ev.preventDefault();
+    const info = est.arrastando;
+    const aceita = f.classList.contains('pr-aceita');
+    limparArrasto();
+    if (!aceita) { toast('Movimento não permitido para esta faixa.', 'erro'); return; }
+    const q = verificarEscopo();
+    const c = buscar(info.id);
+    const perm = c && q ? permissoes(c, q) : null;
+    if (!c || !perm || c.etapa !== info.etapa || !((c.etapa === 'disponivel' && perm.assumir) || (c.etapa === 'a_contatar' && perm.agir))) {
+      toast(falha('mover', c || { id: info.id, nome: 'prospecto' }, 'a situação do prospecto mudou.'), 'erro');
+      carregar({ forcar: true });
+      return;
+    }
+    if (c.etapa === 'disponivel') assumir(c.id);
+    else abrirAcao('contatar', c, { origem: marcarOrigem() });
+  });
+  raiz.addEventListener('dragend', () => { limparArrasto(); });
+
+  /* ---------- API pública ---------- */
+  function abrir() {
+    const novo = !est.aberto;
+    est.aberto = true;
+    if (novo) {
+      document.addEventListener('visibilitychange', aoVisivel);
+      window.addEventListener('focus', aoVisivel);
+      document.addEventListener('scroll', aoRolar, true);
+    }
+    renderizar();
+    carregar({ forcar: true });
+    agendar();
+  }
+  function fechar() {
+    est.aberto = false;
+    clearTimeout(est.timer);
+    est.timer = null;
+    est.seq++;
+    est.carregando = false;
+    est.adiado = null;
+    document.removeEventListener('visibilitychange', aoVisivel);
+    window.removeEventListener('focus', aoVisivel);
+    document.removeEventListener('scroll', aoRolar, true);
+    fecharDialogos();
+    esconderTip();
+    limparArrasto();
+  }
+  function atualizar() {
+    renderizar();
+    return carregar({ forcar: true });
+  }
+
+  return { abrir, fechar, atualizar };
+}
+function montarCatalogoProspeccao({ raiz, identidade, api, buscarClientes }) {
+  if (typeof raiz === 'string') raiz = document.querySelector(raiz);
+  const base = raiz && raiz.querySelector('[data-pcg]');
+  if (!base) return { abrir() {}, fechar() {} };
+
+  const q = (s) => base.querySelector(s);
+  const btn = q('[data-pcg-abrir]'), painel = q('[data-pcg-painel]');
+  const aviso = q('[data-pcg-aviso]'), estado = q('[data-pcg-estado]'), lista = q('[data-pcg-lista]');
+  const form = q('[data-pcg-form]'), erroEl = q('[data-pcg-erro]'), btnSalvar = q('[data-pcg-salvar]');
+  const btnNova = q('[data-pcg-nova]'), f = form.elements;
+  const buscaIn = f.cliente_busca, resLista = q('[data-pcg-cliente-lista]');
+  const cliAtual = q('[data-pcg-cliente-atual]'), cliLimpar = q('[data-pcg-cliente-limpar]');
+  let clienteSel = null, buscaSeq = 0, buscaTimer = null;   // { id, nome } | null
+
+  function mostrarCliente() {
+    cliAtual.textContent = clienteSel ? `Cliente: ${clienteSel.nome}` : 'Nenhum: vale para todos os clientes.';
+    cliLimpar.hidden = !clienteSel;
+    q('[data-pcg-escopo]').textContent = clienteSel
+      ? 'Esta regra vale só para o cliente escolhido e substitui a regra geral da mesma categoria.'
+      : 'Esta regra vale para todos os clientes (regra geral).';
+  }
+
+  buscaIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+  buscaIn.addEventListener('input', () => {
+    clearTimeout(buscaTimer);
+    const s = ++buscaSeq, g = geracao, t = buscaIn.value.trim();
+    resLista.replaceChildren();
+    if (t.length < 2 || typeof buscarClientes !== 'function') return;
+    buscaTimer = setTimeout(async () => {
+      try {
+        const r = await buscarClientes(t);
+        if (s !== buscaSeq || g !== geracao || !sincronizar()) return;
+        resLista.replaceChildren();
+        if (!r.length) { resLista.appendChild(el('span', 'pcg-meta', 'Nenhum cliente encontrado.')); return; }
+        r.forEach((c) => resLista.appendChild(botao(c.nome, () => {
+          clienteSel = { id: c.id, nome: c.nome };
+          buscaIn.value = ''; resLista.replaceChildren(); mostrarCliente();
+        })));
+      } catch (e) {
+        if (s !== buscaSeq || g !== geracao || !sincronizar()) return;
+        resLista.replaceChildren(el('span', 'pcg-meta', 'Não foi possível buscar clientes.'));
+      }
+    }, 300);
+  });
+  cliLimpar.addEventListener('click', () => { clienteSel = null; mostrarCliente(); });
+
+  const TIPOS = { sazonal: 'Sazonal', renovacao: 'Renovação', reativacao: 'Reativação', recuperacao: 'Recuperação' };
+  const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const DIAS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+
+  let perfil = false, chave = '', geracao = 0, cargaSeq = 0;
+  let aberto = false, ocupado = false, timer = null;
+  let regras = [], editando = null, confirmando = null;
+
+  const el = (tag, cls, txt) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  };
+  const botao = (txt, fn, cls) => {
+    const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const opcoes = (sel, itens, base0) => {
+    sel.replaceChildren(new Option('Selecione', ''));
+    itens.forEach((t, i) => sel.appendChild(new Option(t, String(i + base0))));
+  };
+  base.querySelectorAll('[data-pcg-meses]').forEach((s) => opcoes(s, MESES, 1));
+  opcoes(q('[data-pcg-semana]'), DIAS, 0);
+
+  // ---------- perfil ----------
+  function lerPerfil() {
+    try {
+      const i = identidade();
+      return { ok: !!(i && i.gestao), id: i && i.gestao ? String(i.id ?? i.uid ?? '') : '' };
+    } catch (e) { return { ok: false, id: '' }; }
+  }
+  function sincronizar() {
+    const p = lerPerfil();
+    if (p.ok !== perfil || p.id !== chave) {
+      perfil = p.ok; chave = p.id; geracao++;
+      limpar();
+      if (!p.ok && aberto) fechar();
+    }
+    btn.hidden = !p.ok;
+    return p.ok;
+  }
+
+  function limpar() {
+    regras = []; editando = null; confirmando = null; ocupado = false;
+    lista.replaceChildren(); lista.hidden = false;
+    estado.replaceChildren(); aviso.textContent = ''; erroEl.textContent = '';
+    clienteSel = null; buscaSeq++; clearTimeout(buscaTimer); resLista.replaceChildren();
+    form.reset(); form.hidden = true; btnNova.disabled = false;
+  }
+
+  // ---------- estados ----------
+  function mostrarEstado(txt, tentar) {
+    estado.replaceChildren();
+    if (!txt) return;
+    estado.appendChild(document.createTextNode(txt));
+    if (tentar) estado.appendChild(botao('Tentar de novo', tentar));
+  }
+
+  function resumo(r) {
+    const mes = (n) => (MESES[n - 1] || '?').toLowerCase();
+    const p = [];
+    if (r.tipo === 'sazonal') {
+      p.push(r.estrategia === 'semana_n'
+        ? `${r.semana_n}ª semana de ${mes(r.mes)}, ${(DIAS[r.dia_semana] || '?').toLowerCase()}`
+        : `Todo ano em ${r.dia} de ${mes(r.mes)}`);
+      if (r.offset_dias) p.push(`ajuste de ${r.offset_dias > 0 ? '+' : ''}${r.offset_dias} dia(s)`);
+      if (r.inicio_mes != null) p.push(`começa em ${r.inicio_dia} de ${mes(r.inicio_mes)}`);
+      else if (r.antecedencia_dias != null) p.push(`começa ${r.antecedencia_dias} dia(s) antes`);
+    } else if (r.tipo === 'recuperacao') {
+      p.push(`Recuperação a cada ${r.intervalo_dias} dia(s)`);
+    } else if (r.tipo === 'renovacao' || r.tipo === 'reativacao') {
+      p.push(`${TIPOS[r.tipo]} a cada ${r.intervalo_meses} mês(es)`);
+    }
+    if (r.janela_dias) p.push(`janela de ${r.janela_dias} dia(s)`);
+    return p.join('; ');
+  }
+
+  function renderLista() {
+    lista.replaceChildren();
+    if (!regras.length) {
+      mostrarEstado('Nenhuma regra cadastrada ainda. Use “Nova regra” para criar a primeira.');
+      return;
+    }
+    mostrarEstado('');
+    const ord = regras.slice().sort((a, b) =>
+      (b.ativa !== false) - (a.ativa !== false) || String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'));
+    ord.forEach((r) => {
+      const ativa = r.ativa !== false;
+      const item = el('div', 'pcg-item' + (ativa ? '' : ' pcg-inativa'));
+      const cab = el('div', 'pcg-cab');
+      cab.appendChild(el('strong', '', r.nome || 'Sem nome'));
+      cab.appendChild(el('span', 'pcg-tag', TIPOS[r.tipo] || 'Tipo não informado'));
+      cab.appendChild(el('span', 'pcg-tag', ativa ? 'Ativa' : 'Desativada'));
+      if (r.cliente_id != null) cab.appendChild(el('span', 'pcg-tag', r.cliente_nome ? `Cliente: ${r.cliente_nome}` : 'Cliente específico'));
+      item.appendChild(cab);
+
+      const meta = [r.categoria, resumo(r)].filter(Boolean).join(' · ');
+      if (meta) item.appendChild(el('div', 'pcg-meta', meta));
+
+      const acoes = el('div', 'pcg-acoes');
+      if (confirmando !== null && String(confirmando) === String(r.id)) {
+        acoes.appendChild(el('span', 'pcg-confirma', 'Desativar esta regra? O histórico é mantido.'));
+        acoes.appendChild(botao('Confirmar', () => desativar(r)));
+        acoes.appendChild(botao('Cancelar', () => { confirmando = null; renderLista(); }));
+      } else {
+        acoes.appendChild(botao('Editar', () => abrirForm(r)));
+        if (ativa) acoes.appendChild(botao('Desativar', () => { if (!ocupado) { confirmando = r.id; renderLista(); } }));
+      }
+      item.appendChild(acoes);
+      lista.appendChild(item);
+    });
+  }
+
+  // ---------- dados ----------
+  async function carregar() {
+    const g = geracao, c = ++cargaSeq;
+    lista.replaceChildren();
+    mostrarEstado('Carregando regras…');
+    try {
+      const r = await api('listar', {});
+      if (!sincronizar() || g !== geracao || c !== cargaSeq) return;
+      if (!Array.isArray(r)) throw new Error('resposta inválida');
+      regras = r;
+      renderLista();
+    } catch (e) {
+      if (!sincronizar() || g !== geracao || c !== cargaSeq) return;
+      regras = [];
+      lista.replaceChildren();
+      mostrarEstado('Não foi possível carregar as regras.', carregar);
+    }
+  }
+
+  async function desativar(r) {
+    if (ocupado || !sincronizar()) return;
+    const g = geracao;
+    ocupado = true; aviso.textContent = '';
+    try {
+      await api('remover', { id: r.id });
+      if (!sincronizar() || g !== geracao) return;
+      confirmando = null; ocupado = false;
+      aviso.textContent = 'Regra desativada.';
+      await carregar();
+    } catch (e) {
+      if (!sincronizar() || g !== geracao) return;
+      ocupado = false; confirmando = null;
+      aviso.textContent = 'Não foi possível desativar a regra. Tente de novo.';
+      renderLista();
+    }
+  }
+
+  // ---------- formulário ----------
+  function condicionais() {
+    const t = f.tipo.value, e = f.estrategia.value, m = f.modo_inicio.value;
+    const ajusta = (attr, v) => form.querySelectorAll(`[data-pcg-${attr}]`).forEach((n) => {
+      n.hidden = !n.getAttribute(`data-pcg-${attr}`).split(' ').includes(v);
+    });
+    ajusta('tipo', t); ajusta('est', e); ajusta('modo', m);
+  }
+  ['tipo', 'estrategia', 'modo_inicio'].forEach((n) => f[n].addEventListener('change', condicionais));
+
+  const CAMPOS = ['nome', 'categoria', 'tipo', 'oferta', 'mes', 'dia', 'semana_n', 'dia_semana', 'offset_dias',
+    'antecedencia_dias', 'inicio_mes', 'inicio_dia', 'intervalo_meses', 'intervalo_dias', 'janela_dias'];
+
+  function abrirForm(r) {
+    if (ocupado || !sincronizar()) return;
+    editando = r || {};
+    confirmando = null; aviso.textContent = ''; erroEl.textContent = '';
+    form.reset();
+    CAMPOS.forEach((n) => { if (editando[n] != null) f[n].value = String(editando[n]); });
+    f.termos.value = Array.isArray(editando.termos) ? editando.termos.join(', ') : '';
+    f.termos_excluir.value = Array.isArray(editando.termos_excluir) ? editando.termos_excluir.join(', ') : '';
+    f.tipo.value = editando.tipo || 'sazonal';
+    f.estrategia.value = editando.estrategia || 'fixa';
+    f.modo_inicio.value = editando.inicio_mes != null ? 'data' : 'antecedencia';
+    f.ativa.checked = editando.ativa !== false;
+    q('[data-pcg-form-titulo]').textContent = editando.id != null ? 'Editar regra' : 'Nova regra';
+    clienteSel = editando.cliente_id != null
+      ? { id: editando.cliente_id, nome: editando.cliente_nome || 'Cliente cadastrado' } : null;
+    resLista.replaceChildren(); mostrarCliente();
+    condicionais();
+    lista.hidden = true; form.hidden = false; btnNova.disabled = true;
+    f.nome.focus();
+  }
+
+  function fecharForm() {
+    editando = null; erroEl.textContent = '';
+    form.hidden = true; lista.hidden = false; btnNova.disabled = false;
+    renderLista();
+  }
+
+  const termos = (s) => [...new Set(s.split(',').map((t) => t.trim()).filter(Boolean))];
+
+  function inteiro(n, rotulo, min, max, obrig) {
+    const v = f[n].value.trim();
+    if (v === '') {
+      if (obrig) throw new Error(`Preencha: ${rotulo}.`);
+      return null;
+    }
+    const x = Number(v);
+    if (!Number.isInteger(x) || (min != null && x < min) || (max != null && x > max)) {
+      const faixa = min != null && max != null ? ` (de ${min} a ${max})` : min != null ? ` (mínimo ${min})` : '';
+      throw new Error(`${rotulo}: informe um número inteiro válido${faixa}.`);
+    }
+    return x;
+  }
+
+  function coletar() {
+    const nome = f.nome.value.trim();
+    if (!nome) throw new Error('Preencha o nome da regra.');
+    const tipo = f.tipo.value;
+    const d = {
+      nome, tipo,
+      categoria: f.categoria.value.trim(),
+      termos: termos(f.termos.value),
+      termos_excluir: termos(f.termos_excluir.value),
+      oferta: f.oferta.value.trim(),
+      ativa: f.ativa.checked
+    };
+    const j = inteiro('janela_dias', 'Janela de aviso', 1, null, false);
+    if (j != null) d.janela_dias = j;
+
+    if (tipo === 'sazonal') {
+      d.estrategia = f.estrategia.value;
+      d.mes = inteiro('mes', 'Mês', 1, 12, true);
+      if (d.estrategia === 'fixa') {
+        d.dia = inteiro('dia', 'Dia do mês', 1, 31, true);
+      } else {
+        d.semana_n = inteiro('semana_n', 'Semana do mês', 1, 5, true);
+        d.dia_semana = inteiro('dia_semana', 'Dia da semana', 0, 6, true);
+      }
+      d.offset_dias = inteiro('offset_dias', 'Ajuste em dias', -366, 366, false) ?? 0;
+      if (f.modo_inicio.value === 'data') {
+        d.inicio_mes = inteiro('inicio_mes', 'Mês de início', 1, 12, true);
+        d.inicio_dia = inteiro('inicio_dia', 'Dia de início', 1, 31, true);
+      } else {
+        d.antecedencia_dias = inteiro('antecedencia_dias', 'Dias de antecedência', 0, 366, true);
+      }
+    } else if (tipo === 'recuperacao') {
+      d.intervalo_dias = inteiro('intervalo_dias', 'Intervalo em dias', 1, 3650, true);
+    } else {
+      d.intervalo_meses = inteiro('intervalo_meses', 'Intervalo em meses', 1, 120, true);
+    }
+    if (editando && editando.id != null) d.id = editando.id;
+    d.cliente_id = clienteSel ? clienteSel.id : null;   // null volta a regra para geral
+    return d;
+  }
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (ocupado || !sincronizar()) return;
+    let dados;
+    try { dados = coletar(); } catch (e) { erroEl.textContent = e.message; return; }
+    const g = geracao;
+    erroEl.textContent = '';
+    ocupado = true; btnSalvar.disabled = true;
+    try {
+      await api('salvar', dados);
+      if (!sincronizar() || g !== geracao) return;
+      ocupado = false; btnSalvar.disabled = false;
+      editando = null;
+      form.hidden = true; lista.hidden = false; btnNova.disabled = false;
+      aviso.textContent = 'Regra salva.';
+      await carregar();
+    } catch (e) {
+      if (!sincronizar() || g !== geracao) return;
+      ocupado = false; btnSalvar.disabled = false;
+      erroEl.textContent = 'Não foi possível salvar a regra. Confira os campos e tente de novo.';
+    }
+  });
+
+  q('[data-pcg-cancelar]').addEventListener('click', () => { if (!ocupado) fecharForm(); });
+  btnNova.addEventListener('click', () => abrirForm(null));
+  q('[data-pcg-fechar]').addEventListener('click', () => fechar());
+  btn.addEventListener('click', () => (aberto ? fechar() : abrir()));
+
+  // ---------- abrir / fechar ----------
+  function abrir() {
+    if (!sincronizar()) return;
+    aberto = true;
+    painel.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    if (!timer) timer = setInterval(sincronizar, 2000);
+    carregar();
+    painel.focus();
+  }
+
+  function fechar() {
+    aberto = false; geracao++;
+    painel.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    if (timer) { clearInterval(timer); timer = null; }
+    limpar();
+  }
+
+  window.addEventListener('focus', sincronizar);
+  document.addEventListener('visibilitychange', sincronizar);
+  sincronizar();
+
+  return { abrir, fechar };
+}
+// Integração mínima da tela Prospecção (candidata). Não grava em outros módulos:
+// o único acesso ao banco é public.prospeccao_operar, via api().
+(() => {
+  'use strict';
+  if (window.__zipProspeccaoIntegrada) return;
+  window.__zipProspeccaoIntegrada = true;
+
+  const LIM = { cliente: 200, titulo: 200, obs: 4000 };
+  const PRAZO_API_MS = 20000; // crComTempo não usado: assinatura não informada
+
+  let gestaoExtra = null;
+  let catalogo = null;
+  let inst = null;       // instância ativa de criarProspeccao
+  let ctxAtual = null;   // contexto com que a instância foi criada
+  let emNavegacao = false;
+
+  const norm = v => String(v ?? '').trim().toLowerCase();
+  const erro = (msg, codigo) => Object.assign(new Error(msg), { codigo });
+
+  // Contexto válido = usuário + perfil ativo (presente em profiles) + época de sessão.
+  // Sócio com 'atendimento' em profiles é operacional; sócio sem ele, só gestão.
+  function contexto() {
+    try {
+      const u = currentUser;
+      if (!u || !u.id) return null;
+      const perfis = Array.isArray(u.profiles)
+        ? u.profiles.filter(p => typeof p === 'string').map(norm)
+        : [];
+      const perfil = norm(voPerfil());
+      if (!perfil || !perfis.includes(perfil)) return null;
+      let modo;
+      if (perfil === 'atendimento') modo = 'operacional';
+      else if (perfil === 'socio') modo = perfis.includes('atendimento') ? 'operacional' : 'gestao';
+      else return null;
+      const epoca = crEpoch();
+      return { uid: String(u.id), perfil, modo, epoca, chave: [u.id, perfil, modo, epoca].join('|') };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  const vigente = ctx => {
+    const c = contexto();
+    return !!c && !!ctx && c.chave === ctx.chave;
+  };
+
+  function comPrazo(promessa, ms) {
+    let t;
+    const limite = new Promise((_, rej) => {
+      t = setTimeout(() => rej(erro('Tempo esgotado.', 'tempo')), ms);
+    });
+    return Promise.race([promessa, limite]).finally(() => clearTimeout(t));
+  }
+
+  // API da tela: valida contexto antes e sessão/contexto depois; descarta resposta obsoleta.
+  async function chamar(ctx, acao, dados) {
+    if (!vigente(ctx)) throw erro('Contexto alterado.', 'contexto');
+    const r = await comPrazo((async () => {
+      const resp = await supabaseClient.rpc(acao.startsWith('gestao:') ? 'prospeccao_gestao_extra' : acao.startsWith('catalogo:') ? 'prospeccao_catalogo' : 'prospeccao_operar', {
+        p_acao: acao.replace(/^(catalogo|gestao):/, ''),
+        p_dados: dados ?? {},
+        p_perfil: ctx.perfil
+      });
+      const { data: s } = await supabaseClient.auth.getSession();
+      return { resp, uid: s && s.session && s.session.user ? s.session.user.id : null };
+    })(), PRAZO_API_MS);
+    if (!vigente(ctx) || r.uid !== ctx.uid) throw erro('Sessão ou perfil mudou durante a operação.', 'contexto');
+    if (r.resp.error) throw erro(r.resp.error.message || 'Falha na operação.', r.resp.error.code);
+    return r.resp.data;
+  }
+
+  function fechar() {
+    const i = inst;
+    gestaoExtra?.fechar();
+    catalogo?.fechar();
+    ctxAtual = null;
+    if (!i) return;
+    try { i.fechar(); } catch (e) { console.error('[prospeccao] fechar', e); }
+  }
+
+  function abrir() {
+    const ctx = contexto();
+    const raiz = document.getElementById('prospeccao');
+    if (!ctx || !raiz) { fechar(); return; }
+    if (inst && ctxAtual && ctxAtual.chave !== ctx.chave) fechar();
+    try {
+      if (inst && ctxAtual) { inst.atualizar(); return; }
+      ctxAtual = ctx;
+      if (!inst) inst = criarProspeccao({
+        raiz,
+        api: (acao, dados) => chamar(ctxAtual, acao, dados),
+        identidade: () => ctxAtual && ({ uid: ctxAtual.uid, gestao: ctxAtual.perfil === 'socio', operacional: ctxAtual.modo === 'operacional' }),
+        abrirComercial: card => abrirComercial(ctxAtual, card)
+      });
+      if (!gestaoExtra) gestaoExtra = montarGestaoProspeccao({raiz,
+        identidade: () => ctxAtual && ({uid:ctxAtual.uid, gestao:ctxAtual.perfil === 'socio'}),
+        api: (acao, dados) => chamar(ctxAtual, 'gestao:' + acao, dados)});
+      if (!catalogo) catalogo = montarCatalogoProspeccao({raiz,
+        buscarClientes: gestaoExtra.buscarClientes,
+        identidade: () => ctxAtual && ({uid:ctxAtual.uid, gestao:ctxAtual.perfil === 'socio'}),
+        api: (acao, dados) => chamar(ctxAtual, 'catalogo:' + acao, dados)});
+      window.dispatchEvent(new Event('focus'));
+      if (ctx.perfil === 'socio') gestaoExtra.abrir();
+      inst.abrir();
+    } catch (e) {
+      console.error('[prospeccao] abrir', e);
+      fechar();
+    }
+  }
+
+  // ---- Atalho para o Comercial ------------------------------------------------
+
+  function botaoComercial(perfil) {
+    const b = document.querySelector('[onclick^="show(\'comercial\'"]');
+    if (!b) return null;
+    if (b.hidden || b.closest('[hidden]') || getComputedStyle(b).display === 'none') return null;
+    const roles = norm(b.getAttribute('data-role')).split(/\s+/).filter(Boolean);
+    if (roles.length && !roles.includes(perfil)) return null;
+    return b;
+  }
+
+  const limpar = (v, max, multilinha) => {
+    let s = String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+    s = multilinha ? s.replace(/[ \t]+/g, ' ').trim() : s.replace(/\s+/g, ' ').trim();
+    return s.slice(0, max).replace(/[\uD800-\uDBFF]$/, '');
+  };
+
+  // Copia os dados do card antes de qualquer navegação (a tela é fechada pelo show).
+  // Nomes de campos do card são tentativas; ajustar ao modelo real da tela.
+  function copiar(card) {
+    const pega = (...ks) => {
+      for (const k of ks) {
+        const v = card[k];
+        if (v != null && String(v).trim()) return String(v);
+      }
+      return '';
+    };
+    return {
+      fase: norm(pega('etapa')),
+      clienteId: pega('clienteId', 'cliente_id'),
+      nome: pega('empresa', 'cliente', 'nome'),
+      contato: pega('nome'),
+      telefone: pega('telefone', 'whatsapp'),
+      email: pega('email'),
+      titulo: pega('titulo', 'assunto'),
+      obs: pega('descricao')
+    };
+  }
+
+  const modalAberto = () => {
+    const e = document.getElementById('caTitulo') || document.getElementById('caCliente');
+    return !!(e && e.getClientRects().length);
+  };
+
+  // Só preenche campo vazio, respeitando maxlength; nunca sobrescreve conteúdo existente.
+  function setCampo(el, valor, max) {
+    if (!el || el.disabled || el.readOnly || !valor) return false;
+    if (String(el.value || '').trim()) return false;
+    const lim = el.maxLength > 0 ? Math.min(max, el.maxLength) : max;
+    el.value = valor.slice(0, lim).replace(/[\uD800-\uDBFF]$/, '');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
+
+  function preencher(d) {
+    const sel = document.getElementById('caClienteId');
+    const out = { clienteId: false, cliente: false, titulo: false, obs: false };
+
+    // ID só é usado se o select já tem a opção e nenhuma escolha manual foi feita.
+    if (sel && !sel.disabled && d.clienteId && !sel.value
+        && typeof aoEscolherClienteCriacaoAtendReal === 'function'
+        && Array.from(sel.options).some(o => o.value === d.clienteId)) {
+      sel.value = d.clienteId;
+      aoEscolherClienteCriacaoAtendReal();
+      out.clienteId = true;
+    }
+
+    // Sem ID aplicável e sem escolha manual: nome editável no campo de texto.
+    if (!out.clienteId && !(sel && sel.value)) {
+      out.cliente = setCampo(document.getElementById('caCliente'), limpar(d.nome, LIM.cliente), LIM.cliente);
+    }
+
+    const titulo = d.titulo || (d.nome ? 'Prospecção · ' + d.nome : '');
+    out.titulo = setCampo(document.getElementById('caTitulo'), limpar(titulo, LIM.titulo), LIM.titulo);
+
+    // O modal real não tem campos de contato: vão nas observações.
+    const linhas = ['Origem: Prospecção'];
+    if (d.nome) linhas.push('Prospecto: ' + limpar(d.nome, 200));
+    if (d.contato) linhas.push('Contato: ' + limpar(d.contato, 200));
+    if (d.telefone) linhas.push('Telefone: ' + limpar(d.telefone, 60));
+    if (d.email) linhas.push('E-mail: ' + limpar(d.email, 200));
+    if (d.obs) linhas.push('', limpar(d.obs, LIM.obs, true));
+    out.obs = setCampo(document.getElementById('caObs'), limpar(linhas.join('\n'), LIM.obs, true), LIM.obs);
+    return out;
+  }
+
+  async function abrirComercial(ctx, card) {
+    if (emNavegacao) return { ok: false, motivo: 'em-andamento' };
+    if (!vigente(ctx) || !card || typeof card !== 'object') return { ok: false, motivo: 'contexto' };
+    const botao = botaoComercial(ctx.perfil);
+    if (!botao) return { ok: false, motivo: 'sem-acesso-comercial' };
+
+    emNavegacao = true;
+    try {
+      const dados = copiar(card);
+      await show('comercial', botao); // o wrapper de show fecha a Prospecção
+      if (!vigente(ctx)) return { ok: false, motivo: 'contexto' };
+
+      if (dados.fase !== 'em_contato') return { ok: true, abriuCriacao: false, motivo: 'fase-nao-fechada' };
+      // podeCriarAtendimentoReal() cobre o modo real do Comercial (sem flag separada informada).
+      if (typeof podeCriarAtendimentoReal !== 'function' || !podeCriarAtendimentoReal()) {
+        return { ok: true, abriuCriacao: false, motivo: 'criacao-indisponivel' };
+      }
+      if (estadoCriacaoAtendimentoReal.fase !== 'fechado' || modalAberto()) return { ok: true, abriuCriacao: false, motivo: 'modal-preservado' };
+
+      await abrirCriacaoAtendimentoReal();
+      if (!vigente(ctx)) return { ok: false, motivo: 'contexto' };
+
+      if (typeof estadoCriacaoAtendimentoReal !== 'undefined'
+          && estadoCriacaoAtendimentoReal
+          && estadoCriacaoAtendimentoReal.reabriuProprio === true) {
+        return { ok: true, abriuCriacao: true, preenchido: false, motivo: 'pendencia-preservada' };
+      }
+      iniciarVinculoProspeccao(ctx, card);
+      return { ok: true, abriuCriacao: true, preenchido: preencher(dados) };
+    } catch (e) {
+      console.error('[prospeccao] abrirComercial', e);
+      return { ok: false, motivo: 'erro' };
+    } finally {
+      emNavegacao = false;
+    }
+  }
+
+// ── Vínculo Prospecção → Comercial (inserir dentro do IIFE do atalho) ──
+// AJUSTAR: NOME_SUBMIT (global de criação manual) e _respSelecionadoProspeccao().
+const NOME_SUBMIT = 'enviarCriacaoAtendimentoReal';
+const _vinculos = new Map(); // s.id -> {ctx, prospectoId, leadId, status, usuario, perfil, reserva}
+
+const _rpcVinculo = async (acao, reg, leadId) => {
+  const { data, error } = await supabaseClient.rpc('prospeccao_vincular', {
+    p_acao: acao, p_prospecto: reg.prospectoId, p_lead: leadId || reg.leadId, p_perfil: reg.perfil
+  });
+  if (error || !data?.ok) throw error || new Error('Vínculo indisponível');
+};
+
+// Responsável escolhido no formulário (ajustar à fonte real do campo).
+const _respSelecionadoProspeccao = (s) =>
+  document.getElementById('caResponsavel')?.value || '';
+
+const _respEhProprio = (s) => {
+  const r = _respSelecionadoProspeccao(s);
+  return !r || r === RESP_CRIACAO_EU || r === '__EU' || r === s.ownerUserId;
+};
+
+const _cancelarVinculo = async (reg) => {
+  if (!reg || reg.status === 'confirmando' || reg.status === 'confirmado' || reg.status === 'cancelado') return;
+  reg.status = 'cancelado';
+  try { await reg.reserva.catch(() => {}); await _rpcVinculo('cancelar', reg); } catch (_) { /* job reconcilia */ }
+};
+
+function iniciarVinculoProspeccao(ctx, card) {
+  const s = estadoCriacaoAtendimentoReal;
+  if (!vigente(ctx) || !s || !s.id || s.fase !== 'editando' || s.reabriuProprio) return null;
+  const prospectoId = card && (card.prospectoId ?? card.id);
+  if (!prospectoId) return null;
+  const existente = _vinculos.get(s.id);
+  if (existente) return existente; // idempotente
+
+  // descarta registros de sessões anteriores
+  for (const [id, r] of _vinculos) {
+    if (id !== s.id && (!vigente(r.ctx) || r.usuario !== s.ownerUserId)) {
+      _vinculos.delete(id);
+      if (!estadoCriacaoAtendimentoReal.idSaiu) _cancelarVinculo(r);
+    }
+  }
+
+  const reg = { ctx, prospectoId, leadId: s.id, status: 'reservando',
+    usuario: s.ownerUserId, perfil: ctx.perfil, reserva: null };
+  reg.reserva = _rpcVinculo('reservar', reg).then(
+    () => { if (reg.status === 'reservando') reg.status = 'reservado'; },
+    () => { if (reg.status === 'reservando') reg.status = 'falha'; }
+  );
+  _vinculos.set(s.id, reg);
+  return reg;
+}
+
+function instalarGanchosProspeccao() {
+  if (instalarGanchosProspeccao._ok) return;
+  instalarGanchosProspeccao._ok = true;
+
+  // 1) Submit: só bloqueia criações associadas a um vínculo.
+  const submitOrig = window[NOME_SUBMIT];
+  window[NOME_SUBMIT] = async function (...args) {
+    const s = estadoCriacaoAtendimentoReal;
+    const reg = s && _vinculos.get(s.id);
+    if (!reg || reg.usuario !== s.ownerUserId) return submitOrig.apply(this, args);
+    if (!vigente(reg.ctx)) { _vinculos.delete(s.id); return submitOrig.apply(this, args); }
+
+    await reg.reserva;
+    if (!vigente(reg.ctx) || s.id !== reg.leadId || s.fase !== 'editando') return;
+    if (reg.status !== 'reservado') {
+      _mostrarAvisoCriacaoAtendReal('aviso',
+        'Não foi possível reservar o vínculo com o prospecto. Tente abrir o atalho novamente; nada foi criado.');
+      return;
+    }
+    if (!_respEhProprio(s)) {
+      _mostrarAvisoCriacaoAtendReal('aviso',
+        'Para vincular ao prospecto, o atendimento deve ficar sob sua responsabilidade. Selecione "Eu" e confirme novamente.');
+      return;
+    }
+    return submitOrig.apply(this, args);
+  };
+
+  // 2) Lead gravado e confirmado: confirma o vínculo uma única vez.
+  const concluirOrig = _concluirCriacaoAtendReal;
+  _concluirCriacaoAtendReal = function (row, motivo) {
+    const s = estadoCriacaoAtendimentoReal;
+    const reg = s && _vinculos.get(s.id);
+    const ok = reg && row?.id === reg.leadId && vigente(reg.ctx) && reg.usuario === s.ownerUserId
+      && (reg.status === 'reservado' || reg.status === 'reservando');
+    if (ok) { reg.status = 'confirmando'; reg.leadId = row.id; } // impede cancelamento no fechar
+    const r = concluirOrig.apply(this, arguments);
+    if (ok) {
+      _vinculos.delete(reg.leadId);
+      Promise.resolve(reg.reserva)
+        .then(() => _rpcVinculo('confirmar', reg, row.id))
+        .then(() => { reg.status = 'confirmado'; })
+        .catch(() => _mostrarAvisoCriacaoAtendReal('aviso',
+          'Atendimento criado. O vínculo com o prospecto será conciliado automaticamente.'));
+    }
+    return r;
+  };
+
+  // 3) Fechar/cancelar: libera a reserva se nada saiu do navegador.
+  const fecharOrig = _fecharPainelCriacaoAtendReal;
+  _fecharPainelCriacaoAtendReal = function () {
+    const s = estadoCriacaoAtendimentoReal;
+    const id = s && s.id, saiu = s && s.idSaiu;
+    const reg = id && _vinculos.get(id);
+    const r = fecharOrig.apply(this, arguments);
+    if (reg && reg.status !== 'confirmando') {
+      _vinculos.delete(id);
+      if (!saiu) _cancelarVinculo(reg); // idSaiu=true: envio incerto, o job reconcilia
+    }
+    return r;
+  };
+}
+  instalarGanchosProspeccao();
+
+  // ---- Ganchos: atuam apenas sobre a Prospecção, sempre devolvendo o retorno original ----
+
+  const showOrig = show;
+  show = function (id) {
+    let r;
+    try {
+      r = showOrig.apply(this, arguments);
+    } finally {
+      if (id !== 'prospeccao') fechar();
+    }
+    if (id === 'prospeccao') abrir();
+    return r;
+  };
+
+  const applyProfileOrig = applyProfile;
+  applyProfile = function () {
+    const r = applyProfileOrig.apply(this, arguments);
+    const c = contexto();
+    if (inst && (!c || !ctxAtual || c.chave !== ctxAtual.chave)) fechar();
+    return r;
+  };
+
+  const limparOrig = limparVisaoGeralRealPorAuth;
+  limparVisaoGeralRealPorAuth = function () {
+    fechar();
+    return limparOrig.apply(this, arguments);
+  };
+
+  // Callback síncrono (sem await/rede), apenas fecha em logout ou troca de contexto.
+  try {
+    supabaseClient.auth.onAuthStateChange(ev => {
+      if (ev === 'SIGNED_OUT') { fechar(); return; }
+      const c = contexto();
+      if (inst && (!c || !ctxAtual || c.chave !== ctxAtual.chave)) fechar();
+    });
+  } catch (e) {
+    console.error('[prospeccao] auth listener', e);
+  }
+})();
+</script>
+<style>
+#prospeccao .pgx { margin: 12px 0; display: grid; gap: 12px; color: var(--ink); }
+#prospeccao .pgx[hidden],
+#prospeccao .pgx [hidden] { display: none !important; }
+#prospeccao .pgx-bloco { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+#prospeccao .pgx-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+#prospeccao .pgx-topo h3,
+#prospeccao .pgx-secao h4 { margin: 0; color: var(--ink); }
+
+#prospeccao .pgx-nota,
+#prospeccao .pgx-estado,
+#prospeccao .pgx-aviso { margin: 6px 0; font-size: 13px; color: var(--muted); }
+#prospeccao .pgx-estado:empty,
+#prospeccao .pgx-aviso:empty,
+#prospeccao .pgx-erro:empty { display: none; }
+#prospeccao .pgx-estado .btn { margin-left: 8px; }
+#prospeccao .pgx-erro { margin: 6px 0; font-size: 13px; font-weight: 600; color: #b42318; }
+
+#prospeccao .pgx-alertas,
+#prospeccao .pgx-lista { display: grid; gap: 8px; }
+#prospeccao .pgx-secao { display: grid; gap: 8px; }
+#prospeccao .pgx-grupo,
+#prospeccao .pgx-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
+#prospeccao .pgx-grupo-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#prospeccao .pgx-grupo-cab strong { color: var(--ink); margin-right: 4px; }
+#prospeccao .pgx-tag { font-size: 11px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+#prospeccao .pgx-linhas { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+#prospeccao .pgx-item { grid-template-columns: 1fr auto; align-items: center; }
+#prospeccao .pgx-item .pgx-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#prospeccao .pgx-confirma { font-size: 13px; font-weight: 600; color: #b42318; }
+
+#prospeccao .pgx-form { display: grid; gap: 10px; }
+#prospeccao .pgx-campo { display: grid; gap: 4px; font-size: 13px; color: var(--ink); }
+#prospeccao .pgx-campo span { font-weight: 600; }
+#prospeccao .pgx-campo input { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+@media (min-width: 720px) {
+  #prospeccao .pgx-form { grid-template-columns: 180px 1fr auto; align-items: end; }
+}
+#prospeccao .pcg-resultados { display: flex; flex-wrap: wrap; gap: 6px; }
+#prospeccao .pcg-resultados:empty { display: none; }
+</style>
+<script>
+function montarGestaoProspeccao({ raiz, identidade, api }) {
+  if (typeof raiz === 'string') raiz = document.querySelector(raiz);
+  const base = raiz && raiz.querySelector('[data-pgx]');
+  if (!base) return { abrir() {}, fechar() {}, buscarClientes: async () => [] };
+
+  const q = (s) => base.querySelector(s);
+  const alertasEl = q('[data-pgx-alertas]'), estadoAl = q('[data-pgx-estado-alertas]');
+  const form = q('[data-pgx-feriado-form]'), f = form.elements;
+  const erroEl = q('[data-pgx-feriado-erro]'), avisoEl = q('[data-pgx-feriado-aviso]');
+  const estadoFer = q('[data-pgx-estado-feriados]'), listaEl = q('[data-pgx-feriados]');
+  const btnSalvar = q('[data-pgx-feriado-salvar]');
+
+  const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+  let perfil = false, chave = '', geracao = 0, seqAl = 0, seqFer = 0;
+  let aberto = false, ocupado = false, timer = null;
+  let feriados = [], confirmando = null;
+
+  const el = (tag, cls, txt) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  };
+  const botao = (txt, fn, cls) => {
+    const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const dataBR = (s) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '—';
+  };
+  const diaSemana = (s) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    return m ? DIAS[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] : '';
+  };
+  const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+
+  // ---------- perfil ----------
+  function lerPerfil() {
+    try {
+      const i = identidade();
+      return { ok: !!(i && i.gestao), id: i && i.gestao ? String(i.id ?? i.uid ?? '') : '' };
+    } catch (e) { return { ok: false, id: '' }; }
+  }
+  function sincronizar() {
+    const p = lerPerfil();
+    if (p.ok !== perfil || p.id !== chave) {
+      perfil = p.ok; chave = p.id; geracao++;
+      limpar();
+      if (!p.ok && aberto) fechar();
+    }
+    base.hidden = !(p.ok && aberto);
+    return p.ok;
+  }
+  function limpar() {
+    feriados = []; confirmando = null; ocupado = false; btnSalvar.disabled = false;
+    alertasEl.replaceChildren(); listaEl.replaceChildren();
+    estadoAl.replaceChildren(); estadoFer.replaceChildren();
+    avisoEl.textContent = ''; erroEl.textContent = '';
+    form.reset();
+  }
+  function mostrarEstado(alvo, txt, tentar) {
+    alvo.replaceChildren();
+    if (!txt) return;
+    alvo.appendChild(document.createTextNode(txt));
+    if (tentar) alvo.appendChild(botao('Tentar de novo', tentar));
+  }
+
+  // ---------- alertas ----------
+  function secao(titulo, grupos, linha, rotuloTotal) {
+    const s = el('div', 'pgx-secao');
+    s.appendChild(el('h4', '', titulo));
+    grupos.forEach((g) => {
+      const box = el('div', 'pgx-grupo');
+      const cab = el('div', 'pgx-grupo-cab');
+      cab.appendChild(el('strong', '', g.nome || 'Sem nome'));
+      cab.appendChild(el('span', 'pgx-tag', plural(g.total, rotuloTotal[0], rotuloTotal[1])));
+      box.appendChild(cab);
+      const ul = el('ul', 'pgx-linhas');
+      (Array.isArray(g.cartoes) ? g.cartoes : []).forEach((c) => ul.appendChild(el('li', '', linha(c))));
+      box.appendChild(ul);
+      s.appendChild(box);
+    });
+    return s;
+  }
+
+  function renderAlertas(r) {
+    const venc = Array.isArray(r.vencidos_por_atendente) ? r.vencidos_por_atendente : [];
+    const quentes = Array.isArray(r.quentes_sem_acao) ? r.quentes_sem_acao : [];
+    alertasEl.replaceChildren();
+    if (!venc.length && !quentes.length) {
+      mostrarEstado(estadoAl, 'Nenhum alerta no momento.');
+      return;
+    }
+    mostrarEstado(estadoAl, '');
+    if (venc.length) {
+      alertasEl.appendChild(secao('Atendentes com 3 ou mais cartões abordados e vencidos', venc,
+        (c) => `${c.nome} · prazo ${dataBR(c.prazo)} · ${plural(c.dias_uteis_atraso, 'dia útil', 'dias úteis')} de atraso`,
+        ['cartão vencido', 'cartões vencidos']));
+    }
+    if (quentes.length) {
+      alertasEl.appendChild(secao('Prospectos quentes sem primeira ação', quentes,
+        (c) => `${c.nome} · criado em ${dataBR(c.criado_em)} · ${plural(c.dias_uteis, 'dia útil', 'dias úteis')} sem ação`,
+        ['prospecto', 'prospectos']));
+    }
+  }
+
+  async function carregarAlertas() {
+    const g = geracao, c = ++seqAl;
+    alertasEl.replaceChildren();
+    mostrarEstado(estadoAl, 'Carregando alertas…');
+    try {
+      const r = await api('alertas', {});
+      if (!sincronizar() || g !== geracao || c !== seqAl) return;
+      if (!r || typeof r !== 'object') throw new Error('resposta inválida');
+      renderAlertas(r);
+    } catch (e) {
+      if (!sincronizar() || g !== geracao || c !== seqAl) return;
+      mostrarEstado(estadoAl, 'Não foi possível carregar os alertas.', carregarAlertas);
+    }
+  }
+
+  // ---------- feriados ----------
+  function renderFeriados() {
+    listaEl.replaceChildren();
+    if (!feriados.length) { mostrarEstado(estadoFer, 'Nenhum feriado cadastrado.'); return; }
+    mostrarEstado(estadoFer, '');
+    feriados.forEach((h) => {
+      const item = el('div', 'pgx-item');
+      const txt = el('div', 'pgx-linhas-txt');
+      txt.appendChild(el('strong', '', dataBR(h.data)));
+      txt.appendChild(document.createTextNode(` · ${diaSemana(h.data)} · ${h.descricao || ''}`));
+      item.appendChild(txt);
+      const acoes = el('div', 'pgx-acoes');
+      if (confirmando === h.data) {
+        acoes.appendChild(el('span', 'pgx-confirma', 'Excluir este feriado?'));
+        acoes.appendChild(botao('Confirmar', () => excluir(h)));
+        acoes.appendChild(botao('Cancelar', () => { confirmando = null; renderFeriados(); }));
+      } else {
+        acoes.appendChild(botao('Excluir', () => { if (!ocupado) { confirmando = h.data; renderFeriados(); } }));
+      }
+      item.appendChild(acoes);
+      listaEl.appendChild(item);
+    });
+  }
+
+  async function carregarFeriados() {
+    const g = geracao, c = ++seqFer;
+    listaEl.replaceChildren();
+    mostrarEstado(estadoFer, 'Carregando feriados…');
+    try {
+      const r = await api('feriados_listar', {});
+      if (!sincronizar() || g !== geracao || c !== seqFer) return;
+      if (!r || !Array.isArray(r.feriados)) throw new Error('resposta inválida');
+      feriados = r.feriados;
+      renderFeriados();
+    } catch (e) {
+      if (!sincronizar() || g !== geracao || c !== seqFer) return;
+      feriados = [];
+      mostrarEstado(estadoFer, 'Não foi possível carregar os feriados.', carregarFeriados);
+    }
+  }
+
+  async function excluir(h) {
+    if (ocupado || !sincronizar()) return;
+    const g = geracao;
+    ocupado = true; avisoEl.textContent = ''; erroEl.textContent = '';
+    try {
+      await api('feriado_excluir', { data: h.data });
+      if (!sincronizar() || g !== geracao) return;
+      ocupado = false; confirmando = null;
+      avisoEl.textContent = 'Feriado excluído.';
+      await carregarFeriados();
+    } catch (e) {
+      if (!sincronizar() || g !== geracao) return;
+      ocupado = false; confirmando = null;
+      erroEl.textContent = 'Não foi possível excluir o feriado. Tente de novo.';
+      renderFeriados();
+    }
+  }
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (ocupado || !sincronizar()) return;
+    const data = f.data.value.trim(), descricao = f.descricao.value.trim();
+    avisoEl.textContent = '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) { erroEl.textContent = 'Informe uma data válida.'; return; }
+    if (!descricao) { erroEl.textContent = 'Preencha a descrição do feriado.'; return; }
+    if (descricao.length > 120) { erroEl.textContent = 'A descrição pode ter até 120 caracteres.'; return; }
+    const g = geracao;
+    erroEl.textContent = '';
+    ocupado = true; btnSalvar.disabled = true;
+    try {
+      await api('feriado_salvar', { data, descricao });
+      if (!sincronizar() || g !== geracao) return;
+      ocupado = false; btnSalvar.disabled = false;
+      form.reset();
+      avisoEl.textContent = 'Feriado salvo.';
+      await carregarFeriados();
+    } catch (e) {
+      if (!sincronizar() || g !== geracao) return;
+      ocupado = false; btnSalvar.disabled = false;
+      erroEl.textContent = 'Não foi possível salvar o feriado. Confira os campos e tente de novo.';
+    }
+  });
+
+  q('[data-pgx-atualizar]').addEventListener('click', () => { if (sincronizar()) carregarAlertas(); });
+
+  // ---------- busca de clientes (usada pelo catálogo) ----------
+  async function buscarClientes(texto) {
+    const t = String(texto || '').trim();
+    if (t.length < 2 || !sincronizar()) return [];
+    const g = geracao;
+    const r = await api('clientes_buscar', { busca: t });
+    if (g !== geracao || !sincronizar()) return [];
+    return Array.isArray(r && r.clientes)
+      ? r.clientes.slice(0, 20).map((c) => ({ id: c.id, nome: String(c.nome || '') }))
+      : [];
+  }
+
+  // ---------- abrir / fechar ----------
+  function abrir() {
+    if (!lerPerfil().ok) { sincronizar(); return; }
+    aberto = true;
+    if (!sincronizar()) return;
+    if (!timer) timer = setInterval(sincronizar, 2000);
+    carregarAlertas();
+    carregarFeriados();
+  }
+  function fechar() {
+    aberto = false; geracao++;
+    base.hidden = true;
+    if (timer) { clearInterval(timer); timer = null; }
+    limpar();
+  }
+
+  window.addEventListener('focus', sincronizar);
+  document.addEventListener('visibilitychange', sincronizar);
+  sincronizar();
+
+  return { abrir, fechar, buscarClientes };
+}
+</script>
 </body>
 </html>

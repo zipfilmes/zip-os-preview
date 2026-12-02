@@ -1118,7 +1118,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.9.2 · Régua de Cobrança</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.7.9.3 · Histórico de Inadimplência</div>
 </aside>
 
 <main class="main">
@@ -2244,12 +2244,81 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
 <section id="inadimplencia" class="section">
   <div class="ic-cab"><h1><span aria-hidden="true">⚠️</span> Inadimplência</h1><button type="button" class="btn secondary" data-ic="atualizar">Atualizar</button></div>
   <p class="muted">Acompanhe as tratativas. Recebimentos e alterações da OS são feitos nas telas de origem.</p>
+<div class="ic-abas" role="group" aria-label="Visão da inadimplência">
+  <button type="button" id="icAbaFila" class="ic-aba" aria-pressed="true">Fila atual</button>
+  <button type="button" id="icAbaHist" class="ic-aba" aria-pressed="false">Histórico</button>
+</div>
+
+<div id="icConsulta" hidden>
+  <div class="ic-cons-filtros">
+    <label class="ic-cons-campo ic-cons-busca">
+      <span>Cliente, OS ou agência</span>
+      <input type="search" id="icConsBusca" autocomplete="off" placeholder="Buscar">
+    </label>
+    <label class="ic-cons-campo">
+      <span>Cidade</span>
+      <select id="icConsCidade"><option value="">Todos</option></select>
+    </label>
+    <label class="ic-cons-campo">
+      <span>Mês do vencimento</span>
+      <select id="icConsMes"><option value="">Todos</option></select>
+    </label>
+    <label class="ic-cons-campo">
+      <span>Ano do vencimento</span>
+      <select id="icConsAno"><option value="">Todos</option></select>
+    </label>
+    <label class="ic-cons-campo">
+      <span>Situação</span>
+      <select id="icConsSituacao">
+        <option value="">Todos</option>
+        <option value="quitada">Quitada</option>
+        <option value="aberta">Em aberto</option>
+        <option value="perda">Perda registrada</option>
+        <option value="arquivada">Arquivada</option>
+        <option value="encerrada">Encerrada</option>
+      </select>
+    </label>
+    <label class="ic-cons-campo">
+      <span>Etapa alcançada</span>
+      <select id="icConsEtapa"><option value="">Todos</option></select>
+    </label>
+    <button type="button" id="icConsLimpar" class="ic-cons-limpar">Limpar filtros</button>
+  </div>
+
+  <p id="icConsStatus" class="ic-cons-status" role="status" aria-live="polite"></p>
+
+  <div class="ic-cons-rolagem">
+    <table class="ic-cons-tabela">
+      <thead>
+        <tr>
+          <th scope="col">Cliente</th>
+          <th scope="col">Cidade</th>
+          <th scope="col">OS / parcela</th>
+          <th scope="col">Agência</th>
+          <th scope="col">Vencimento</th>
+          <th scope="col" class="ic-num">Dias de atraso</th>
+          <th scope="col">Etapa</th>
+          <th scope="col">Situação</th>
+        </tr>
+      </thead>
+      <tbody id="icConsCorpo"></tbody>
+    </table>
+  </div>
+
+  <div class="ic-cons-pag">
+    <button type="button" id="icConsAnt" disabled>Anterior</button>
+    <span id="icConsPag">Página 1</span>
+    <button type="button" id="icConsProx" disabled>Próxima</button>
+  </div>
+</div>
+  <div id="icFilaAtual">
   <div class="ic-filtros">
     <label>Cliente ou OS<input type="search" id="icBusca" placeholder="Buscar cliente ou OS"></label>
   </div>
   <div id="icEstado" role="status" aria-live="polite"></div>
   <div id="icLista"></div>
   <div id="icDetalhe" tabindex="-1"></div>
+  </div>
 </section>
 <section id="arquivos" class="section">
 <div class="top"><h1>&#128194; Arquivos</h1><div class="muted">Gerenciador administrativo</div></div>
@@ -54769,14 +54838,57 @@ function icDinheiro(v) {
   return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
+const IC_MOTIVOS = Object.freeze({
+  nota_nao_recebida: 'Cliente não recebeu a nota fiscal',
+  boleto_nao_recebido: 'Cliente não recebeu o boleto',
+  cliente_esqueceu: 'Cliente esqueceu de pagar',
+  alteracoes_antes_pagamento: 'Cliente está pedindo várias alterações antes de pagar'
+});
+const IC_TIPO_MOTIVO = 'encaminhamento';
+const IC_LIMITE_OBSERVACAO = 1000;
+
+function icEhMotivo(tipo) {
+  return Object.prototype.hasOwnProperty.call(IC_MOTIVOS, tipo);
+}
+
+function icPrefixoMotivo(nome) {
+  return 'Motivo: ' + nome + '\n\n';
+}
+
+function icTratativaMotivo(tipo, nota) {
+  const texto = nota == null ? '' : String(nota);
+  if (!icEhMotivo(tipo)) return { tipo, nota: texto };
+  return { tipo: IC_TIPO_MOTIVO, nota: icPrefixoMotivo(IC_MOTIVOS[tipo]) + texto };
+}
+
+function icLerMotivo(e) {
+  const nota = e && typeof e.nota === 'string' ? e.nota : '';
+  if (e && e.tipo === IC_TIPO_MOTIVO && nota) {
+    for (const id of Object.keys(IC_MOTIVOS)) {
+      const nome = IC_MOTIVOS[id];
+      const prefixo = icPrefixoMotivo(nome);
+      if (nota.startsWith(prefixo)) return { nome, nota: nota.slice(prefixo.length) };
+      // observação vazia: o servidor pode ter removido o "\n\n" final
+      if (nota === prefixo.trimEnd()) return { nome, nota: '' };
+    }
+  }
+  return { nome: icNomeEvento(e && e.tipo), nota: e ? e.nota : undefined };
+}
+
+function icLimiteObservacao(tipo) {
+  if (!icEhMotivo(tipo)) return IC_LIMITE_OBSERVACAO;
+  return Math.max(0, IC_LIMITE_OBSERVACAO - icPrefixoMotivo(IC_MOTIVOS[tipo]).length);
+}
+
 function icNomeEvento(tipo) {
+  if (icEhMotivo(tipo)) return IC_MOTIVOS[tipo];
   return Object.prototype.hasOwnProperty.call(IC_NOMES_EVENTO, tipo) ? IC_NOMES_EVENTO[tipo] : 'Evento não identificado';
 }
 
 
 function icFormHtml(caso, perfil, sugestao) {
   const hoje = icEsc(crHojeSP()), limite = icEsc(caso.vencimento);
-  const tipos = ['','contato', ...IC_TIPOS_FORM.filter(t => t !== 'contato')];
+  const tipos = ['','contato', ...Object.keys(IC_MOTIVOS), ...IC_TIPOS_FORM.filter(t => t !== 'contato')];
   if (perfil === 'socio' && caso.dias_atraso >= 120) tipos.push('avaliacao');
   const nomes = [
     'Contato 1','Contato 2','Contato 3','Contato 4','Contato 5',
@@ -54801,6 +54913,333 @@ function icFormHtml(caso, perfil, sugestao) {
   const busca = document.getElementById('icBusca');
   let sequencia = 0, abertura = 0, contexto = null, casos = [], selecionado = null, pendencia = null;
 
+/* ===== Histórico de inadimplência (consulta somente leitura) ===== */
+const CONS_POR_PAG = 50;
+const CONS_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const CONS_SIT = {
+  quitada: 'Quitada',
+  aberta: 'Em aberto',
+  perda: 'Perda registrada',
+  arquivada: 'Arquivada',
+  encerrada: 'Encerrada'
+};
+const CONS_FAIXAS = [
+  { v: 'verde',    emoji: '🟢', cls: 'ic-et-verde',    rotulo: 'Verde · etapas 1 a 3',  socio: false },
+  { v: 'amarela',  emoji: '🟡', cls: 'ic-et-amarela',  rotulo: 'Amarela · etapa 4',     socio: false },
+  { v: 'laranja',  emoji: '🟠', cls: 'ic-et-laranja',  rotulo: 'Laranja · etapa 5',     socio: false },
+  { v: 'vermelha', emoji: '🔴', cls: 'ic-et-vermelha', rotulo: 'Vermelha · etapas 6 e 7', socio: true },
+  { v: 'preta',    emoji: '⚫', cls: 'ic-et-grafite',  rotulo: 'Preta · Notificação',   socio: true }
+];
+let consSeq = 0;
+let consAtiva = false;
+let consCarregando = false;
+let consErro = false;
+let consPag = 0;
+let consDados = [];
+
+const consEl = (id) => raiz.querySelector('#' + id);
+const consAberta = () => consAtiva;
+function consultaAberta() { return consAtiva; }
+
+function consEhSocio(c) {
+  return String((c && c.perfil) || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') === 'socio';
+}
+
+function consMostrar(ativa) {
+  const consulta = consEl('icConsulta');
+  const fila = consEl('icFilaAtual');
+  const bFila = consEl('icAbaFila');
+  const bHist = consEl('icAbaHist');
+  if (consulta) consulta.hidden = !ativa;
+  if (fila) fila.hidden = ativa;
+  if (bFila) bFila.setAttribute('aria-pressed', ativa ? 'false' : 'true');
+  if (bHist) bHist.setAttribute('aria-pressed', ativa ? 'true' : 'false');
+}
+
+function consOpcoes(sel, valores, rotulo) {
+  const atual = sel.value;
+  const lista = new Set(valores);
+  if (atual) lista.add(atual);
+  const frag = document.createDocumentFragment();
+  const todos = document.createElement('option');
+  todos.value = '';
+  todos.textContent = 'Todos';
+  frag.appendChild(todos);
+  Array.from(lista).forEach((v) => {
+    const o = document.createElement('option');
+    o.value = v;
+    o.textContent = rotulo ? rotulo(v) : v;
+    frag.appendChild(o);
+  });
+  sel.replaceChildren(frag);
+  sel.value = atual;
+}
+
+function consOpcoesEtapa(c) {
+  const sel = consEl('icConsEtapa');
+  if (!sel) return;
+  const atual = sel.value;
+  const opts = [];
+  const add = (valor, rotulo) => {
+    const o = document.createElement('option');
+    o.value = valor;
+    o.textContent = rotulo;
+    sel.appendChild(o);
+    opts.push(valor);
+  };
+  sel.innerHTML = '';
+  add('', 'Todos');
+  add(String(1), '🟢 Etapa 1');
+  add(String(2), '🟢 Etapa 2');
+  add(String(3), '🟢 Etapa 3');
+  add(String(4), '🟡 Etapa 4');
+  add(String(5), '🟠 Etapa 5');
+  if (consEhSocio(c)) {
+    add(String(6), '🔴 Etapa 6');
+    add(String(7), '🔴 Etapa 7');
+    add(String(8), '⚫ Notificação');
+  }
+  add('sem', 'Sem etapa registrada');
+  sel.value = opts.indexOf(atual) >= 0 ? atual : '';
+}
+
+function consAtualizarOpcoes() {
+  const cidades = Array.from(new Set(
+    consDados.map((l) => l && l.cidade).filter(Boolean).map(String)
+  )).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const anos = Array.from(new Set(
+    consDados.map((l) => String((l && l.vencimento) || '').slice(0, 4)).filter((a) => /^\d{4}$/.test(a))
+  )).sort((a, b) => b.localeCompare(a));
+  consOpcoes(consEl('icConsCidade'), cidades);
+  consOpcoes(consEl('icConsAno'), anos);
+}
+
+function consMesesIniciais() {
+  const sel = consEl('icConsMes');
+  const frag = document.createDocumentFragment();
+  const todos = document.createElement('option');
+  todos.value = '';
+  todos.textContent = 'Todos';
+  frag.appendChild(todos);
+  CONS_MESES.forEach((nome, i) => {
+    const o = document.createElement('option');
+    o.value = String(i + 1).padStart(2, '0');
+    o.textContent = nome;
+    frag.appendChild(o);
+  });
+  sel.replaceChildren(frag);
+}
+
+function consFaixa(n) {
+  const e = Number(n);
+  if (n == null || !Number.isInteger(e) || e < 1 || e > 8) return 'sem';
+  if (e <= 3) return 'verde';
+  if (e === 4) return 'amarela';
+  if (e === 5) return 'laranja';
+  if (e <= 7) return 'vermelha';
+  return 'preta';
+}
+
+function consEtapa(n) {
+  const faixa = consFaixa(n);
+  if (faixa === 'sem') return null;
+  const e = Number(n);
+  const f = CONS_FAIXAS.find((x) => x.v === faixa);
+  const nome = e <= 5 ? 'Contato ' + e : e === 8 ? 'Notificação · avaliação' : 'Avaliação ' + e;
+  return {
+    cls: f.cls,
+    rotulo: f.emoji + ' ' + nome,
+    aviso: e === 8 ? 'Registro de etapa; não comprova envio.' : ''
+  };
+}
+
+function consFiltrar() {
+  const busca = String(normal(consEl('icConsBusca').value || '')).trim();
+  const cidade = consEl('icConsCidade').value;
+  const mes = consEl('icConsMes').value;
+  const ano = consEl('icConsAno').value;
+  const sit = consEl('icConsSituacao').value;
+  const etapa = consEl('icConsEtapa').value;
+  return consDados.filter((l) => {
+    if (!l) return false;
+    const venc = String(l.vencimento || '');
+    if (cidade && String(l.cidade || '') !== cidade) return false;
+    if (mes && venc.slice(5, 7) !== mes) return false;
+    if (ano && venc.slice(0, 4) !== ano) return false;
+    if (sit && l.situacao !== sit) return false;
+    if (etapa && (consFaixa(l.etapa) === 'sem' ? 'sem' : String(l.etapa)) !== etapa) return false;
+    if (busca && !String(normal((l.cliente || '') + ' ' + (l.os || '') + ' ' + (l.agencia || ''))).includes(busca)) return false;
+    return true;
+  });
+}
+
+function consCelula(tr, texto, cls) {
+  const td = document.createElement('td');
+  td.textContent = texto;
+  if (cls) td.className = cls;
+  tr.appendChild(td);
+  return td;
+}
+
+function consRenderizar() {
+  const corpo = consEl('icConsCorpo');
+  const linhas = consFiltrar();
+  const paginas = Math.max(1, Math.ceil(linhas.length / CONS_POR_PAG));
+  consPag = Math.min(Math.max(consPag, 0), paginas - 1);
+  const ini = consPag * CONS_POR_PAG;
+  const visiveis = linhas.slice(ini, ini + CONS_POR_PAG);
+
+  const frag = document.createDocumentFragment();
+  visiveis.forEach((l) => {
+    const tr = document.createElement('tr');
+    consCelula(tr, l.cliente || '—');
+    consCelula(tr, l.cidade || '—');
+    consCelula(tr, (l.os || '—') + ' · ' + (l.parcela != null ? l.parcela : '—'));
+    consCelula(tr, l.agencia || '—');
+    consCelula(tr, (l.vencimento && icData(l.vencimento)) || '—');
+    const dias = l.dias == null ? null : Number(l.dias);
+    consCelula(tr, dias == null || isNaN(dias) ? '—' : String(dias), 'ic-num');
+
+    const tdE = document.createElement('td');
+    const et = consEtapa(l.etapa);
+    if (et) {
+      const s = document.createElement('span');
+      s.className = 'ic-cons-etapa ' + et.cls;
+      s.textContent = et.rotulo;
+      if (et.aviso) s.title = et.aviso;
+      tdE.appendChild(s);
+    } else {
+      tdE.textContent = '—';
+    }
+    tr.appendChild(tdE);
+
+    const tdS = document.createElement('td');
+    const sp = document.createElement('span');
+    const chave = CONS_SIT[l.situacao] ? l.situacao : 'encerrada';
+    sp.className = 'ic-cons-sit ic-sit-' + chave;
+    sp.textContent = CONS_SIT[chave];
+    tdS.appendChild(sp);
+    tr.appendChild(tdS);
+
+    frag.appendChild(tr);
+  });
+  corpo.replaceChildren(frag);
+
+  const status = consEl('icConsStatus');
+  if (consErro) {
+    status.textContent = 'Não foi possível carregar o histórico.';
+  } else if (consCarregando) {
+    status.textContent = 'Carregando histórico…';
+  } else if (!consDados.length) {
+    status.textContent = 'Nenhuma parcela em atraso registrada.';
+  } else if (!linhas.length) {
+    status.textContent = 'Nenhum registro corresponde aos filtros.';
+  } else {
+    status.textContent = linhas.length + ' de ' + consDados.length +
+      ' registros · exibindo ' + (ini + 1) + ' a ' + (ini + visiveis.length) + '.';
+  }
+  consEl('icConsPag').textContent = 'Página ' + (consPag + 1) + ' de ' + paginas;
+  consEl('icConsAnt').disabled = consCarregando || consPag <= 0;
+  consEl('icConsProx').disabled = consCarregando || consPag >= paginas - 1;
+}
+
+async function carregarConsulta() {
+  const c = contexto;
+  const seq = ++consSeq;
+  const vm = () => seq === consSeq && consAtiva && vigente(c);
+  consCarregando = true;
+  consErro = false;
+  consDados = [];
+  consRenderizar();
+  try {
+    const r = await paginar(c, 'inadimplencia_consultar_historico', {}, vm);
+    if (!vm()) return;
+    consDados = Array.isArray(r) ? r : (r && Array.isArray(r.dados) ? r.dados : []);
+    consCarregando = false;
+    consAtualizarOpcoes();
+    consRenderizar();
+  } catch (e) {
+    if (!vm()) return;
+    consDados = [];
+    consCarregando = false;
+    consErro = true;
+    consRenderizar();
+  }
+}
+
+function limparConsulta() {
+  consSeq++;
+  consAtiva = false;
+  consCarregando = false;
+  consErro = false;
+  consPag = 0;
+  consDados = [];
+  consEl('icConsBusca').value = '';
+  consEl('icConsCidade').value = '';
+  consEl('icConsAno').value = '';
+  consEl('icConsEtapa').value = '';
+  consEl('icConsMes').value = '';
+  consEl('icConsSituacao').value = '';
+  consOpcoes(consEl('icConsCidade'), []);
+  consOpcoes(consEl('icConsAno'), []);
+  consOpcoes(consEl('icConsEtapa'), []);
+  consEl('icConsCorpo').replaceChildren();
+  consEl('icConsStatus').textContent = '';
+  consEl('icConsPag').textContent = 'Página 1';
+  consEl('icConsAnt').disabled = true;
+  consEl('icConsProx').disabled = true;
+  consMostrar(false);
+}
+
+function consLimparFiltros() {
+  consEl('icConsBusca').value = '';
+  consEl('icConsCidade').value = '';
+  consEl('icConsMes').value = '';
+  consEl('icConsAno').value = '';
+  consEl('icConsSituacao').value = '';
+  consEl('icConsEtapa').value = '';
+  consPag = 0;
+  consRenderizar();
+}
+
+function consFiltroMudou() {
+  consPag = 0;
+  consRenderizar();
+}
+
+consMesesIniciais();
+
+consEl('icAbaHist').addEventListener('click', () => {
+  if (consAtiva && !consErro) return;
+  consAtiva = true;
+  consOpcoesEtapa(contexto);
+  consMostrar(true);
+  carregarConsulta();
+});
+
+consEl('icAbaFila').addEventListener('click', () => {
+  if (!consAtiva) return;
+  consSeq++;
+  consAtiva = false;
+  consCarregando = false;
+  consMostrar(false);
+});
+
+['icConsCidade', 'icConsMes', 'icConsAno', 'icConsSituacao', 'icConsEtapa'].forEach((id) => {
+  consEl(id).addEventListener('change', consFiltroMudou);
+});
+consEl('icConsBusca').addEventListener('input', consFiltroMudou);
+consEl('icConsLimpar').addEventListener('click', consLimparFiltros);
+consEl('icConsAnt').addEventListener('click', () => {
+  if (consPag > 0) { consPag--; consRenderizar(); }
+});
+consEl('icConsProx').addEventListener('click', () => {
+  consPag++;
+  consRenderizar();
+});
+
   function limpar() {
     ++sequencia;
     ++abertura;
@@ -54812,6 +55251,7 @@ function icFormHtml(caso, perfil, sugestao) {
     detalhe.replaceChildren();
     estado.textContent = '';
     busca.value = '';
+    limparConsulta();
   }
   function vigente(c) {
     return !!c && c === contexto && c.seq === sequencia && raiz.classList.contains('active')
@@ -55109,7 +55549,8 @@ function icTimeline(caso, eventos, sugestao, perfil) {
 function icValidarTratativa(form) {
   const nota = form.elements.nota;
   nota.setCustomValidity(
-    nota.value.trim() === '' ? 'Preencha a observação para registrar a tratativa.' : ''
+    nota.value.trim() === '' ? 'Preencha a observação para registrar a tratativa.'
+      : nota.value.trim().length > nota.maxLength ? 'Reduza a observação para salvar esta tratativa.' : ''
   );
   return form.reportValidity();
 }
@@ -55518,11 +55959,12 @@ const historicoHtml = eventos.length
       const detalhes = partes.length
         ? `<div style="color:var(--muted)">${partes.map(p => icEsc(p)).join(' · ')}</div>`
         : '';
-      const nota = e.nota ? `<div>${icEsc(e.nota)}</div>` : '';
+      const tratativa = icLerMotivo(e);
+      const nota = tratativa.nota ? `<div>${icEsc(tratativa.nota)}</div>` : '';
 
       return `
         <div class="ic-evento" style="border-top:1px solid var(--line);padding:8px 0">
-          <strong>${icEsc(icNomeEvento(e.tipo))}</strong>${etapa}
+          <strong>${icEsc(tratativa.nome)}</strong>${etapa}
           ${detalhes}
           ${nota}
         </div>`;
@@ -55594,7 +56036,9 @@ detalhe.innerHTML = `
     retorno.disabled = retorno.closest('label').hidden;
     retorno.required = !retorno.disabled;
     retorno.min = form.elements.data_acao.value;
-    form.elements.canal.closest('label').hidden = !['contato','promessa','vaga','sem_resposta','comprovante','contestacao','parcial','irritacao','recusa'].includes(tipo);
+    form.elements.nota.maxLength = icLimiteObservacao(tipo);
+    form.elements.nota.setCustomValidity('');
+    form.elements.canal.closest('label').hidden = !icEhMotivo(tipo) && !['contato','promessa','vaga','sem_resposta','comprovante','contestacao','parcial','irritacao','recusa'].includes(tipo);
     form.elements.canal.disabled = form.elements.canal.closest('label').hidden;
     form.elements.canal.required = !form.elements.canal.disabled;
   }
@@ -55603,9 +56047,10 @@ detalhe.innerHTML = `
     if (!vigente(c) || !caso?.aberto || form.dataset.salvando) return;
     if (!icValidarTratativa(form)) return;
     const f = new FormData(form);
-    const args = { p_perfil: c.perfil, p_recebimento: caso.id, p_tipo: f.get('tipo'),
+    const motivo = icTratativaMotivo(f.get('tipo'), String(f.get('nota') || '').trim());
+    const args = { p_perfil: c.perfil, p_recebimento: caso.id, p_tipo: motivo.tipo,
       p_etapa: Number(f.get('etapa')) || null, p_data_acao: f.get('data_acao'), p_data_retorno: f.get('data_retorno') || null,
-      p_nota: String(f.get('nota') || '').trim(), p_canal: f.get('canal') || null };
+      p_nota: motivo.nota, p_canal: f.get('canal') || null };
     const assinatura = JSON.stringify(args);
     if (!pendencia || pendencia.assinatura !== assinatura) pendencia = { assinatura, id: crypto.randomUUID() };
     form.dataset.salvando = 'sim';
@@ -55629,7 +56074,7 @@ detalhe.innerHTML = `
     const botao = e.target.closest('button[data-ic]');
     if (!botao) return;
     const acao = botao.dataset.ic;
-    if (acao === 'atualizar') return carregar();
+    if (acao === 'atualizar') return consultaAberta() ? carregarConsulta() : carregar();
     if (!vigente(contexto)) return;
     if (acao === 'abrir') {
       const caso = casos.find(c => c.id === botao.dataset.parcela);
@@ -55669,7 +56114,10 @@ detalhe.innerHTML = `
     if (id === 'inadimplencia' && !['socio','financeiro','atendimento'].includes(voPerfil())) return;
     if (contexto && (id !== 'inadimplencia' || !vigente(contexto))) limpar();
     const r = mostrar.apply(this, arguments);
-    if (id === 'inadimplencia') carregar();
+    if (id === 'inadimplencia') {
+      if (consultaAberta() && vigente(contexto)) carregarConsulta();
+      else carregar();
+    }
     return r;
   };
   const aplicar = applyProfile;
@@ -56954,6 +57402,165 @@ html[data-theme="dark"] #inadimplencia .ic-timeline li.ic-tl-item[data-estado][d
   color: #fff;
   border-color: #4b5563;
   opacity: 1;
+}
+</style>
+<style>
+#inadimplencia .ic-abas {
+  display: inline-flex;
+  gap: 4px;
+  margin: 8px 0 12px;
+  padding: 3px;
+  border: 1px solid rgba(128, 128, 128, .35);
+  border-radius: 8px;
+}
+#inadimplencia .ic-aba {
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#inadimplencia .ic-aba[aria-pressed="true"] {
+  background: #2f4a6d;
+  color: #fff;
+}
+#inadimplencia .ic-aba:focus-visible,
+#inadimplencia .ic-cons-pag button:focus-visible,
+#inadimplencia .ic-cons-limpar:focus-visible {
+  outline: 2px solid #6b8cb5;
+  outline-offset: 2px;
+}
+
+#inadimplencia #icConsulta[hidden],
+#inadimplencia #icFilaAtual[hidden] { display: none; }
+
+#inadimplencia .ic-cons-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+  margin-bottom: 8px;
+}
+#inadimplencia .ic-cons-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  min-width: 130px;
+}
+#inadimplencia .ic-cons-busca { flex: 1 1 200px; }
+#inadimplencia .ic-cons-campo input,
+#inadimplencia .ic-cons-campo select {
+  padding: 5px 8px;
+  border: 1px solid rgba(128, 128, 128, .45);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+#inadimplencia .ic-cons-limpar {
+  padding: 6px 12px;
+  border: 1px solid rgba(128, 128, 128, .45);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#inadimplencia .ic-cons-status {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  opacity: .8;
+}
+
+#inadimplencia .ic-cons-rolagem {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid rgba(128, 128, 128, .3);
+  border-radius: 8px;
+}
+#inadimplencia .ic-cons-tabela {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+#inadimplencia .ic-cons-tabela th,
+#inadimplencia .ic-cons-tabela td {
+  padding: 6px 10px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(128, 128, 128, .22);
+}
+#inadimplencia .ic-cons-tabela thead th {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: .85;
+}
+#inadimplencia .ic-cons-tabela tbody tr:last-child td { border-bottom: 0; }
+#inadimplencia .ic-cons-tabela .ic-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+#inadimplencia .ic-cons-etapa,
+#inadimplencia .ic-cons-sit {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+#inadimplencia .ic-et-verde    { background: #dcfce7; color: #166534; border-color: #86efac; }
+#inadimplencia .ic-et-amarela  { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+#inadimplencia .ic-et-laranja  { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+#inadimplencia .ic-et-vermelha { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+#inadimplencia .ic-et-grafite  { background: #1f2937; color: #f9fafb; border-color: #6b7280; }
+
+#inadimplencia .ic-sit-quitada   { background: #dcfce7; color: #166534; border-color: #86efac; }
+#inadimplencia .ic-sit-aberta    { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+#inadimplencia .ic-sit-perda     { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+#inadimplencia .ic-sit-arquivada { background: #e5e7eb; color: #374151; border-color: #9ca3af; }
+#inadimplencia .ic-sit-encerrada { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
+
+html[data-theme="dark"] #inadimplencia .ic-et-verde,
+html[data-theme="dark"] #inadimplencia .ic-sit-quitada   { background: #14532d; color: #dcfce7; border-color: #166534; }
+html[data-theme="dark"] #inadimplencia .ic-et-amarela,
+html[data-theme="dark"] #inadimplencia .ic-sit-aberta    { background: #713f12; color: #fef9c3; border-color: #854d0e; }
+html[data-theme="dark"] #inadimplencia .ic-et-laranja    { background: #7c2d12; color: #ffedd5; border-color: #9a3412; }
+html[data-theme="dark"] #inadimplencia .ic-et-vermelha,
+html[data-theme="dark"] #inadimplencia .ic-sit-perda     { background: #7f1d1d; color: #fee2e2; border-color: #991b1b; }
+html[data-theme="dark"] #inadimplencia .ic-et-grafite    { background: #111827; color: #f9fafb; border-color: #9ca3af; }
+html[data-theme="dark"] #inadimplencia .ic-sit-arquivada { background: #374151; color: #e5e7eb; border-color: #6b7280; }
+html[data-theme="dark"] #inadimplencia .ic-sit-encerrada { background: #334155; color: #e2e8f0; border-color: #64748b; }
+
+#inadimplencia .ic-cons-pag {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+#inadimplencia .ic-cons-pag button {
+  padding: 5px 12px;
+  border: 1px solid rgba(128, 128, 128, .45);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#inadimplencia .ic-cons-pag button:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 640px) {
+  #inadimplencia .ic-cons-campo { flex: 1 1 45%; min-width: 0; }
+  #inadimplencia .ic-cons-busca { flex-basis: 100%; }
+  #inadimplencia .ic-cons-pag { justify-content: space-between; }
 }
 </style>
 </body>

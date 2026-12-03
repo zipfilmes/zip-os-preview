@@ -1119,7 +1119,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.8.0.0 · Prospecção</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.9.0 · Gestão da Prospecção</div>
 </aside>
 
 <main class="main">
@@ -1343,8 +1343,7 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
 <section id="prospeccao" class="section" aria-label="Prospecção">
   <header class="pr-topo">
     <div class="pr-titulo">
-      <h2>Prospecção</h2>
-      <p class="pr-sub">Oportunidades na vitrine, em andamento e arquivadas.</p>
+      <h1><span aria-hidden="true">🎯</span> Prospecção</h1>
     </div>
     <div class="pr-topo-acoes">
       <span class="pr-status" data-pr="status"></span>
@@ -1362,36 +1361,29 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
   <p class="pr-bloqueio card" data-pr="bloqueio" hidden>Sessão indisponível. Entre novamente para acessar a Prospecção.</p>
 
   <div class="pr-vista" data-pr-vista="quadro">
-    <section class="pr-vitrine card" aria-label="Vitrine">
+    <section class="pr-vitrine card" aria-label="Oportunidades">
       <header class="pr-bloco-cab">
-        <h3>Vitrine <span class="pr-cont" data-pr="cont-vitrine">0</span></h3>
+        <h3>Oportunidades <span class="pr-cont" data-pr="cont-vitrine">0</span></h3>
         <div class="pr-rolar">
-          <button type="button" class="btn pr-btn-ico" data-acao="rolar-esq" aria-label="Rolar a vitrine para a esquerda">‹</button>
-          <button type="button" class="btn pr-btn-ico" data-acao="rolar-dir" aria-label="Rolar a vitrine para a direita">›</button>
+          <button type="button" class="btn pr-btn-ico" data-acao="rolar-esq" aria-label="Rolar as oportunidades para a esquerda">‹</button>
+          <button type="button" class="btn pr-btn-ico" data-acao="rolar-dir" aria-label="Rolar as oportunidades para a direita">›</button>
         </div>
       </header>
-      <div class="pr-vitrine-lista" data-pr="vitrine" tabindex="0" role="region" aria-label="Prospectos na vitrine"></div>
+      <p class="pr-vitrine-dica" data-pr="dica-vitrine" hidden>Arraste uma oportunidade para Minha carteira ou clique em Assumir.</p>
+      <div class="pr-vitrine-lista" data-pr="vitrine" tabindex="0" role="region" aria-label="Prospectos em Oportunidades"></div>
       <p class="pr-vazio" data-pr="vazio-vitrine" hidden></p>
     </section>
 
-    <p class="pr-aviso card" data-pr="aviso-faixas" hidden>Seu perfil acompanha a Prospecção pela visão de Gestão. As faixas de atendimento ficam disponíveis para quem atua nos contatos.</p>
+    <p class="pr-aviso card" data-pr="aviso-faixas" hidden>Seu perfil acompanha a Prospecção pela visão de Gestão. Minha carteira está disponível para quem atua nos contatos.</p>
 
     <div class="pr-faixas" data-pr="faixas">
-      <section class="pr-faixa card" data-etapa="a_contatar" aria-label="A contatar">
+      <section class="pr-faixa card" data-etapa="carteira" aria-label="Minha carteira">
         <header class="pr-bloco-cab">
-          <h3>A contatar <span class="pr-cont" data-pr="cont-a_contatar">0</span></h3>
-          <span class="pr-venc" data-pr="venc-a_contatar" hidden></span>
+          <h3>Minha carteira <span class="pr-cont" data-pr="cont-carteira">0</span></h3>
+          <span class="pr-venc" data-pr="venc-carteira" hidden></span>
         </header>
-        <div class="pr-faixa-lista" data-pr="lista-a_contatar"></div>
-        <p class="pr-vazio" data-pr="vazio-a_contatar" hidden></p>
-      </section>
-      <section class="pr-faixa card" data-etapa="em_contato" aria-label="Em contato">
-        <header class="pr-bloco-cab">
-          <h3>Em contato <span class="pr-cont" data-pr="cont-em_contato">0</span></h3>
-          <span class="pr-venc" data-pr="venc-em_contato" hidden></span>
-        </header>
-        <div class="pr-faixa-lista" data-pr="lista-em_contato"></div>
-        <p class="pr-vazio" data-pr="vazio-em_contato" hidden></p>
+        <div class="pr-faixa-lista" data-pr="lista-carteira" tabindex="0" role="region" aria-label="Prospectos da carteira"></div>
+        <p class="pr-vazio" data-pr="vazio-carteira" hidden></p>
       </section>
     </div>
   </div>
@@ -1417,27 +1409,12 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
 <div class="pgx" data-pgx hidden>
   <section class="card pgx-bloco">
     <header class="pgx-topo">
-      <h3>Alertas da prospecção</h3>
+      <h3>Pendências</h3>
       <button type="button" class="btn" data-pgx-atualizar>Atualizar</button>
     </header>
+    <div class="pr-pendencias" data-pr="gestao-vencidos"></div>
     <div class="pgx-estado" data-pgx-estado-alertas></div>
     <div class="pgx-alertas" data-pgx-alertas></div>
-  </section>
-
-  <section class="card pgx-bloco">
-    <header class="pgx-topo"><h3>Feriados</h3></header>
-    <p class="pgx-nota">Feriados cadastrados não contam como dias úteis nos prazos. Prazos já gravados não são recalculados.</p>
-    <form class="pgx-form" data-pgx-feriado-form novalidate>
-      <label class="pgx-campo"><span>Data *</span>
-        <input name="data" type="date" min="2000-01-01" max="2100-12-31"></label>
-      <label class="pgx-campo"><span>Descrição *</span>
-        <input name="descricao" type="text" maxlength="120" autocomplete="off"></label>
-      <button type="submit" class="btn" data-pgx-feriado-salvar>Adicionar feriado</button>
-    </form>
-    <p class="pgx-erro" data-pgx-feriado-erro role="alert"></p>
-    <p class="pgx-aviso" data-pgx-feriado-aviso role="status" aria-live="polite"></p>
-    <div class="pgx-estado" data-pgx-estado-feriados></div>
-    <div class="pgx-lista" data-pgx-feriados></div>
   </section>
 </div>
 <div class="pcg" data-pcg>
@@ -1459,77 +1436,7 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
     <form class="pcg-form" data-pcg-form novalidate hidden>
       <h4 data-pcg-form-titulo>Nova regra</h4>
       <p class="pcg-nota" data-pcg-escopo></p>
-
-      <label class="pcg-campo"><span>Nome *</span>
-        <input name="nome" type="text" maxlength="120" autocomplete="off"></label>
-      <label class="pcg-campo"><span>Categoria</span>
-        <input name="categoria" type="text" maxlength="40" autocomplete="off"></label>
-      <div class="pcg-campo pcg-cliente">
-  <span>Cliente (regra individual)</span>
-  <p class="pcg-meta" data-pcg-cliente-atual></p>
-  <input name="cliente_busca" type="search" maxlength="100" autocomplete="off"
-         placeholder="Digite ao menos 2 letras do nome" aria-label="Buscar cliente por nome">
-  <div class="pcg-resultados" data-pcg-cliente-lista></div>
-  <button type="button" class="btn" data-pcg-cliente-limpar hidden>Usar regra geral</button>
-</div>
-      <label class="pcg-campo"><span>Tipo da regra</span>
-        <select name="tipo">
-          <option value="sazonal">Sazonal (data do ano)</option>
-          <option value="renovacao">Renovação</option>
-          <option value="reativacao">Reativação</option>
-          <option value="recuperacao">Recuperação</option>
-        </select></label>
-
-      <label class="pcg-campo"><span>Palavras que indicam o cliente</span>
-        <textarea name="termos" rows="2"></textarea>
-        <small>Separe por vírgula.</small></label>
-      <label class="pcg-campo"><span>Palavras que excluem o cliente</span>
-        <textarea name="termos_excluir" rows="2"></textarea>
-        <small>Separe por vírgula.</small></label>
-      <label class="pcg-campo"><span>Oferta sugerida</span>
-        <textarea name="oferta" rows="2"></textarea></label>
-
-      <div class="pcg-grupo" data-pcg-tipo="sazonal">
-        <label class="pcg-campo"><span>Como a data é definida</span>
-          <select name="estrategia">
-            <option value="fixa">Dia fixo do ano</option>
-            <option value="semana_n">Semana e dia da semana do mês</option>
-          </select></label>
-        <label class="pcg-campo"><span>Mês</span><select name="mes" data-pcg-meses></select></label>
-        <label class="pcg-campo" data-pcg-est="fixa"><span>Dia do mês</span>
-          <input name="dia" type="number" min="1" max="31" step="1"></label>
-        <label class="pcg-campo" data-pcg-est="semana_n"><span>Qual semana do mês (1 a 5)</span>
-          <input name="semana_n" type="number" min="1" max="5" step="1"></label>
-        <label class="pcg-campo" data-pcg-est="semana_n"><span>Dia da semana</span>
-          <select name="dia_semana" data-pcg-semana></select></label>
-        <label class="pcg-campo"><span>Ajuste em dias (pode ser negativo)</span>
-          <input name="offset_dias" type="number" step="1"></label>
-        <label class="pcg-campo"><span>Quando começa a divulgação</span>
-          <select name="modo_inicio">
-            <option value="antecedencia">Alguns dias antes da data</option>
-            <option value="data">Em uma data fixa</option>
-          </select></label>
-        <label class="pcg-campo" data-pcg-modo="antecedencia"><span>Dias de antecedência</span>
-          <input name="antecedencia_dias" type="number" min="0" step="1"></label>
-        <label class="pcg-campo" data-pcg-modo="data"><span>Mês de início</span>
-          <select name="inicio_mes" data-pcg-meses></select></label>
-        <label class="pcg-campo" data-pcg-modo="data"><span>Dia de início</span>
-          <input name="inicio_dia" type="number" min="1" max="31" step="1"></label>
-      </div>
-
-      <div class="pcg-grupo" data-pcg-tipo="renovacao reativacao">
-        <label class="pcg-campo"><span>Intervalo (em meses)</span>
-          <input name="intervalo_meses" type="number" min="1" step="1"></label>
-      </div>
-      <div class="pcg-grupo" data-pcg-tipo="recuperacao">
-        <label class="pcg-campo"><span>Intervalo (em dias)</span>
-          <input name="intervalo_dias" type="number" min="1" step="1"></label>
-      </div>
-
-      <label class="pcg-campo"><span>Janela de aviso (em dias)</span>
-        <input name="janela_dias" type="number" min="1" step="1"></label>
-      <label class="pcg-check"><input name="ativa" type="checkbox" checked> <span>Regra ativa</span></label>
-
+<fieldset class="pcg-sec"><legend>Identificação da regra</legend><div class="pcg-grade"><div class="pcg-campo"><label for="pcg-f-nome">Nome *</label><small class="pcg-ajuda" id="pcg-aj-nome">Nome que a equipe vê na lista de regras e nas sugestões.</small><input id="pcg-f-nome" name="nome" aria-describedby="pcg-aj-nome" type="text" maxlength="120" autocomplete="off"></div><div class="pcg-campo"><label for="pcg-f-categoria">Categoria</label><small class="pcg-ajuda" id="pcg-aj-categoria">Só agrupa regras parecidas na lista; não muda o cálculo.</small><input id="pcg-f-categoria" name="categoria" aria-describedby="pcg-aj-categoria" type="text" maxlength="40" autocomplete="off"></div><div class="pcg-campo pcg-largo"><label for="pcg-f-tipo">Tipo da regra</label><small class="pcg-ajuda" id="pcg-aj-tipo">Sazonal: sugere abordar perto de uma data do ano. Renovação: sugere de novo um serviço quando passa o intervalo desde o último que casa com as palavras. Reativação: sugere contato com o cliente que ficou o intervalo sem contratar. Recuperação: retoma oportunidades perdidas depois do intervalo.</small><select id="pcg-f-tipo" name="tipo" aria-describedby="pcg-aj-tipo" ><option value="sazonal">Sazonal (data do ano)</option><option value="renovacao">Renovação</option><option value="reativacao">Reativação</option><option value="recuperacao">Recuperação</option></select></div><div class="pcg-campo"><small class="pcg-ajuda" id="pcg-aj-ativa">Regra inativa fica guardada, mas não gera sugestões.</small><label class="pcg-check"><input id="pcg-f-ativa" name="ativa" type="checkbox" checked aria-describedby="pcg-aj-ativa"> <span>Regra ativa</span></label></div></div></fieldset><fieldset class="pcg-sec"><legend>A quem se aplica</legend><div class="pcg-grade"><div class="pcg-campo pcg-cliente pcg-largo"><span>Cliente (regra individual)</span><small class="pcg-ajuda" id="pcg-aj-cliente">Deixe sem cliente para valer para todos (regra geral) ou busque um cliente para criar uma regra individual.</small><p class="pcg-meta" data-pcg-cliente-atual></p><input name="cliente_busca" type="search" maxlength="100" autocomplete="off" placeholder="Digite ao menos 2 letras do nome" aria-label="Buscar cliente por nome" aria-describedby="pcg-aj-cliente"><div class="pcg-resultados" data-pcg-cliente-lista></div><button type="button" class="btn" data-pcg-cliente-limpar hidden>Usar regra geral</button></div><div class="pcg-campo pcg-largo"><label for="pcg-f-termos">Palavras que indicam o cliente</label><small class="pcg-ajuda" id="pcg-aj-termos">Se alguma destas palavras aparecer no histórico de projetos do cliente (na recuperação: no motivo da perda e nas observações), a regra vale para ele. Separe por vírgula.</small><textarea id="pcg-f-termos" name="termos" aria-describedby="pcg-aj-termos" rows="2"></textarea></div><div class="pcg-campo pcg-largo"><label for="pcg-f-termos_excluir">Palavras que excluem o cliente</label><small class="pcg-ajuda" id="pcg-aj-termos_excluir">Se alguma destas palavras aparecer no mesmo histórico, o cliente fica de fora da regra. Separe por vírgula.</small><textarea id="pcg-f-termos_excluir" name="termos_excluir" aria-describedby="pcg-aj-termos_excluir" rows="2"></textarea></div></div></fieldset><fieldset class="pcg-sec"><legend>Quando aparece</legend><div class="pcg-grade"><div class="pcg-grupo" data-pcg-tipo="sazonal"><div class="pcg-campo"><label for="pcg-f-estrategia">Como a data é definida</label><small class="pcg-ajuda" id="pcg-aj-estrategia">Dia fixo (ex.: 10 de maio) ou uma semana e dia da semana do mês.</small><select id="pcg-f-estrategia" name="estrategia" aria-describedby="pcg-aj-estrategia" ><option value="fixa">Dia fixo do ano</option><option value="semana_n">Semana e dia da semana do mês</option></select></div><div class="pcg-campo"><label for="pcg-f-mes">Mês</label><small class="pcg-ajuda" id="pcg-aj-mes">Mês em que a data cai.</small><select id="pcg-f-mes" name="mes" aria-describedby="pcg-aj-mes" data-pcg-meses></select></div><div class="pcg-campo" data-pcg-est="fixa"><label for="pcg-f-dia">Dia do mês</label><small class="pcg-ajuda" id="pcg-aj-dia">Dia do mês da data (1 a 31).</small><input id="pcg-f-dia" name="dia" aria-describedby="pcg-aj-dia" type="number" min="1" max="31" step="1"></div><div class="pcg-campo" data-pcg-est="semana_n"><label for="pcg-f-semana_n">Qual semana do mês (1 a 5)</label><small class="pcg-ajuda" id="pcg-aj-semana_n">Ex.: 2 para a segunda semana do mês.</small><input id="pcg-f-semana_n" name="semana_n" aria-describedby="pcg-aj-semana_n" type="number" min="1" max="5" step="1"></div><div class="pcg-campo" data-pcg-est="semana_n"><label for="pcg-f-dia_semana">Dia da semana</label><small class="pcg-ajuda" id="pcg-aj-dia_semana">Dia da semana dentro dessa semana.</small><select id="pcg-f-dia_semana" name="dia_semana" aria-describedby="pcg-aj-dia_semana" data-pcg-semana></select></div><div class="pcg-campo"><label for="pcg-f-offset_dias">Ajuste em dias (pode ser negativo)</label><small class="pcg-ajuda" id="pcg-aj-offset_dias">Desloca a data final para antes (negativo) ou depois (positivo).</small><input id="pcg-f-offset_dias" name="offset_dias" aria-describedby="pcg-aj-offset_dias" type="number" step="1"></div><div class="pcg-campo"><label for="pcg-f-modo_inicio">Quando começa a divulgação</label><small class="pcg-ajuda" id="pcg-aj-modo_inicio">A sugestão pode começar alguns dias antes da data ou em uma data fixa.</small><select id="pcg-f-modo_inicio" name="modo_inicio" aria-describedby="pcg-aj-modo_inicio" ><option value="antecedencia">Alguns dias antes da data</option><option value="data">Em uma data fixa</option></select></div><div class="pcg-campo" data-pcg-modo="antecedencia"><label for="pcg-f-antecedencia_dias">Dias de antecedência</label><small class="pcg-ajuda" id="pcg-aj-antecedencia_dias">Quantos dias antes da data a sugestão aparece.</small><input id="pcg-f-antecedencia_dias" name="antecedencia_dias" aria-describedby="pcg-aj-antecedencia_dias" type="number" min="0" step="1"></div><div class="pcg-campo" data-pcg-modo="data"><label for="pcg-f-inicio_mes">Mês de início</label><small class="pcg-ajuda" id="pcg-aj-inicio_mes">Mês em que a sugestão começa a aparecer.</small><select id="pcg-f-inicio_mes" name="inicio_mes" aria-describedby="pcg-aj-inicio_mes" data-pcg-meses></select></div><div class="pcg-campo" data-pcg-modo="data"><label for="pcg-f-inicio_dia">Dia de início</label><small class="pcg-ajuda" id="pcg-aj-inicio_dia">Dia do mês em que a sugestão começa (1 a 31).</small><input id="pcg-f-inicio_dia" name="inicio_dia" aria-describedby="pcg-aj-inicio_dia" type="number" min="1" max="31" step="1"></div></div><div class="pcg-grupo" data-pcg-tipo="renovacao reativacao"><div class="pcg-campo"><label for="pcg-f-intervalo_meses">Intervalo (em meses)</label><small class="pcg-ajuda" id="pcg-aj-intervalo_meses">Tempo desde o último serviço do cliente até a oportunidade surgir.</small><input id="pcg-f-intervalo_meses" name="intervalo_meses" aria-describedby="pcg-aj-intervalo_meses" type="number" min="1" step="1"></div></div><div class="pcg-grupo" data-pcg-tipo="recuperacao"><div class="pcg-campo"><label for="pcg-f-intervalo_dias">Intervalo (em dias)</label><small class="pcg-ajuda" id="pcg-aj-intervalo_dias">Dias após a perda da oportunidade até ela voltar a ser sugerida.</small><input id="pcg-f-intervalo_dias" name="intervalo_dias" aria-describedby="pcg-aj-intervalo_dias" type="number" min="1" step="1"></div></div><div class="pcg-grupo" data-pcg-tipo="renovacao reativacao recuperacao"><div class="pcg-campo"><label for="pcg-f-janela_dias">Janela de aviso (em dias)</label><small class="pcg-ajuda" id="pcg-aj-janela_dias">Por quantos dias, depois de completar o intervalo, o sistema ainda procura e mostra a oportunidade. Regras sazonais usam o cálculo automático e não precisam deste campo.</small><input id="pcg-f-janela_dias" name="janela_dias" aria-describedby="pcg-aj-janela_dias" type="number" min="1" step="1"></div></div></div></fieldset><fieldset class="pcg-sec"><legend>O que sugerir</legend><div class="pcg-grade"><div class="pcg-campo pcg-largo"><label for="pcg-f-oferta">Oferta sugerida</label><small class="pcg-ajuda" id="pcg-aj-oferta">Texto de apoio para o atendente abordar o cliente. A regra só sugere; não envia nada.</small><textarea id="pcg-f-oferta" name="oferta" aria-describedby="pcg-aj-oferta" rows="2"></textarea></div></div></fieldset>
       <p class="pcg-erro" data-pcg-erro role="alert"></p>
       <div class="pcg-acoes">
         <button type="submit" class="btn" data-pcg-salvar>Salvar regra</button>
@@ -57848,7 +57755,7 @@ html[data-theme="dark"] #prospeccao{
 #prospeccao [data-origem="reativacao"]{--o:var(--pr-o-reativacao)}
 #prospeccao [data-origem="recuperacao"]{--o:var(--pr-o-recuperacao)}
 #prospeccao [data-origem="outra"]{--o:var(--pr-o-outra)}
-#prospeccao .pr-card{--o:var(--pr-o-outra);position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;padding:10px 11px 10px 12px;background:var(--panel,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-left:3px solid var(--o);border-radius:10px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease,border-color .16s ease;animation:pr-entra .22s ease both}
+#prospeccao .pr-card{--o:var(--pr-o-outra);position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;padding:10px 11px 10px 12px;background:var(--panel,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-left:3px solid var(--o);border-radius:10px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease,border-color .16s ease;animation:pr-entra .22s ease backwards}
 #prospeccao .pr-card:hover{box-shadow:var(--pr-sombra);transform:translateY(-1px)}
 #prospeccao .pr-card[draggable="true"]{cursor:grab}
 #prospeccao .pr-card.is-arrastando{opacity:.55;transform:scale(.97);cursor:grabbing}
@@ -57966,6 +57873,27 @@ html[data-theme="dark"] #prospeccao{
 #prospeccao .pr-radio:has(input:checked){border-color:var(--accent,#2563eb);background:color-mix(in srgb,var(--accent,#2563eb) 9%,transparent)}
 #prospeccao .pr-radio small{display:block;color:var(--muted,#64748b);font-size:11px}
 
+/* patch_form:v1 */
+#prospeccao .pr-chave-campo{display:flex;flex-direction:column;gap:4px}
+#prospeccao .pr-chave{--cor:#c2410c;position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line,#e2e8f0);border-radius:999px;background:var(--pr-sup);isolation:isolate}
+#prospeccao .pr-chave::before{content:"";position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--cor);box-shadow:0 2px 8px color-mix(in srgb,var(--cor) 45%,transparent);transition:transform .28s cubic-bezier(.4,0,.2,1),background-color .28s}
+#prospeccao .pr-chave:has(input[value="frio"]:checked){--cor:#2563eb}
+#prospeccao .pr-chave:has(input[value="frio"]:checked)::before{transform:translateX(100%)}
+#prospeccao .pr-chave:has(input:focus-visible){outline:2px solid var(--cor);outline-offset:2px}
+#prospeccao .pr-chave-lado{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted,#64748b);cursor:pointer;user-select:none;transition:color .2s}
+#prospeccao .pr-chave-lado:hover{color:var(--ink,#0f172a)}
+#prospeccao .pr-chave-lado:has(input:checked),#prospeccao .pr-chave-lado:has(input:checked):hover{color:#fff}
+#prospeccao .pr-chave-lado input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0;border:0;pointer-events:none}
+#prospeccao .pr-chave-ico{display:inline-block;font-size:16px;line-height:1}
+#prospeccao .pr-chave-ico.is-bumerangue{animation:pr-bumerangue .6s ease-in-out}
+#prospeccao [data-lado="quente"]{--dx:12px}
+#prospeccao [data-lado="frio"]{--dx:-12px}
+@keyframes pr-bumerangue{0%{transform:translateX(0) rotate(0) scale(1)}45%{transform:translateX(var(--dx)) rotate(200deg) scale(1.35)}100%{transform:translateX(0) rotate(360deg) scale(1)}}
+#prospeccao .pr-campo :is(input,select,textarea):hover:not([aria-invalid="true"],[readonly]){border-color:color-mix(in srgb,var(--accent,#2563eb) 55%,var(--line,#e2e8f0));background:color-mix(in srgb,var(--accent,#2563eb) 5%,var(--panel,#fff))}
+#prospeccao .pr-campo :is(input,select,textarea):focus:not([aria-invalid="true"],[readonly]){border-color:var(--accent,#2563eb);background:color-mix(in srgb,var(--accent,#2563eb) 8%,var(--panel,#fff))}
+#prospeccao .pr-campo:focus-within .pr-rotulo{color:var(--accent,#2563eb)}
+#prospeccao .pr-campo input[readonly]{opacity:.75;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){#prospeccao .pr-chave::before,#prospeccao .pr-chave-lado,#prospeccao .pr-chave-ico{transition:none;animation:none}}
 @keyframes pr-entra{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes pr-dlg{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
@@ -58039,8 +57967,7 @@ function criarProspeccao(opcoes) {
 
   const INTERVALO = 25000;
   const OUTROS = 'Outros motivos';
-  const ETAPAS = { disponivel: 'Vitrine', a_contatar: 'A contatar', em_contato: 'Em contato', convertido: 'Convertido', encerrado: 'Encerrado' };
-  const DESTINO = { disponivel: 'a_contatar', a_contatar: 'em_contato' };
+  const ETAPAS = { disponivel: 'Oportunidades', a_contatar: 'A contatar', em_contato: 'Em contato', convertido: 'Convertido', encerrado: 'Encerrado' };
   const ORIGENS = {
     recorrencia: { rotulo: 'Recorrência', dica: 'Recorrência: oportunidade ligada à recorrência de um cliente.' },
     site: { rotulo: 'Site', dica: 'Site: contato recebido pelo site.' },
@@ -58063,10 +57990,10 @@ function criarProspeccao(opcoes) {
     OUTROS
   ];
   const TIPOS_EVENTO = {
-    criado: 'Prospecto criado', criacao: 'Prospecto criado', assumido: 'Assumido', assumir: 'Assumido',
+    criado: 'Prospecto criado', criacao: 'Prospecto criado', assumido: 'Assumido', assumir: 'Assumido', assuncao: 'Oportunidade assumida', devolucao: 'Devolvido para Oportunidades', alerta_vencimento: 'Prazo vencido', edicao_contato: 'Contato editado',
     contato: 'Contato registrado', contatado: 'Contato registrado', contatar: 'Contato registrado',
-    agendado: 'Retorno agendado', agendar: 'Retorno agendado', devolvido: 'Devolvido à vitrine', devolver: 'Devolvido à vitrine',
-    encerrado: 'Encerrado', encerrar: 'Encerrado', convertido: 'Convertido', atendimento: 'Atendimento criado'
+    agendado: 'Retorno agendado', agendar: 'Retorno agendado', devolvido: 'Devolvido para Oportunidades', devolver: 'Devolvido para Oportunidades',
+    encerrado: 'Encerrado', encerrar: 'Encerrado', convertido: 'Convertido', atendimento: 'Atendimento criado', edicao: 'Contato editado'
   };
 
   /* ---------- utilitários ---------- */
@@ -58082,6 +58009,82 @@ function criarProspeccao(opcoes) {
   const digitos = (v) => txt(v).replace(/\D/g, '');
   const semAcento = (v) => txt(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const tempo = (v) => Date.parse(txt(v)) || 0;
+  function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function formatarTel(v, colado) {
+    let d = digitos(v);
+    if (colado && d.length > 11 && d.slice(0, 2) === '55') d = d.slice(2);
+    d = d.slice(0, 11);
+    if (!d) return '';
+    const corte = d.length > 10 ? 7 : 6;
+    let s = '(' + d.slice(0, 2);
+    if (d.length > 2) s += ')' + d.slice(2, corte);
+    if (d.length > 6) s += '-' + d.slice(corte);
+    return s;
+  }
+  function erroTelefone(v) {
+    const d = digitos(v);
+    const ok = /^[1-9][1-9]/.test(d) && ((d.length === 10 && /^[2-5]/.test(d.slice(2))) || (d.length === 11 && d[2] === '9'));
+    return ok ? '' : 'Informe um telefone válido: (DDD)3333-4444 ou (DDD)98888-7777.';
+  }
+  function mascararTelefone(ent) {
+    ent.inputMode = 'tel';
+    ent.dataset.mascara = ent.value;
+    ent.addEventListener('input', (ev) => {
+      const tipo = ev.inputType || '';
+      const colado = !tipo || /^insert(FromPaste|FromDrop|ReplacementText)$/.test(tipo);
+      const pos = ent.selectionStart == null ? ent.value.length : ent.selectionStart;
+      const fim = pos >= ent.value.length;
+      let d = digitos(ent.value);
+      let n = digitos(ent.value.slice(0, pos)).length;
+      if (tipo.indexOf('delete') === 0 && d && d === digitos(ent.dataset.mascara)) {
+        const i = tipo === 'deleteContentForward' ? n : n - 1;
+        if (i >= 0 && i < d.length) { d = d.slice(0, i) + d.slice(i + 1); n = i; }
+      }
+      const fmt = formatarTel(d, colado);
+      const total = digitos(fmt).length;
+      n = colado || fim ? total : Math.min(n, total);
+      ent.value = fmt;
+      ent.dataset.mascara = fmt;
+      let p = 0, c = 0;
+      while (c < n && p < fmt.length) { if (/\d/.test(fmt[p])) c++; p++; }
+      try { ent.setSelectionRange(p, p); } catch (e) { /* sem seleção */ }
+    });
+  }
+  function criarChave(radios) {
+    const campo = el('div', 'pr-chave-campo');
+    const rid = novoId('chave');
+    const rot = el('span', 'pr-rotulo', 'Tipo de prospecto');
+    rot.id = rid;
+    const grupo = el('div', 'pr-chave');
+    grupo.setAttribute('role', 'radiogroup');
+    grupo.setAttribute('aria-labelledby', rid);
+    const dicas = el('div', 'pr-chave-dicas');
+    [['quente', '🔥', 'Quente', 'Contato com conexão prévia, como uma indicação.'], ['frio', '❄️', 'Frio', 'Primeiro contato, sem relacionamento prévio.']].forEach(([v, emoji, t, txt], i) => {
+      const lab = el('label', 'pr-chave-lado');
+      lab.dataset.lado = v;
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'origem'; inp.value = v; inp.checked = i === 0;
+      const did = novoId('origem-dica');
+      inp.setAttribute('aria-describedby', did);
+      const exp = el('p', 'pr-chave-dica', txt);
+      exp.id = did;
+      dicas.append(exp);
+      const ico = el('span', 'pr-chave-ico', emoji);
+      ico.setAttribute('aria-hidden', 'true');
+      inp.addEventListener('change', () => {
+        if (!inp.checked || reduzido()) return;
+        ico.classList.remove('is-bumerangue');
+        void ico.offsetWidth;
+        ico.classList.add('is-bumerangue');
+        setTimeout(() => ico.classList.remove('is-bumerangue'), 700);
+      });
+      lab.append(inp, ico, el('span', null, t));
+      grupo.append(lab);
+      radios.push(inp);
+    });
+    campo.append(rot, grupo, dicas);
+    return campo;
+  }
   const reduzido = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function dataBR(v) {
@@ -58112,17 +58115,6 @@ function criarProspeccao(opcoes) {
     const s = k.replace(/_/g, ' ');
     return s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Movimentação';
   }
-  function iniciais(nome) {
-    const p = limpo(nome).split(/\s+/).filter(Boolean);
-    if (!p.length) return '?';
-    return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-  }
-  function fotoSegura(u) {
-    const s = limpo(u);
-    if (!s) return '';
-    if (/^https:\/\//i.test(s) || /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(s) || /^\/(?!\/)/.test(s)) return s;
-    return '';
-  }
   function msgErro(e) {
     let m = '';
     if (e) m = typeof e === 'string' ? e : (e.message || e.mensagem || '');
@@ -58138,7 +58130,7 @@ function criarProspeccao(opcoes) {
     return b;
   }
   function botaoFechar() {
-    const b = botao('×', 'fechar-dlg', 'btn pr-fechar');
+    const b = botao('×', 'fechar-dlg', 'btn pr-fechar'); b.setAttribute('aria-label', 'Fechar');
     b.setAttribute('aria-label', 'Fechar');
     return b;
   }
@@ -58147,14 +58139,11 @@ function criarProspeccao(opcoes) {
   const $ = (k) => raiz.querySelector('[data-pr="' + k + '"]');
   const ref = {
     status: $('status'), bloqueio: $('bloqueio'), vitrine: $('vitrine'), vazioVitrine: $('vazio-vitrine'), contVitrine: $('cont-vitrine'),
-    avisoFaixas: $('aviso-faixas'), faixas: $('faixas'), arquivo: $('arquivo'), vazioArquivo: $('vazio-arquivo'), busca: $('busca'),
-    gestao: $('gestao-conteudo'), toasts: $('toasts'), tip: $('tip'),
+    avisoFaixas: $('aviso-faixas'), dicaVitrine: $('dica-vitrine'), faixas: $('faixas'), arquivo: $('arquivo'), vazioArquivo: $('vazio-arquivo'), busca: $('busca'),
+    gestao: $('gestao-conteudo'), gestaoVencidos: $('gestao-vencidos'), toasts: $('toasts'), tip: $('tip'),
     dlgPront: $('dlg-pront'), prontCorpo: $('pront-corpo'), dlgAcao: $('dlg-acao'), acaoCorpo: $('acao-corpo'),
     abas: raiz.querySelector('.pr-abas'), btnNovo: raiz.querySelector('[data-acao="novo"]'),
-    listas: { a_contatar: $('lista-a_contatar'), em_contato: $('lista-em_contato') },
-    cont: { a_contatar: $('cont-a_contatar'), em_contato: $('cont-em_contato') },
-    vazio: { a_contatar: $('vazio-a_contatar'), em_contato: $('vazio-em_contato') },
-    venc: { a_contatar: $('venc-a_contatar'), em_contato: $('venc-em_contato') }
+    listaCarteira: $('lista-carteira'), contCarteira: $('cont-carteira'), vazioCarteira: $('vazio-carteira'), vencCarteira: $('venc-carteira')
   };
   const est = {
     dados: { prospectos: [], responsaveis: [], eventos: [] }, mapaResp: new Map(), uid: null, aberto: false,
@@ -58181,8 +58170,8 @@ function criarProspeccao(opcoes) {
       est.vista = 'quadro'; est.pessoa = null; est.sigGestao = '';
       est.pendentes.clear(); est.adiado = null; est.seq++; est.carregando = false; est.pront = null;
       fecharDialogos();
-      ref.vitrine.replaceChildren(); ref.arquivo.replaceChildren(); ref.gestao.replaceChildren();
-      Object.keys(ref.listas).forEach((k) => ref.listas[k].replaceChildren());
+      ref.vitrine.replaceChildren(); ref.arquivo.replaceChildren(); ref.gestao.replaceChildren(); ref.gestaoVencidos.replaceChildren();
+      ref.listaCarteira.replaceChildren();
     }
     if (q && !q.gestao && est.vista === 'gestao') { est.vista = 'quadro'; est.pessoa = null; }
     return q;
@@ -58303,7 +58292,7 @@ function criarProspeccao(opcoes) {
   function msgVazio(tipo) {
     if (!est.carregou) return est.falha ? 'Não foi possível carregar as prospecções agora. Nova tentativa em instantes.' : 'Carregando prospecções…';
     return ({
-      vitrine: 'Nenhum prospecto disponível na vitrine.',
+      vitrine: 'Nenhum prospecto disponível em Oportunidades.',
       a_contatar: 'Nenhum prospecto aguardando o primeiro contato.',
       em_contato: 'Nenhum prospecto em contato no momento.',
       arquivo: 'Nenhum prospecto arquivado corresponde ao filtro.'
@@ -58368,24 +58357,9 @@ function criarProspeccao(opcoes) {
     s.append(ponto, document.createTextNode(d.rotulo));
     return s;
   }
-  function avatar(resp, grande) {
-    const s = el('span', 'pr-avatar' + (grande ? ' pr-avatar-g' : ''));
-    const ini = iniciais(resp ? resp.nome : '');
-    const foto = resp ? fotoSegura(resp.foto) : '';
-    if (foto) {
-      const img = document.createElement('img');
-      img.alt = '';
-      img.loading = 'lazy';
-      img.addEventListener('error', () => { img.remove(); s.textContent = ini; });
-      img.src = foto;
-      s.append(img);
-    } else s.textContent = ini;
-    s.setAttribute('aria-hidden', 'true');
-    return s;
-  }
   function linhaResp(id) {
     const r = el('span', 'pr-resp');
-    r.append(avatar(est.mapaResp.get(String(id)) || null), document.createTextNode(nomeResp(id)));
+    r.textContent = nomeResp(id);
     return r;
   }
   function selos(c) {
@@ -58415,7 +58389,7 @@ function criarProspeccao(opcoes) {
     art.dataset.modo = modo;
     if (c.vencido && c.etapa !== 'convertido' && c.etapa !== 'encerrado') art.classList.add('pr-vencido');
     if (pend) { art.classList.add('is-pendente'); art.setAttribute('aria-busy', 'true'); }
-    if (modo !== 'leitura' && !pend && ((c.etapa === 'disponivel' && perm.assumir) || (c.etapa === 'a_contatar' && perm.agir))) art.draggable = true;
+    if (modo !== 'leitura' && !pend && c.etapa === 'disponivel' && perm.assumir) art.draggable = true;
 
     const topo = el('div', 'pr-card-topo');
     topo.append(chipOrigem(c.origem));
@@ -58427,10 +58401,11 @@ function criarProspeccao(opcoes) {
     }
     const abrir = botao('', 'abrir', 'pr-card-abrir');
     abrir.setAttribute('aria-label', 'Abrir prontuário de ' + nome);
-    abrir.append(el('span', 'pr-card-nome', nome));
-    if (limpo(c.empresa)) abrir.append(el('span', 'pr-card-empresa', c.empresa));
+    abrir.append(el('span', 'pr-card-nome', limpo(c.empresa) || nome));
+    if (limpo(c.empresa) && limpo(c.nome) && limpo(c.nome).toLowerCase() !== limpo(c.empresa).toLowerCase()) abrir.append(el('span', 'pr-card-empresa pr-card-pessoa', limpo(c.nome)));
 
     const meta = el('div', 'pr-card-meta');
+    if (modo === 'faixa') meta.append(el('span', 'pr-tag-etapa pr-tag-' + c.etapa, ETAPAS[c.etapa]));
     selos(c).forEach((s) => meta.append(s));
     if (modo === 'leitura' && c.responsavel_id != null && c.responsavel_id !== '') meta.append(linhaResp(c.responsavel_id));
 
@@ -58438,11 +58413,17 @@ function criarProspeccao(opcoes) {
     if (modo !== 'leitura') {
       if (c.etapa === 'disponivel' && perm.assumir) ac.append(botao('Assumir', 'assumir', 'btn pr-btn-p pr-btn-mini'));
       if (c.etapa === 'a_contatar' && perm.agir) ac.append(botao('Contatar', 'contatar', 'btn pr-btn-p pr-btn-mini'));
-      if (c.etapa === 'em_contato' && modo === 'faixa') ac.append(botao('Criar novo atendimento', 'atendimento', 'btn pr-btn-p pr-btn-mini'));
+      if (c.etapa === 'em_contato' && modo === 'faixa') ac.append(botao('Criar atendimento', 'atendimento', 'btn pr-btn-p pr-btn-mini'));
     }
     ac.append(botao('Prontuário', 'abrir', 'btn pr-btn-mini'));
     art.append(topo, abrir);
-    if (limpo(c.descricao)) art.append(el('p', 'pr-card-resumo', c.descricao));
+    if (limpo(c.descricao)) {
+      const rs = el('p', 'pr-card-resumo');
+      const ic = el('span', 'pr-card-nota-ico', '📝');
+      ic.setAttribute('aria-hidden', 'true');
+      rs.append(ic, el('span', 'pr-card-resumo-txt', c.descricao));
+      art.append(rs);
+    }
     art.append(meta, ac);
     return art;
   }
@@ -58480,17 +58461,17 @@ function criarProspeccao(opcoes) {
     ref.vazioVitrine.hidden = vit.length > 0;
     ref.vazioVitrine.textContent = msgVazio('vitrine');
     ref.avisoFaixas.hidden = q.operacional;
+    ref.dicaVitrine.hidden = !q.operacional;
     ref.faixas.hidden = !q.operacional;
-    ['a_contatar', 'em_contato'].forEach((et) => {
-      const itens = q.operacional ? ps.filter((p) => p.etapa === et && p.responsavel_id != null && String(p.responsavel_id) === q.uid) : [];
-      sincronizar(ref.listas[et], itens, 'faixa', q);
-      ref.cont[et].textContent = String(itens.length);
-      const v = itens.filter((p) => p.vencido).length;
-      ref.venc[et].hidden = v === 0;
-      ref.venc[et].textContent = v + (v === 1 ? ' vencido' : ' vencidos');
-      ref.vazio[et].hidden = itens.length > 0;
-      ref.vazio[et].textContent = msgVazio(et);
-    });
+    const meus = q.operacional ? ps.filter((p) => p.responsavel_id != null && String(p.responsavel_id) === q.uid) : [];
+    const itens = meus.filter((p) => p.etapa === 'a_contatar').concat(meus.filter((p) => p.etapa === 'em_contato'));
+    sincronizar(ref.listaCarteira, itens, 'faixa', q);
+    ref.contCarteira.textContent = String(itens.length);
+    const v = itens.filter((p) => p.vencido).length;
+    ref.vencCarteira.hidden = v === 0;
+    ref.vencCarteira.textContent = v + (v === 1 ? ' vencido' : ' vencidos');
+    ref.vazioCarteira.hidden = itens.length > 0;
+    ref.vazioCarteira.textContent = 'Sua carteira está vazia. Arraste uma oportunidade ou clique em Assumir.';
   }
 
   /* ---------- arquivo ---------- */
@@ -58546,11 +58527,6 @@ function criarProspeccao(opcoes) {
     return d;
   }
   function tituloGestao(t) { return el('h3', 'pr-ger-tit', t); }
-  function dicaPessoa(r) {
-    const nome = limpo(r.nome);
-    const ev = est.dados.eventos.filter((e) => limpo(e.autor) === nome && nome).sort((a, b) => tempo(b.quando) - tempo(a.quando))[0];
-    return ev ? 'Última movimentação: ' + rotuloTipo(ev.tipo) + ' em ' + quandoBR(ev.quando) + '.' : 'Sem movimentações recentes registradas.';
-  }
   function renderGestao(q) {
     if (!q.gestao) return;
     const sig = [est.pessoa || '', est.dados.prospectos.map(dadosSig).join('\u0003'), est.dados.responsaveis.map((r) => [r.id, r.nome, r.foto].map(txt).join('|')).join(','), est.dados.eventos.map((e) => txt(e.id)).join(',')].join('\u0004');
@@ -58562,7 +58538,7 @@ function criarProspeccao(opcoes) {
     const ativos = ps.filter((p) => p.etapa === 'a_contatar' || p.etapa === 'em_contato').length;
     const vencEc = ps.filter((p) => p.etapa === 'em_contato' && p.vencido);
     const resumo = el('div', 'pr-resumo');
-    resumo.append(tile(vitCont, 'Na vitrine'), tile(ativos, 'Em atendimento (ativos)'), tile(vencEc.length, 'Em contato vencidos', vencEc.length > 0));
+    resumo.append(tile(vitCont, 'Oportunidades'), tile(ativos, 'Em atendimento'), tile(vencEc.length, 'Contatos vencidos', vencEc.length > 0));
     raizG.append(resumo);
 
     const pessoas = listaPessoas();
@@ -58570,8 +58546,9 @@ function criarProspeccao(opcoes) {
     if (est.pessoa && !sel) est.pessoa = null;
 
     if (sel) {
+      ref.gestaoVencidos.replaceChildren();
       const cab = el('div', 'pr-pessoa-cab');
-      cab.append(botao('← Responsáveis', 'voltar-pessoas', 'btn pr-btn-mini'), avatar(sel, true), el('h3', null, limpo(sel.nome) || 'Responsável sem nome'));
+      cab.append(botao('← Responsáveis', 'voltar-pessoas', 'btn pr-btn-mini'), el('h3', null, limpo(sel.nome) || 'Responsável sem nome'));
       raizG.append(cab, blocoMetricas(metricas(sel.id)));
       const minhas = ps.filter((p) => p.responsavel_id != null && String(p.responsavel_id) === String(sel.id));
       [['Em contato', 'em_contato'], ['A contatar', 'a_contatar'], ['Arquivados', 'arq']].forEach(([titulo, et]) => {
@@ -58587,7 +58564,7 @@ function criarProspeccao(opcoes) {
         raizG.append(bloco);
       });
     } else {
-      const bP = el('section');
+      const bP = el('section', 'pr-ger-resp');
       bP.append(tituloGestao('Responsáveis'));
       if (!pessoas.length) bP.append(el('p', 'pr-vazio', msgVazio('vitrine') === 'Carregando prospecções…' ? 'Carregando prospecções…' : 'Nenhum responsável cadastrado.'));
       else {
@@ -58595,9 +58572,8 @@ function criarProspeccao(opcoes) {
         pessoas.forEach((r) => {
           const b = botao('', 'abrir-pessoa', 'pr-pessoa');
           b.dataset.pessoa = String(r.id);
-          b.dataset.tip = dicaPessoa(r);
           const t = el('span', 'pr-pessoa-topo');
-          t.append(avatar(r, true), el('span', null, limpo(r.nome) || 'Responsável sem nome'));
+          t.textContent = limpo(r.nome) || 'Responsável sem nome';
           b.append(t, blocoMetricas(metricas(r.id)));
           g.append(b);
         });
@@ -58605,23 +58581,27 @@ function criarProspeccao(opcoes) {
       }
       raizG.append(bP);
 
-      const bV = el('section');
-      bV.append(tituloGestao('Em contato vencidos (' + vencEc.length + ')'));
-      if (!vencEc.length) bV.append(el('p', 'pr-vazio', 'Nenhum prospecto em contato vencido.'));
+      const bV = el('section', 'pr-ger-pend');
+      bV.append(tituloGestao('Contatos vencidos (' + vencEc.length + ')'));
+      if (!vencEc.length) bV.append(el('p', 'pr-vazio', 'Nenhum contato vencido no momento.'));
       else {
-        const g = el('div', 'pr-grade');
-        vencEc.forEach((c) => g.append(construirCard(c, 'leitura', q)));
-        bV.append(g);
+        const grade = el('div', 'pr-grade');
+        const atraso = (p) => Number.isFinite(p.dias_uteis) ? p.dias_uteis : 0;
+        const vencimento = (p) => tempo(p.prazo) || Infinity;
+        vencEc.slice().sort((a, b) => atraso(a) - atraso(b) || vencimento(a) - vencimento(b))
+          .forEach((c) => grade.append(construirCard(c, 'leitura', q)));
+        bV.append(grade);
       }
-      raizG.append(bV);
+      ref.gestaoVencidos.replaceChildren(bV);
 
-      const bM = el('section');
+      const bM = el('section', 'pr-ger-mov');
       bM.append(tituloGestao('Movimentações recentes'));
       const recentes = est.dados.eventos.slice().sort((a, b) => tempo(b.quando) - tempo(a.quando)).slice(0, 10);
       if (!recentes.length) bM.append(el('p', 'pr-vazio', 'Nenhuma movimentação recente.'));
       else {
         const ul = el('ul', 'pr-movs');
-        recentes.forEach((e) => {
+        const resto = [];
+        recentes.forEach((e, i) => {
           const li = el('li', 'pr-mov');
           const existe = e.prospecto_id != null && buscar(e.prospecto_id);
           const corpo = existe ? botao('', 'abrir', 'pr-mov-btn') : el('div', 'pr-mov-txt');
@@ -58629,8 +58609,20 @@ function criarProspeccao(opcoes) {
           corpo.append(el('strong', null, rotuloTipo(e.tipo)), el('span', null, limpo(e.nome)));
           corpo.append(el('span', 'pr-mov-meta', [limpo(e.autor) ? 'por ' + e.autor : '', quandoBR(e.quando)].filter(Boolean).join(' · ')));
           li.append(corpo);
-          ul.append(li);
+          if (i < 5) ul.append(li); else resto.push(li);
         });
+        if (resto.length) {
+          const item = el('li', 'pr-mov-mais');
+          const det = el('details', 'pr-mov-det');
+          det.open = !!est.movAberto;
+          det.addEventListener('toggle', () => { est.movAberto = det.open; });
+          det.append(el('summary', null, 'Mais ' + resto.length + (resto.length === 1 ? ' movimentação' : ' movimentações')));
+          const ulResto = el('ul', 'pr-movs-resto');
+          resto.forEach((li) => ulResto.append(li));
+          det.append(ulResto);
+          item.append(det);
+          ul.append(item);
+        }
         bM.append(ul);
       }
       raizG.append(bM);
@@ -58730,7 +58722,7 @@ function criarProspeccao(opcoes) {
   const cartaoProntuario = (p) => buscar(p.id) || p.detalhe || null;
   function secao(titulo, conteudo, chave) {
     const s = el('section', 'pr-secao');
-    if (chave) s.dataset.prsec = chave;
+    s.dataset.prsec = chave || String(titulo).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     s.append(el('h3', 'pr-secao-tit', titulo));
     if (conteudo) s.append(conteudo);
     return s;
@@ -58760,9 +58752,10 @@ function criarProspeccao(opcoes) {
   }
   function desenharProntuario() {
     const p = est.pront;
-    const corpo = ref.prontCorpo;
-    corpo.replaceChildren();
-    corpo.dataset.id = p.id;
+    const host = ref.prontCorpo;
+    const corpo = el('div', 'pr-dialogo-painel');
+    host.replaceChildren(corpo);
+    host.dataset.id = p.id;
     const c = cartaoProntuario(p);
     const q = quem();
     const tid = novoId('t');
@@ -58770,7 +58763,7 @@ function criarProspeccao(opcoes) {
     const cab = el('header', 'pr-dlg-cab pr-pront-cab');
     const tit = el('div', 'pr-pront-tit');
     const h = el('h2', 'pr-dlg-titulo', c ? limpo(c.nome) || 'Prospecto sem nome' : 'Prospecto indisponível');
-    h.id = tid; h.tabIndex = -1;
+    h.id = tid; h.tabIndex = -1; h.setAttribute('autofocus', '');
     if (c) tit.append(chipOrigem(c.origem));
     tit.append(h);
     if (c && limpo(c.empresa)) tit.append(el('p', 'pr-pront-empresa', c.empresa));
@@ -58809,7 +58802,7 @@ function criarProspeccao(opcoes) {
       ['Cliente', c.cliente_id != null && c.cliente_id !== '' ? 'Vinculado a um cliente cadastrado' : 'Sem cliente vinculado']
     ])));
 
-    const resp = c.responsavel_id != null && c.responsavel_id !== '' ? linhaResp(c.responsavel_id) : 'Sem responsável (na vitrine)';
+    const resp = c.responsavel_id != null && c.responsavel_id !== '' ? linhaResp(c.responsavel_id) : 'Sem responsável';
     const situ = el('span', 'pr-card-meta');
     situ.append(el('span', 'pr-selo', ETAPAS[c.etapa]));
     selos(c).forEach((s) => { if (c.etapa !== 'convertido' && c.etapa !== 'encerrado') situ.append(s); });
@@ -58818,7 +58811,7 @@ function criarProspeccao(opcoes) {
       ['Prazo', dataBR(c.prazo)], ['Retorno agendado', dataBR(c.retorno)], ['Dias úteis', rotuloDias(c.dias_uteis)]
     ])));
 
-    corpo.append(secao('Eventos', null, 'eventos'));
+    corpo.append(secao('Histórico de eventos', null, 'eventos'));
 
     if (!p.leitura && q) {
       const perm = permissoes(c, q);
@@ -58828,10 +58821,15 @@ function criarProspeccao(opcoes) {
         if (c.etapa === 'em_contato') ac.append(botao('Criar novo atendimento', 'atendimento', 'btn pr-btn-p'));
         ac.append(botao('Registrar contato', 'contatar', c.etapa === 'a_contatar' ? 'btn pr-btn-p' : 'btn'));
         ac.append(botao('Agendar próximo contato', 'agendar', 'btn'));
-        ac.append(botao('Devolver à vitrine', 'devolver', 'btn'));
+        ac.append(botao('Editar contato', 'editar', 'btn'));
+        ac.append(botao('Devolver para Oportunidades', 'devolver', 'btn'));
         ac.append(botao('Encerrar', 'encerrar', 'btn'));
       }
-      if (ac.children.length) corpo.append(secao('Ações', ac, 'acoes'));
+      if (ac.children.length) {
+        ac.setAttribute('role', 'group');
+        ac.setAttribute('aria-label', 'Ações');
+        host.append(ac);
+      }
     }
     desenharEventos();
   }
@@ -58968,6 +58966,7 @@ function criarProspeccao(opcoes) {
     h.id = tid;
     cab.append(h, botaoFechar());
     const form = el('form', 'pr-form');
+    form.id = novoId('form');
     form.noValidate = true;
     form.autocomplete = 'off';
     if (cfg.intro) form.append(el('p', 'pr-intro', cfg.intro));
@@ -58976,18 +58975,21 @@ function criarProspeccao(opcoes) {
     const erro = el('p', 'pr-form-erro');
     erro.setAttribute('role', 'alert');
     erro.hidden = true;
-    const rod = el('footer', 'pr-dlg-rodape');
+    const rod = el('footer', 'pr-dlg-rodape' + (cfg.rodapeLargo ? ' pr-rodape-novo' : ''));
     rod.append(botao('Cancelar', 'fechar-dlg', 'btn'));
     const envios = cfg.envios.map((e) => {
       const b = el('button', e.primario ? 'btn pr-btn-p' : 'btn', e.texto);
       b.type = 'submit';
+      b.setAttribute('form', form.id);
       b.dataset.rotulo = e.texto;
       if (e.assumir) b.dataset.assumir = '1';
       rod.append(b);
       return b;
     });
-    form.append(erro, rod);
-    corpo.append(cab, form);
+    form.append(erro);
+    const painel = el('div', 'pr-dialogo-painel');
+    painel.append(cab, form);
+    corpo.append(painel, rod);
 
     const sync = () => { if (cfg.aoMudar) cfg.aoMudar(); cfg.campos.forEach(sincObrig); };
     form.addEventListener('change', sync);
@@ -59061,6 +59063,8 @@ function criarProspeccao(opcoes) {
           return r.ok ? { ok: true, mensagem: 'Contato registrado: ' + nome + '.' } : { ok: false, ignorado: r.ignorado, erro: falha('registrar o contato de', c, r.erro) };
         }
       }, base));
+    } else if (tipo === 'editar') {
+      abrirEdicao(c, opts.origem);
     } else if (tipo === 'agendar') {
       const data = criarCampo({ nome: 'data', rotulo: 'Data do próximo contato', tipo: 'date', obrig: true });
       const mot = criarCampo({ nome: 'motivo', rotulo: 'Motivo', obrig: true, max: 300, placeholder: 'Motivo do retorno' });
@@ -59074,8 +59078,8 @@ function criarProspeccao(opcoes) {
     } else if (tipo === 'devolver') {
       const obs = criarCampo({ nome: 'observacao', rotulo: 'Descrição', tipo: 'textarea', max: 600, placeholder: 'Observação sobre a devolução' });
       montarFormulario(Object.assign({
-        titulo: 'Devolver à vitrine — ' + nome, intro: 'O prospecto volta para a vitrine e deixa de ficar sob sua responsabilidade.',
-        campos: [obs], envios: [{ texto: 'Devolver à vitrine', primario: true }],
+        titulo: 'Devolver para Oportunidades — ' + nome, intro: 'O prospecto volta para Oportunidades e deixa de ficar sob sua responsabilidade.',
+        campos: [obs], envios: [{ texto: 'Devolver para Oportunidades', primario: true }],
         enviar: async (v) => {
           const r = await executar('devolver', { id: c.id, observacao: v.observacao });
           return r.ok ? { ok: true, mensagem: 'Prospecto devolvido à vitrine.' } : { ok: false, ignorado: r.ignorado, erro: falha('devolver', c, r.erro) };
@@ -59095,50 +59099,82 @@ function criarProspeccao(opcoes) {
     }
   }
 
+  function abrirEdicao(c, origem) {
+    const q = quem();
+    if (!q || !permissoes(c, q).agir) { toast('Seu perfil não permite editar este contato.', 'erro'); return; }
+    const nome = limpo(c.nome) || 'prospecto';
+    const vinc = c.cliente_id != null && c.cliente_id !== '';
+    const tinha = !!(limpo(c.telefone) || limpo(c.email));
+    const campos = [];
+    const novo = (d, valor) => { const f = criarCampo(d); f.ent.value = valor; campos.push(f); return f; };
+    novo({ nome: 'nome', rotulo: 'Nome do contato', obrig: true, max: 120 }, txt(c.nome));
+    const empC = novo({ nome: 'empresa', rotulo: 'Empresa', max: 120 }, txt(c.empresa));
+    if (vinc) { empC.ent.readOnly = true; empC.ent.title = 'Empresa vinculada a um cliente cadastrado.'; }
+    const telC = novo({
+      nome: 'telefone', rotulo: 'Telefone', tipo: 'tel', max: 30, placeholder: '(00)00000-0000', autocomplete: 'tel',
+      obrig: () => c.origem === 'quente' && !!limpo(c.telefone),
+      valida: (v) => (!v ? (c.origem === 'frio' && tinha && !emailC.ent.value.trim() ? 'Mantenha ao menos um contato: telefone ou e-mail.' : '') : (digitos(v) === digitos(c.telefone) ? '' : erroTelefone(v)))
+    }, formatarTel(txt(c.telefone), true));
+    mascararTelefone(telC.ent);
+    const emailC = novo({ nome: 'email', rotulo: 'E-mail', tipo: 'email', max: 160, autocomplete: 'email', valida: (v) => (v && !emailOk(v) ? 'Informe um e-mail válido.' : '') }, txt(c.email));
+    novo({ nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', obrig: true, max: 1000 }, txt(c.descricao));
+    if (c.origem === 'quente') novo({ nome: 'conexao', rotulo: 'Ponto de conexão', obrig: !!limpo(c.conexao), max: 200 }, txt(c.conexao));
+    if (c.origem === 'frio') novo({ nome: 'oferta', rotulo: 'Oferta', max: 200 }, txt(c.oferta));
+    montarFormulario({
+      titulo: 'Editar contato — ' + nome,
+      intro: 'Altera só os dados do contato. Tipo, prazo e responsável não mudam e o histórico é mantido.' + (vinc ? ' A empresa está vinculada a um cliente cadastrado e não pode ser alterada aqui.' : ''),
+      campos, origem, envios: [{ texto: 'Salvar alterações', primario: true }],
+      enviar: async (v) => {
+        const atual = buscar(c.id);
+        if (!atual) return { ok: false, erro: 'O prospecto não está mais disponível.' };
+        const mud = {};
+        campos.forEach((f) => {
+          const k = f.d.nome;
+          if (k === 'empresa' && vinc) return;
+          const o = txt(atual[k]).trim();
+          if (k === 'telefone' ? digitos(v[k]) !== digitos(o) : v[k] !== o) mud[k] = v[k];
+        });
+        if (!Object.keys(mud).length) return { ok: false, erro: 'Nenhuma alteração para salvar.' };
+        const r = await executar('editar', Object.assign({ id: c.id }, mud));
+        if (!r.ok) return { ok: false, ignorado: r.ignorado, erro: falha('editar o contato de', c, r.erro) };
+        ref.dlgAcao.addEventListener('close', atualizarProntuario, { once: true });
+        return { ok: true, mensagem: 'Contato atualizado: ' + nome + '.' };
+      }
+    });
+  }
+
   function abrirNovo(origem) {
     const q = verificarEscopo();
     if (!q || !q.operacional) return;
     const radios = [];
-    const fs = el('fieldset', 'pr-tipo');
-    fs.append(el('legend', null, 'Tipo de prospecto'));
-    [['quente', 'Quente', 'Com ponto de conexão'], ['frio', 'Frio', 'Sem relacionamento prévio']].forEach(([v, t, s], i) => {
-      const lab = el('label', 'pr-radio');
-      const inp = document.createElement('input');
-      inp.type = 'radio'; inp.name = 'origem'; inp.value = v; inp.checked = i === 0;
-      const tx = el('span');
-      tx.append(document.createTextNode(t), el('small', null, s));
-      lab.append(inp, tx);
-      fs.append(lab);
-      radios.push(inp);
-    });
+    const fs = criarChave(radios);
     const origemSel = () => (radios.find((r) => r.checked) || radios[0]).value;
     const nomeC = criarCampo({ nome: 'nome', rotulo: 'Nome do contato', obrig: true, max: 120, placeholder: 'Nome completo', autocomplete: 'off' });
     const empC = criarCampo({ nome: 'empresa', rotulo: 'Empresa', max: 120, placeholder: 'Nome da empresa' });
     const emailC = criarCampo({
-      nome: 'email', rotulo: 'E-mail', tipo: 'email', max: 160, placeholder: 'nome@empresa.com',
-      valida: (v) => (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? 'Informe um e-mail válido.' : '')
+      nome: 'email', rotulo: 'E-mail', tipo: 'email', max: 160, placeholder: 'nome@empresa.com', autocomplete: 'email',
+      valida: (v) => (v && !emailOk(v) ? 'Informe um e-mail válido.' : '')
     });
     const telC = criarCampo({
-      nome: 'telefone', rotulo: 'Telefone', tipo: 'tel', max: 30, placeholder: '(00) 00000-0000',
+      nome: 'telefone', rotulo: 'Telefone', tipo: 'tel', max: 30, placeholder: '(00)00000-0000', autocomplete: 'tel',
       obrig: () => origemSel() === 'quente',
-      valida: (v) => {
-        if (!v && origemSel() === 'frio' && !emailC.ent.value.trim()) return 'Informe ao menos um contato: telefone ou e-mail.';
-        return v && digitos(v).length < 8 ? 'Informe um telefone válido com DDD.' : '';
-      }
+      valida: (v) => (!v ? (origemSel() === 'frio' && !emailC.ent.value.trim() ? 'Informe ao menos um contato: telefone ou e-mail.' : '') : erroTelefone(v))
     });
+    mascararTelefone(telC.ent);
     const conC = criarCampo({ nome: 'conexao', rotulo: 'Ponto de conexão', obrig: true, max: 200, placeholder: 'Como chegamos a este contato' });
     const ofC = criarCampo({ nome: 'oferta', rotulo: 'Oferta', max: 200, placeholder: 'Oferta que pretende apresentar' });
     const desC = criarCampo({ nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', obrig: true, max: 1000, placeholder: 'Descreva a oportunidade' });
-    const envios = [{ texto: 'Enviar para a vitrine', primario: false }, { texto: 'Assumir para mim', primario: true, assumir: true }];
+    radios.forEach((r) => r.addEventListener('change', () => [telC, conC, ofC].forEach(limparErroCampo)));
+    const envios = [{ texto: 'Enviar para Oportunidades', primario: false }, { texto: 'Assumir para mim', primario: true, assumir: true }];
     montarFormulario({
-      titulo: 'Novo prospecto', antes: [fs], campos: [nomeC, empC, telC, emailC, conC, ofC, desC], envios, origem,
+      titulo: 'Novo prospecto', antes: [fs], campos: [nomeC, empC, telC, emailC, conC, ofC, desC], envios, origem, rodapeLargo: true,
       aoMudar: () => { conC.wrap.hidden = origemSel() !== 'quente'; ofC.wrap.hidden = origemSel() !== 'frio'; },
       enviar: async (v, assumir) => {
         const r = await executar('criar', {
           origem: origemSel(), nome: v.nome, empresa: v.empresa, telefone: v.telefone, email: v.email,
           descricao: v.descricao, oferta: v.oferta, conexao: v.conexao, assumir: !!assumir
         });
-        return r.ok ? { ok: true, mensagem: assumir ? 'Prospecto criado e assumido por você.' : 'Prospecto enviado para a vitrine.' } : { ok: false, erro: falha('criar o prospecto', null, r.erro) };
+        return r.ok ? { ok: true, mensagem: assumir ? 'Prospecto criado e assumido por você.' : 'Prospecto enviado para Oportunidades.' } : { ok: false, erro: falha('criar o prospecto', null, r.erro) };
       }
     });
   }
@@ -59178,7 +59214,7 @@ function criarProspeccao(opcoes) {
         break;
       }
       case 'assumir': if (card) assumir(id); break;
-      case 'contatar': case 'agendar': case 'devolver': case 'encerrar':
+      case 'contatar': case 'agendar': case 'devolver': case 'encerrar': case 'editar':
         if (card) abrirAcao(acao, card, { origem: marcarOrigem() });
         break;
       case 'atendimento': if (card) criarAtendimento(card); break;
@@ -59258,7 +59294,7 @@ function criarProspeccao(opcoes) {
     const c = buscar(id);
     const q = verificarEscopo();
     const perm = c && q ? permissoes(c, q) : null;
-    const ok = !!perm && !est.pendentes.has(id) && ((c.etapa === 'disponivel' && perm.assumir) || (c.etapa === 'a_contatar' && perm.agir));
+    const ok = !!perm && !est.pendentes.has(id) && c.etapa === 'disponivel' && perm.assumir;
     if (!ok) { ev.preventDefault(); toast('Você não pode mover este prospecto.', 'erro'); return; }
     esconderTip();
     est.arrastando = { id, etapa: c.etapa };
@@ -59266,7 +59302,7 @@ function criarProspeccao(opcoes) {
     try { ev.dataTransfer.setData('text/plain', id); } catch (e) { /* ignora */ }
     card.classList.add('is-arrastando');
     raiz.dataset.arrasto = c.etapa;
-    raiz.querySelectorAll('.pr-faixa').forEach((f) => { if (f.dataset.etapa === DESTINO[c.etapa]) f.classList.add('pr-aceita'); });
+    raiz.querySelectorAll('.pr-faixa').forEach((f) => f.classList.add('pr-aceita'));
   });
   raiz.addEventListener('dragover', (ev) => {
     const f = ev.target instanceof Element ? ev.target.closest('.pr-faixa') : null;
@@ -59290,13 +59326,12 @@ function criarProspeccao(opcoes) {
     const q = verificarEscopo();
     const c = buscar(info.id);
     const perm = c && q ? permissoes(c, q) : null;
-    if (!c || !perm || c.etapa !== info.etapa || !((c.etapa === 'disponivel' && perm.assumir) || (c.etapa === 'a_contatar' && perm.agir))) {
+    if (!c || !perm || c.etapa !== info.etapa || c.etapa !== 'disponivel' || !perm.assumir) {
       toast(falha('mover', c || { id: info.id, nome: 'prospecto' }, 'a situação do prospecto mudou.'), 'erro');
       carregar({ forcar: true });
       return;
     }
-    if (c.etapa === 'disponivel') assumir(c.id);
-    else abrirAcao('contatar', c, { origem: marcarOrigem() });
+    assumir(c.id);
   });
   raiz.addEventListener('dragend', () => { limparArrasto(); });
 
@@ -59448,16 +59483,16 @@ function montarCatalogoProspeccao({ raiz, identidade, api, buscarClientes }) {
       p.push(r.estrategia === 'semana_n'
         ? `${r.semana_n}ª semana de ${mes(r.mes)}, ${(DIAS[r.dia_semana] || '?').toLowerCase()}`
         : `Todo ano em ${r.dia} de ${mes(r.mes)}`);
-      if (r.offset_dias) p.push(`ajuste de ${r.offset_dias > 0 ? '+' : ''}${r.offset_dias} dia(s)`);
+      if (r.offset_dias) p.push(`ajuste de ${r.offset_dias > 0 ? '+' : ''}${r.offset_dias} dias`);
       if (r.inicio_mes != null) p.push(`começa em ${r.inicio_dia} de ${mes(r.inicio_mes)}`);
-      else if (r.antecedencia_dias != null) p.push(`começa ${r.antecedencia_dias} dia(s) antes`);
+      else if (r.antecedencia_dias != null) p.push(`começa ${r.antecedencia_dias} dias antes`);
     } else if (r.tipo === 'recuperacao') {
-      p.push(`Recuperação a cada ${r.intervalo_dias} dia(s)`);
+      p.push(`Recuperação a cada ${r.intervalo_dias} dias`);
     } else if (r.tipo === 'renovacao' || r.tipo === 'reativacao') {
-      p.push(`${TIPOS[r.tipo]} a cada ${r.intervalo_meses} mês(es)`);
+      p.push(`${TIPOS[r.tipo]} a cada ${r.intervalo_meses} meses`);
     }
-    if (r.janela_dias) p.push(`janela de ${r.janela_dias} dia(s)`);
-    return p.join('; ');
+    if (r.janela_dias) p.push(`janela de ${r.janela_dias} dias`);
+    return p.join(' · ');
   }
 
   function renderLista() {
@@ -59479,7 +59514,7 @@ function montarCatalogoProspeccao({ raiz, identidade, api, buscarClientes }) {
       if (r.cliente_id != null) cab.appendChild(el('span', 'pcg-tag', r.cliente_nome ? `Cliente: ${r.cliente_nome}` : 'Cliente específico'));
       item.appendChild(cab);
 
-      const meta = [r.categoria, resumo(r)].filter(Boolean).join(' · ');
+      const meta = resumo(r);
       if (meta) item.appendChild(el('div', 'pcg-meta', meta));
 
       const acoes = el('div', 'pcg-acoes');
@@ -60121,16 +60156,9 @@ function montarGestaoProspeccao({ raiz, identidade, api }) {
 
   const q = (s) => base.querySelector(s);
   const alertasEl = q('[data-pgx-alertas]'), estadoAl = q('[data-pgx-estado-alertas]');
-  const form = q('[data-pgx-feriado-form]'), f = form.elements;
-  const erroEl = q('[data-pgx-feriado-erro]'), avisoEl = q('[data-pgx-feriado-aviso]');
-  const estadoFer = q('[data-pgx-estado-feriados]'), listaEl = q('[data-pgx-feriados]');
-  const btnSalvar = q('[data-pgx-feriado-salvar]');
 
-  const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-
-  let perfil = false, chave = '', geracao = 0, seqAl = 0, seqFer = 0;
-  let aberto = false, ocupado = false, timer = null;
-  let feriados = [], confirmando = null;
+  let perfil = false, chave = '', geracao = 0, seqAl = 0;
+  let aberto = false, timer = null;
 
   const el = (tag, cls, txt) => {
     const n = document.createElement(tag);
@@ -60147,10 +60175,6 @@ function montarGestaoProspeccao({ raiz, identidade, api }) {
   const dataBR = (s) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
     return m ? `${m[3]}/${m[2]}/${m[1]}` : '—';
-  };
-  const diaSemana = (s) => {
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
-    return m ? DIAS[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] : '';
   };
   const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 
@@ -60172,11 +60196,8 @@ function montarGestaoProspeccao({ raiz, identidade, api }) {
     return p.ok;
   }
   function limpar() {
-    feriados = []; confirmando = null; ocupado = false; btnSalvar.disabled = false;
-    alertasEl.replaceChildren(); listaEl.replaceChildren();
-    estadoAl.replaceChildren(); estadoFer.replaceChildren();
-    avisoEl.textContent = ''; erroEl.textContent = '';
-    form.reset();
+    alertasEl.replaceChildren();
+    estadoAl.replaceChildren();
   }
   function mostrarEstado(alvo, txt, tentar) {
     alvo.replaceChildren();
@@ -60195,9 +60216,11 @@ function montarGestaoProspeccao({ raiz, identidade, api }) {
       cab.appendChild(el('strong', '', g.nome || 'Sem nome'));
       cab.appendChild(el('span', 'pgx-tag', plural(g.total, rotuloTotal[0], rotuloTotal[1])));
       box.appendChild(cab);
-      const ul = el('ul', 'pgx-linhas');
-      (Array.isArray(g.cartoes) ? g.cartoes : []).forEach((c) => ul.appendChild(el('li', '', linha(c))));
-      box.appendChild(ul);
+      if (linha) {
+        const ul = el('ul', 'pgx-linhas');
+        (Array.isArray(g.cartoes) ? g.cartoes : []).forEach((c) => ul.appendChild(el('li', '', linha(c))));
+        box.appendChild(ul);
+      }
       s.appendChild(box);
     });
     return s;
@@ -60213,15 +60236,24 @@ function montarGestaoProspeccao({ raiz, identidade, api }) {
     }
     mostrarEstado(estadoAl, '');
     if (venc.length) {
-      alertasEl.appendChild(secao('Atendentes com 3 ou mais cartões abordados e vencidos', venc,
-        (c) => `${c.nome} · prazo ${dataBR(c.prazo)} · ${plural(c.dias_uteis_atraso, 'dia útil', 'dias úteis')} de atraso`,
+      alertasEl.appendChild(secao('Atendentes com 3 ou mais oportunidades já contatadas e vencidas', venc, null,
         ['cartão vencido', 'cartões vencidos']));
     }
     if (quentes.length) {
-      alertasEl.appendChild(secao('Prospectos quentes sem primeira ação', quentes,
+      alertasEl.appendChild(comNota(secao('Oportunidades quentes sem primeiro contato', quentes,
         (c) => `${c.nome} · criado em ${dataBR(c.criado_em)} · ${plural(c.dias_uteis, 'dia útil', 'dias úteis')} sem ação`,
-        ['prospecto', 'prospectos']));
+        ['oportunidade', 'oportunidades']),
+        'Inclui oportunidades sem responsável e as assumidas que ficaram 2 dias úteis sem contato.'));
     }
+  }
+
+  function comNota(s, texto) {
+    const p = document.createElement('p');
+    p.className = 'pgx-nota';
+    p.textContent = texto;
+    const h = s.querySelector('h4');
+    if (h) h.after(p); else s.prepend(p);
+    return s;
   }
 
   async function carregarAlertas() {
@@ -60238,90 +60270,6 @@ function montarGestaoProspeccao({ raiz, identidade, api }) {
       mostrarEstado(estadoAl, 'Não foi possível carregar os alertas.', carregarAlertas);
     }
   }
-
-  // ---------- feriados ----------
-  function renderFeriados() {
-    listaEl.replaceChildren();
-    if (!feriados.length) { mostrarEstado(estadoFer, 'Nenhum feriado cadastrado.'); return; }
-    mostrarEstado(estadoFer, '');
-    feriados.forEach((h) => {
-      const item = el('div', 'pgx-item');
-      const txt = el('div', 'pgx-linhas-txt');
-      txt.appendChild(el('strong', '', dataBR(h.data)));
-      txt.appendChild(document.createTextNode(` · ${diaSemana(h.data)} · ${h.descricao || ''}`));
-      item.appendChild(txt);
-      const acoes = el('div', 'pgx-acoes');
-      if (confirmando === h.data) {
-        acoes.appendChild(el('span', 'pgx-confirma', 'Excluir este feriado?'));
-        acoes.appendChild(botao('Confirmar', () => excluir(h)));
-        acoes.appendChild(botao('Cancelar', () => { confirmando = null; renderFeriados(); }));
-      } else {
-        acoes.appendChild(botao('Excluir', () => { if (!ocupado) { confirmando = h.data; renderFeriados(); } }));
-      }
-      item.appendChild(acoes);
-      listaEl.appendChild(item);
-    });
-  }
-
-  async function carregarFeriados() {
-    const g = geracao, c = ++seqFer;
-    listaEl.replaceChildren();
-    mostrarEstado(estadoFer, 'Carregando feriados…');
-    try {
-      const r = await api('feriados_listar', {});
-      if (!sincronizar() || g !== geracao || c !== seqFer) return;
-      if (!r || !Array.isArray(r.feriados)) throw new Error('resposta inválida');
-      feriados = r.feriados;
-      renderFeriados();
-    } catch (e) {
-      if (!sincronizar() || g !== geracao || c !== seqFer) return;
-      feriados = [];
-      mostrarEstado(estadoFer, 'Não foi possível carregar os feriados.', carregarFeriados);
-    }
-  }
-
-  async function excluir(h) {
-    if (ocupado || !sincronizar()) return;
-    const g = geracao;
-    ocupado = true; avisoEl.textContent = ''; erroEl.textContent = '';
-    try {
-      await api('feriado_excluir', { data: h.data });
-      if (!sincronizar() || g !== geracao) return;
-      ocupado = false; confirmando = null;
-      avisoEl.textContent = 'Feriado excluído.';
-      await carregarFeriados();
-    } catch (e) {
-      if (!sincronizar() || g !== geracao) return;
-      ocupado = false; confirmando = null;
-      erroEl.textContent = 'Não foi possível excluir o feriado. Tente de novo.';
-      renderFeriados();
-    }
-  }
-
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    if (ocupado || !sincronizar()) return;
-    const data = f.data.value.trim(), descricao = f.descricao.value.trim();
-    avisoEl.textContent = '';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) { erroEl.textContent = 'Informe uma data válida.'; return; }
-    if (!descricao) { erroEl.textContent = 'Preencha a descrição do feriado.'; return; }
-    if (descricao.length > 120) { erroEl.textContent = 'A descrição pode ter até 120 caracteres.'; return; }
-    const g = geracao;
-    erroEl.textContent = '';
-    ocupado = true; btnSalvar.disabled = true;
-    try {
-      await api('feriado_salvar', { data, descricao });
-      if (!sincronizar() || g !== geracao) return;
-      ocupado = false; btnSalvar.disabled = false;
-      form.reset();
-      avisoEl.textContent = 'Feriado salvo.';
-      await carregarFeriados();
-    } catch (e) {
-      if (!sincronizar() || g !== geracao) return;
-      ocupado = false; btnSalvar.disabled = false;
-      erroEl.textContent = 'Não foi possível salvar o feriado. Confira os campos e tente de novo.';
-    }
-  });
 
   q('[data-pgx-atualizar]').addEventListener('click', () => { if (sincronizar()) carregarAlertas(); });
 
@@ -60344,7 +60292,6 @@ function montarGestaoProspeccao({ raiz, identidade, api }) {
     if (!sincronizar()) return;
     if (!timer) timer = setInterval(sincronizar, 2000);
     carregarAlertas();
-    carregarFeriados();
   }
   function fechar() {
     aberto = false; geracao++;
@@ -60360,5 +60307,591 @@ function montarGestaoProspeccao({ raiz, identidade, api }) {
   return { abrir, fechar, buscarClientes };
 }
 </script>
+<style id="zipos-132-visual-prospeccao">
+/* zipos-132-visual-prospeccao :: shell, Oportunidades, cards, abas, botões */
+#prospeccao{--pr-azul:#1e3a8a;--pr-verde:#16a34a;--pr-verde-esc:#15803d;--pr-vermelho:#dc2626;--pr-tab-h:26px;--pr-vit-w:220px;min-width:0;max-width:100%}
+#prospeccao [hidden]{display:none!important}
+#prospeccao .pr-vista>*{min-width:0}
+
+#prospeccao .pr-topo{flex-wrap:wrap}
+
+/* ---------- Abas em pílulas ---------- */
+#prospeccao .pr-abas{display:flex;flex-wrap:wrap;gap:8px;border-bottom:0;padding:0;margin-bottom:14px}
+#prospeccao .pr-aba{display:inline-flex;align-items:center;gap:6px;margin:0;padding:8px 16px;border:1px solid var(--line,#e2e8f0);border-radius:999px;background:var(--pr-sup,#fff);color:var(--muted,#64748b);font-size:13px;font-weight:700;line-height:1.2;transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s}
+#prospeccao .pr-aba:hover{color:var(--ink,#0f172a);border-color:var(--accent,#2563eb)}
+#prospeccao .pr-aba[aria-current="page"]{background:var(--accent,#2563eb);border-color:var(--accent,#2563eb);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.28)}
+#prospeccao .pr-aba:focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:2px}
+#prospeccao .pr-aba[data-aba="quadro"]::before{content:"📋";content:"📋" / "";font-size:14px}
+#prospeccao .pr-aba[data-aba="arquivo"]::before{content:"🗂️";content:"🗂️" / "";font-size:14px}
+#prospeccao .pr-aba[data-aba="gestao"]::before{content:"📊";content:"📊" / "";font-size:14px}
+
+/* ---------- Contadores (3 áreas) ---------- */
+#prospeccao .pr-cont,#prospeccao [data-pr^="cont-"]{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:20px;height:20px;padding:0 6px;border:0;border-radius:999px;background:var(--pr-vermelho);color:#fff;font-size:11px;font-weight:700;line-height:1;text-align:center}
+#prospeccao .pr-vitrine .pr-cont{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+
+/* ---------- Oportunidades (vitrine) ---------- */
+#prospeccao .pr-vitrine.card{background:var(--pr-azul);border-color:transparent;color:#fff}
+#prospeccao .pr-vitrine .pr-bloco-cab h3{color:#fff}
+#prospeccao .pr-vitrine .pr-btn-ico{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
+#prospeccao .pr-vitrine .pr-btn-ico:hover{background:rgba(255,255,255,.26)}
+#prospeccao .pr-vitrine .pr-btn-ico:focus-visible,#prospeccao .pr-vitrine-lista:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#prospeccao .pr-vitrine .pr-vazio{border-color:rgba(255,255,255,.5);color:#e0e7ff}
+#prospeccao .pr-vitrine-lista{display:grid;grid-auto-flow:column;grid-auto-columns:var(--pr-vit-w);grid-template-rows:auto;gap:4px 10px;align-items:start;overflow:auto;max-height:min(52vh,460px);padding:6px 4px 8px;overscroll-behavior:contain}
+#prospeccao .pr-vitrine-lista[data-pr-linhas="2"]{grid-template-rows:repeat(2,auto)}
+#prospeccao .pr-vitrine-lista .pr-card{flex:none;width:auto;min-width:0}
+
+/* ---------- A contatar / Em contato: trilhos de 1 linha ---------- */
+#prospeccao .pr-faixa-lista{flex-direction:row;flex-wrap:nowrap;align-items:flex-start;gap:10px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:6px 4px 8px}
+#prospeccao .pr-faixa-lista .pr-card{flex:0 0 232px;min-width:0}
+
+/* ---------- Cards ---------- */
+#prospeccao .pr-card{position:relative;overflow:visible;border-radius:14px;box-shadow:0 2px 6px rgba(15,23,42,.10),0 8px 18px rgba(15,23,42,.08);margin-bottom:calc(var(--pr-tab-h) + 10px)}
+#prospeccao .pr-card-topo{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:8px}
+#prospeccao .pr-card-abrir{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+#prospeccao .pr-card-nome{display:block;font-size:14.5px;font-weight:700;line-height:1.25;color:var(--ink,#0f172a);overflow-wrap:anywhere}
+#prospeccao .pr-card-pessoa{display:block;font-size:12px;font-weight:500;color:var(--muted,#64748b);overflow-wrap:anywhere}
+#prospeccao .pr-card-resumo{max-height:3.9em;overflow:hidden}
+#prospeccao .pr-card-nota-ico{display:inline-block;margin-right:5px;font-size:12px;line-height:1}
+#prospeccao .pr-card-resumo:not(:has(.pr-card-nota-ico))::before{content:"📝";content:"📝" / "";display:inline-block;margin-right:5px;font-size:12px}
+
+/* ---------- Botões em linguetas verdes ---------- */
+#prospeccao .pr-card-acoes{position:absolute;top:calc(100% - 1px);left:12px;right:12px;display:flex;flex-wrap:nowrap;gap:6px;margin:0}
+#prospeccao .pr-card-acoes .btn,
+#prospeccao .pr-acoes-pront .btn:not(.pr-fechar),
+#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar){box-sizing:border-box;min-width:0;height:var(--pr-tab-h);padding:0 12px;border:0;border-radius:0 0 10px 10px;background:var(--pr-verde);color:#fff;font-size:11.5px;font-weight:700;line-height:var(--pr-tab-h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:0 2px 4px rgba(15,23,42,.18);transition:transform .15s ease,background-color .15s ease,box-shadow .15s ease}
+#prospeccao .pr-card-acoes .btn:hover,
+#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):hover,
+#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):hover,
+#prospeccao .pr-card-acoes .btn:focus-visible,
+#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):focus-visible,
+#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):focus-visible{background:var(--pr-verde-esc);transform:translateY(4px);box-shadow:0 4px 8px rgba(15,23,42,.24)}
+#prospeccao .pr-card-acoes .btn:focus-visible,
+#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):focus-visible,
+#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):focus-visible{outline:2px solid #0f172a;outline-offset:2px}
+#prospeccao .pr-card-acoes .btn:disabled,
+#prospeccao .pr-acoes-pront .btn:disabled,
+#prospeccao .pr-dlg-rodape .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+#prospeccao .pr-acoes-pront{padding-bottom:10px;align-items:flex-start}
+#prospeccao .pr-dlg-rodape{padding-bottom:10px;align-items:flex-start}
+
+/* ---------- Fechar (×) ---------- */
+#prospeccao .pr-fechar{display:inline-grid;place-items:center;box-sizing:border-box;width:32px;height:32px;padding:0;border:0;border-radius:999px;background:var(--pr-vermelho);color:#fff;font-size:20px;line-height:1;cursor:pointer;transition:background-color .15s}
+#prospeccao .pr-fechar:hover{background:#b91c1c;color:#fff}
+#prospeccao .pr-fechar:focus-visible{outline:2px solid #0f172a;outline-offset:2px}
+
+/* ---------- Arquivados: busca junto dos filtros ---------- */
+#prospeccao .pr-filtros{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 14px}
+#prospeccao .pr-filtro-grupo{display:flex;flex-wrap:wrap;gap:6px}
+#prospeccao .pr-busca{flex:1 1 220px;max-width:360px;min-width:0;margin:0}
+#prospeccao .pr-busca input{width:100%;box-sizing:border-box}
+
+/* ---------- Toque e movimento reduzido ---------- */
+@media (hover:none),(pointer:coarse){
+  #prospeccao{--pr-tab-h:36px}
+  #prospeccao .pr-fechar{width:40px;height:40px}
+  #prospeccao .pr-aba{padding:10px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  #prospeccao *,#prospeccao *::before,#prospeccao *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  #prospeccao .pr-card-acoes .btn:hover,
+  #prospeccao .pr-acoes-pront .btn:not(.pr-fechar):hover,
+  #prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):hover,
+  #prospeccao .pr-card-acoes .btn:focus-visible,
+  #prospeccao .pr-acoes-pront .btn:not(.pr-fechar):focus-visible,
+  #prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):focus-visible{transform:none}
+}
+</style>
+<script id="zipos-132-visual-prospeccao-js">
+/* zipos-132-visual-prospeccao :: vitrine adaptativa (1 linha se cabe, senão 2). Observa só o
+   contêiner (não os itens); a lógica de setas (scrollBy) do app não é tocada. */
+(function () {
+  'use strict';
+  var SEL = '#prospeccao [data-pr="vitrine"]';
+  var ro = null, alvo = null, agendado = false;
+
+  function agendar() {
+    if (agendado) return;
+    agendado = true;
+    requestAnimationFrame(ajustar);
+  }
+
+  function ajustar() {
+    agendado = false;
+    var lista = document.querySelector(SEL);
+    if (!lista) return;
+    if (lista !== alvo) {
+      alvo = lista;
+      if (ro) ro.disconnect();
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(agendar);
+        ro.observe(lista);
+      }
+    }
+    var cs = getComputedStyle(lista);
+    var larg = parseFloat(cs.getPropertyValue('--pr-vit-w')) || 220;
+    var gap = parseFloat(cs.columnGap) || 10;
+    var pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var util = lista.clientWidth - pad;
+    var n = lista.querySelectorAll(':scope > .pr-card').length;
+    var cabem = Math.max(1, Math.floor((util + gap) / (larg + gap)));
+    var linhas = n > cabem ? '2' : '1';
+    if (lista.getAttribute('data-pr-linhas') !== linhas) lista.setAttribute('data-pr-linhas', linhas);
+  }
+
+  function iniciar() {
+    var raiz = document.getElementById('prospeccao') || document.body;
+    new MutationObserver(agendar).observe(raiz, { childList: true, subtree: true });
+    window.addEventListener('resize', agendar);
+    agendar();
+  }
+
+  if (document.readyState === 'complete') setTimeout(iniciar, 0);
+  else window.addEventListener('load', function () { setTimeout(iniciar, 0); });
+})();
+</script>
+<style id="pros-ajustes-referencia">
+#prospeccao{--pr-azul:linear-gradient(135deg,#1e3a5f,#2d5282);--pr-verde:var(--green,#15803d);--pr-verde-esc:#116232}
+html[data-theme="dark"] #prospeccao{--pr-azul:linear-gradient(135deg,#17263f,#203452)}
+html[data-theme="dark"] #prospeccao .pr-aba[aria-current="page"]{color:#101828}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #prospeccao .pr-aba{transition:transform .15s ease,background-color .15s,color .15s,border-color .15s,box-shadow .15s}
+  #prospeccao .pr-aba:hover{transform:scale(1.04);box-shadow:0 2px 9px rgba(15,23,42,.24)}
+}
+</style>
+<!-- zipos-132-ajustes-linguetas-v1 -->
+<style id="zipos-132-ajustes-linguetas-v1">
+html body #prospeccao#prospeccao{--pr-verde:var(--green,#15803d);--pr-verde-esc:var(--green,#15803d);--pr-vermelho:#c24141}
+@media (pointer:coarse){html body #prospeccao#prospeccao{--pr-tab-h:34px}}
+html body #prospeccao#prospeccao .pr-card-acoes .btn,html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar),html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar){position:relative;flex:0 0 auto;box-sizing:border-box;min-width:0;max-width:none;height:var(--pr-tab-h,28px);padding:0 12px;border:0;border-radius:0 0 10px 10px;background:var(--green,#15803d)!important;color:#fff!important;-webkit-text-fill-color:#fff;line-height:var(--pr-tab-h,28px);white-space:nowrap;overflow:visible;text-overflow:clip;transform:none!important;box-shadow:0 3px 5px rgba(15,23,42,.22);transition:height .15s ease,box-shadow .15s ease}
+html body #prospeccao#prospeccao .pr-card-acoes .btn *,html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar) *,html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar) *{color:inherit!important;-webkit-text-fill-color:currentColor}
+html body #prospeccao#prospeccao .pr-card-acoes .btn::before,html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar)::before,html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar)::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:inherit;background:linear-gradient(rgba(15,23,42,.20),rgba(15,23,42,0));pointer-events:none}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){html body #prospeccao#prospeccao .pr-card-acoes .btn:hover,html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):hover,html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):hover{box-shadow:0 5px 9px rgba(15,23,42,.28)}}
+html body #prospeccao#prospeccao .pr-card-acoes .btn:hover,html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):hover,html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):hover,html body #prospeccao#prospeccao .pr-card-acoes .btn:focus-visible,html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):focus-visible,html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):focus-visible{background:var(--green,#15803d)!important;color:#fff!important;transform:none!important}
+html body #prospeccao#prospeccao .pr-card-acoes .btn:focus-visible,html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):focus-visible,html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):focus-visible{outline:2px solid #fff;outline-offset:0;box-shadow:0 0 0 4px #0f172a}
+html body #prospeccao#prospeccao .pr-card-acoes .btn:disabled,html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):disabled,html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):disabled{opacity:.55;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){html body #prospeccao#prospeccao .pr-card-acoes .btn,html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar),html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar){transition:none}}
+@media (max-width:400px){html body #prospeccao#prospeccao .pr-card-acoes .btn,html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar),html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar){padding:0 9px;font-size:11px}}
+html body #prospeccao#prospeccao .pr-card{border:1px solid var(--line,#e2e8f0)!important;border-left:1px solid var(--line,#e2e8f0)!important;box-shadow:0 2px 7px rgba(15,23,42,.15)!important}
+html[data-theme="dark"] #prospeccao#prospeccao .pr-card{box-shadow:0 3px 8px rgba(0,0,0,.23)!important}
+html body #prospeccao#prospeccao .pr-card-acoes{left:0;right:0;justify-content:center;gap:6px;padding:0 6px;box-sizing:border-box}
+html body #prospeccao#prospeccao .pr-vitrine-lista,html body #prospeccao#prospeccao .pr-faixa-lista{box-sizing:border-box;padding:10px 12px 14px;scroll-padding-inline:12px}
+html body #prospeccao#prospeccao .pr-faixa-lista .pr-card{flex:0 0 var(--pr-card-w,232px)}
+html body #prospeccao#prospeccao .pr-vitrine-lista{max-height:none;height:var(--pr-vit-h,auto);align-content:center;overflow-x:auto;overflow-y:hidden}
+html body #prospeccao#prospeccao .pr-vitrine-lista[data-pr-linhas="1"]{grid-template-rows:var(--pr-row-h,auto)}
+html body #prospeccao#prospeccao .pr-vitrine-lista[data-pr-linhas="2"]{grid-template-rows:repeat(2,var(--pr-row-h,auto))}
+html body #prospeccao#prospeccao .pr-faixa .pr-rolar{display:flex;gap:6px;margin-left:auto}
+html body #prospeccao#prospeccao .pr-faixa .pr-btn-ico{min-width:32px;background:rgba(100,116,139,.14);color:var(--ink,#0f172a);border:1px solid rgba(100,116,139,.35)}
+html body #prospeccao#prospeccao .pr-rolar .btn:disabled{opacity:.4;cursor:not-allowed}
+html body #prospeccao#prospeccao .pr-cont,html body #prospeccao#prospeccao [data-pr^="cont-"]{background:var(--pr-vermelho)!important;color:#fff!important;box-shadow:none!important;border:0!important}
+html body #prospeccao#prospeccao .pr-fechar{background:var(--pr-vermelho)!important;color:#fff!important}
+html body #prospeccao#prospeccao .pr-fechar:hover{background:#a93636!important;color:#fff!important}
+html body #prospeccao#prospeccao .pr-venc{background:rgba(194,65,65,.12)!important;color:#9b2f2f!important;border-color:rgba(194,65,65,.30)!important;box-shadow:none!important}
+html[data-theme="dark"] #prospeccao#prospeccao .pr-venc{color:#f0b4b4!important}
+html body #prospeccao#prospeccao .pr-dialogo-corpo{max-height:calc(100vh - 34px);max-height:calc(100dvh - 34px);padding-bottom:calc(var(--pr-tab-h,28px) + 18px)!important;scroll-padding-bottom:calc(var(--pr-tab-h,28px) + 28px)}
+html body #prospeccao#prospeccao .pr-dlg-rodape,html body #prospeccao#prospeccao .pr-acoes-pront{position:sticky;bottom:calc(var(--pr-tab-h,28px) + 8px);z-index:2;display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-start;gap:6px;height:0;margin:14px 0 0;padding:0!important;box-sizing:content-box;border-top:1px solid var(--line,#e2e8f0)}
+html body #prospeccao#prospeccao .pr-origem-dica{margin:6px 2px 0;font-size:12px;line-height:1.35;color:var(--muted,#64748b)}
+</style>
+<script>
+(function () {
+  'use strict';
+  if (window.__zx132Linguetas) return;
+  window.__zx132Linguetas = true;
+  var TXT = { quente: 'Já existe uma conexão com o contato, como uma indicação.', frio: 'Primeiro contato, sem relacionamento prévio.' };
+  var ag = false, ro = null;
+  function q(s, r) { return (r || document).querySelector(s); }
+  function qa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function trilhos() { var v = q('#prospeccao [data-pr="vitrine"]'); return (v ? [v] : []).concat(qa('#prospeccao .pr-faixa-lista')); }
+
+  function setas(l) {
+    var sec = l.closest('.pr-vitrine,.pr-faixa'); if (!sec) return;
+    var max = l.scrollWidth - l.clientWidth, x = l.scrollLeft, tem = max > 1 && !!q('.pr-card', l);
+    qa('[data-acao="rolar-esq"]', sec).forEach(function (b) { b.disabled = !tem || x <= 1; });
+    qa('[data-acao="rolar-dir"]', sec).forEach(function (b) { b.disabled = !tem || x >= max - 1; });
+  }
+
+  function injetar() {
+    qa('#prospeccao .pr-faixa').forEach(function (s) {
+      var cab = q('.pr-bloco-cab', s); if (!cab || q('.pr-rolar', cab)) return;
+      var d = document.createElement('div'); d.className = 'pr-rolar';
+      [['esq', '‹', 'esquerda'], ['dir', '›', 'direita']].forEach(function (a) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn pr-btn-ico';
+        b.setAttribute('data-acao', 'rolar-' + a[0]);
+        b.setAttribute('aria-label', 'Rolar ' + (s.getAttribute('aria-label') || 'a faixa') + ' para a ' + a[2]);
+        b.textContent = a[1]; d.appendChild(b);
+      });
+      cab.appendChild(d);
+    });
+  }
+
+  function medir() {
+    var v = q('#prospeccao [data-pr="vitrine"]');
+    trilhos().forEach(function (l) {
+      if (!l._zx) { l._zx = 1; if (ro) ro.observe(l); }
+      var cards = qa(':scope > .pr-card', l), need = 0;
+      cards.forEach(function (c) {
+        var a = q(':scope > .pr-card-acoes', c); if (!a || !a.children.length) return;
+        var w = 12 + (a.children.length - 1) * 6;
+        qa(':scope > *', a).forEach(function (k) { w += k.offsetWidth; });
+        need = Math.max(need, w);
+      });
+      if (l === v) {
+        l.style.removeProperty('--pr-vit-w');
+        var base = parseFloat(getComputedStyle(l).getPropertyValue('--pr-vit-w')) || 220;
+        if (need > base) l.style.setProperty('--pr-vit-w', Math.ceil(need) + 'px');
+        if (!cards.length) { l.style.removeProperty('--pr-vit-h'); l.style.removeProperty('--pr-row-h'); return; }
+        l.style.removeProperty('--pr-row-h');
+        var rh = 0;
+        cards.forEach(function (c) { rh = Math.max(rh, c.offsetHeight + (parseFloat(getComputedStyle(c).marginBottom) || 0)); });
+        var cs = getComputedStyle(l), sb = Math.max(0, l.offsetHeight - l.clientHeight);
+        var h = 2 * rh + (parseFloat(cs.rowGap) || 4) + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + sb;
+        l.style.setProperty('--pr-row-h', Math.ceil(rh) + 'px');
+        l.style.setProperty('--pr-vit-h', Math.ceil(h) + 'px');
+      } else {
+        l.style.setProperty('--pr-card-w', Math.max(232, Math.ceil(need)) + 'px');
+      }
+    });
+  }
+
+  function ajustar() { ag = false; injetar();  medir(); trilhos().forEach(setas); }
+  function agendar() { if (ag) return; ag = true; requestAnimationFrame(ajustar); }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#prospeccao [data-acao="rolar-esq"],#prospeccao [data-acao="rolar-dir"]');
+    if (!b) return;
+    var sec = b.closest('.pr-vitrine,.pr-faixa'), l = sec && q('[data-pr="vitrine"],.pr-faixa-lista', sec);
+    if (!l) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (b.disabled) return;
+    var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+    l.scrollBy({ left: (b.getAttribute('data-acao') === 'rolar-dir' ? 1 : -1) * Math.max(160, Math.round(l.clientWidth * 0.8)), behavior: reduz ? 'auto' : 'smooth' });
+  }, true);
+  document.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (t && t.nodeType === 1 && t.matches('#prospeccao [data-pr="vitrine"],#prospeccao .pr-faixa-lista')) setas(t);
+  }, true);
+  document.addEventListener('change', agendar);
+  document.addEventListener('input', agendar);
+  window.addEventListener('resize', agendar);
+
+  function iniciar() {
+    if (typeof ResizeObserver === 'function') ro = new ResizeObserver(agendar);
+    new MutationObserver(agendar).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'data-pr-linhas'] });
+    agendar();
+  }
+  if (document.readyState === 'complete') setTimeout(iniciar, 0);
+  else window.addEventListener('load', function () { setTimeout(iniciar, 0); });
+})();
+</script>
+
+<style id="pr-auditoria-visual">
+html body #prospeccao#prospeccao .pr-vitrine-lista,
+html body #prospeccao#prospeccao .pr-faixa-lista{padding-block:5px 6px}
+html body #prospeccao#prospeccao .pr-card.pr-vencido{border-color:#985c63!important}
+html body #prospeccao#prospeccao{--pr-vermelho:#a84f56}
+html body #prospeccao#prospeccao .pr-fechar{ -webkit-text-fill-color:#fff }
+html body #prospeccao#prospeccao .pr-fechar:hover{background:#943e46!important}
+html body #prospeccao#prospeccao .pr-card-acoes{top:calc(100% + 1px)!important;z-index:1}
+html body #prospeccao#prospeccao dialog.pr-dialogo:has(.pr-dialogo-painel){
+  background:transparent;border:0;box-shadow:none;overflow:hidden
+}
+html body #prospeccao#prospeccao .pr-dialogo-corpo:has(> .pr-dialogo-painel){
+  padding:0 0 10px!important;overflow:auto;scroll-padding-bottom:10px
+}
+html body #prospeccao#prospeccao .pr-dialogo-painel{
+  position:relative;z-index:1;box-sizing:border-box;border-radius:16px;border:1px solid var(--line);
+  background:var(--panel,#252932);padding:20px 22px 14px;box-shadow:0 5px 12px rgba(0,0,0,.32)
+}
+html body #prospeccao#prospeccao .pr-dlg-rodape,html body #prospeccao#prospeccao .pr-acoes-pront{
+  position:relative;bottom:auto;z-index:2;height:auto;min-height:var(--pr-tab-h,28px);border:0;
+  margin:0 auto 4px;box-sizing:border-box;max-width:100%;padding:0 10px!important;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 6px
+}
+@media (max-width:550px){
+  html body #prospeccao#prospeccao .pr-dialogo-painel{padding:14px}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  html body #prospeccao#prospeccao .pr-card-acoes .btn,
+  html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar),
+  html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar){
+    transition:transform .17s ease-out,box-shadow .17s ease-out
+  }
+  html body #prospeccao#prospeccao .pr-card-acoes .btn:hover,
+  html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):hover,
+  html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):hover{
+    transform:translateY(3px)!important
+  }
+}
+
+/* abas: pseudo legado neutralizado, sombra real discreta e degradê curto */
+html body #prospeccao#prospeccao .pr-card-acoes::before,
+html body #prospeccao#prospeccao .pr-card-acoes::after{
+  content:none!important;display:none!important;box-shadow:none!important
+}
+html body #prospeccao#prospeccao .pr-card-acoes .btn,
+html body #prospeccao#prospeccao .pr-acoes-pront .btn,
+html body #prospeccao#prospeccao .pr-dlg-rodape .btn,
+html body #prospeccao#prospeccao .pr-dlg-rodape button[form]{
+  box-sizing:border-box;height:var(--pr-tab-h,28px);min-height:0;line-height:1.15;
+  border-radius:0 0 9px 9px;transform:none;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 70%);
+  box-shadow:0 2px 3px rgba(0,0,0,.22)
+}
+/* abas: hover com altura fixa + ponte */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+html body #prospeccao#prospeccao .pr-card-acoes .btn:not(.pr-fechar)::after,
+html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar)::after,
+html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar)::after,
+html body #prospeccao#prospeccao .pr-dlg-rodape button[form]:not(.pr-fechar)::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background-color:inherit;pointer-events:none;
+  transition:transform .17s ease-out
+}
+html body #prospeccao#prospeccao .pr-card-acoes .btn:not(.pr-fechar):hover::after,
+html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):hover::after,
+html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):hover::after,
+html body #prospeccao#prospeccao .pr-dlg-rodape button[form]:not(.pr-fechar):hover::after{
+  transform:translateY(-3px)
+}
+}
+/* abas: sombra acompanha ponte */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+html body #prospeccao#prospeccao .pr-card-acoes .btn:not(.pr-fechar):not(:disabled),
+html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):not(:disabled),
+html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):not(:disabled) {
+  isolation:isolate
+}
+html body #prospeccao#prospeccao .pr-card-acoes .btn:not(.pr-fechar):not(:disabled)::after,
+html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):not(:disabled)::after,
+html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):not(:disabled)::after,
+html body #prospeccao#prospeccao .pr-dlg-rodape button[form]:not(.pr-fechar):not(:disabled)::after {
+  z-index:1
+}
+html body #prospeccao#prospeccao .pr-card-acoes .btn:not(.pr-fechar):not(:disabled)::before,
+html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):not(:disabled)::before,
+html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):not(:disabled)::before {
+  z-index:2;
+  background:linear-gradient(rgba(15,23,42,.20) 0,rgba(15,23,42,.11) 40%,rgba(15,23,42,.04) 75%,rgba(15,23,42,0) 100%);
+  transition:transform .17s ease-out
+}
+html body #prospeccao#prospeccao .pr-card-acoes .btn:not(.pr-fechar):not(:disabled):hover::before,
+html body #prospeccao#prospeccao .pr-acoes-pront .btn:not(.pr-fechar):not(:disabled):hover::before,
+html body #prospeccao#prospeccao .pr-dlg-rodape .btn:not(.pr-fechar):not(:disabled):hover::before {
+  transform:translateY(-3px);border-radius:0
+}
+}
+
+
+/* rodapé do modal: fonte branca e folga inferior (botões com atributo form) */
+html body #prospeccao#prospeccao .pr-dlg-rodape .btn,
+html body #prospeccao#prospeccao .pr-dlg-rodape button[form]{
+  color:#fff;-webkit-text-fill-color:#fff
+}
+html body #prospeccao#prospeccao .pr-dialogo-corpo:has(> .pr-dialogo-painel){
+  padding:0 0 max(12px,env(safe-area-inset-bottom))!important;scroll-padding-bottom:12px
+}
+
+/* touch, ponteiro coarse e telas estreitas: alvo >= 44px, rótulo completo */
+@media (pointer:coarse),(hover:none),(max-width:760px){
+html body #prospeccao#prospeccao .pr-acoes-pront .btn,
+html body #prospeccao#prospeccao .pr-dlg-rodape .btn,
+html body #prospeccao#prospeccao .pr-dlg-rodape button[form],
+html body #prospeccao#prospeccao .pr-acoes-pront .btn:hover,
+html body #prospeccao#prospeccao .pr-dlg-rodape .btn:hover,
+html body #prospeccao#prospeccao .pr-dlg-rodape button[form]:hover{
+    height:auto;min-height:44px;padding:8px 14px;white-space:normal;
+    text-align:center;overflow:visible;max-width:100%;flex:0 1 auto
+  }
+  html body #prospeccao#prospeccao .pr-dialogo-corpo:has(> .pr-dialogo-painel){
+    padding-bottom:max(16px,env(safe-area-inset-bottom))!important
+  }
+}
+
+/* Quente/Frio: explicações sempre visíveis, uma por coluna, abaixo da chave */
+html body #prospeccao#prospeccao .pr-chave-dicas{
+  display:grid;grid-template-columns:1fr 1fr;padding-inline:4px;margin-top:2px
+}
+html body #prospeccao#prospeccao .pr-chave-dica{
+  margin:0;padding:0 6px;min-width:0;text-align:center;font-size:12px;line-height:1.35;
+  color:var(--muted,#64748b);white-space:normal;overflow-wrap:anywhere
+}
+html body #prospeccao#prospeccao .pr-origem-dica{display:none!important}
+
+/* ---------- Minha carteira, tags de etapa e rodapé do Novo prospecto ---------- */
+html body #prospeccao#prospeccao .pr-vitrine > .pr-bloco-cab h3 { font-size: 18px; }
+html body #prospeccao#prospeccao .pr-vitrine-dica { margin: 0 0 8px; font-size: 13px; line-height: 1.4; opacity: .8; }
+html body #prospeccao#prospeccao .pr-vitrine-dica[hidden] { display: none !important; }
+
+html body #prospeccao#prospeccao .pr-tag-etapa {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap;
+}
+html body #prospeccao#prospeccao .pr-tag-a_contatar { background: #e5e7eb; color: #374151; }
+html body #prospeccao#prospeccao .pr-tag-em_contato { background: #dcfce7; color: #166534; }
+html[data-theme="dark"] body #prospeccao#prospeccao .pr-tag-a_contatar { background: rgba(156,163,175,.2); color: #d1d5db; }
+html[data-theme="dark"] body #prospeccao#prospeccao .pr-tag-em_contato { background: rgba(34,197,94,.2); color: #86efac; }
+
+html body #prospeccao#prospeccao .pr-card[data-modo="faixa"][data-etapa="a_contatar"],
+html body #prospeccao#prospeccao .pr-card.pr-vencido[data-modo="faixa"][data-etapa="a_contatar"] {
+  border-color: #9ca3af !important; border-left-color: #9ca3af !important;
+}
+html body #prospeccao#prospeccao .pr-card[data-modo="faixa"][data-etapa="em_contato"],
+html body #prospeccao#prospeccao .pr-card.pr-vencido[data-modo="faixa"][data-etapa="em_contato"] {
+  border-color: #559474 !important; border-left-color: #559474 !important;
+}
+html[data-theme="dark"] body #prospeccao#prospeccao .pr-card[data-modo="faixa"][data-etapa="a_contatar"],
+html[data-theme="dark"] body #prospeccao#prospeccao .pr-card.pr-vencido[data-modo="faixa"][data-etapa="a_contatar"] {
+  border-color: #6b7280 !important; border-left-color: #6b7280 !important;
+}
+html[data-theme="dark"] body #prospeccao#prospeccao .pr-card[data-modo="faixa"][data-etapa="em_contato"],
+html[data-theme="dark"] body #prospeccao#prospeccao .pr-card.pr-vencido[data-modo="faixa"][data-etapa="em_contato"] {
+  border-color: #52856a !important; border-left-color: #52856a !important;
+}
+
+html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo {
+  display: grid !important;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.95fr) minmax(0, 1.35fr);
+  gap: 10px;
+  align-items: stretch;
+  width: auto;
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0 19px 4px !important;
+  box-sizing: border-box;
+}
+html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > * { margin: 0 !important; }
+html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > .btn,
+html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > button {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; height: 44px;
+  padding: 0 14px; font-size: 15px; line-height: 1.2; white-space: normal; transform: none;
+}
+html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > .btn:hover,
+html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > button:hover,
+html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > .btn:focus-visible,
+html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > button:focus-visible {
+  min-height: 44px; height: 44px; transform: none;
+}
+@media (max-width: 560px) {
+  html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > :last-child { grid-column: 1 / -1; }
+  html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo { grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr); padding: 0 18px 4px !important; }
+  html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > .btn,
+  html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > button,
+  html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > .btn:hover,
+  html body #prospeccao#prospeccao .pr-dlg-rodape.pr-rodape-novo > button:hover { height: auto; min-height: 44px; padding: 10px 14px; }
+}
+
+/* pr-patch-gestao-prontuario */
+/* 1. Cards da Prospecção: contorno 'Em contato' e hover */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  #prospeccao .pr-card:not(.is-arrastando):not(.is-pendente):hover{position:relative;z-index:6;transform:scale(1.02);transform-origin:center;box-shadow:0 4px 12px rgba(8,12,22,.14),0 0 0 2px color-mix(in srgb,var(--accent,#2563eb) 24%,transparent)!important}
+  html[data-theme="dark"] #prospeccao .pr-card:not(.is-arrastando):not(.is-pendente):hover{box-shadow:0 4px 12px rgba(0,0,0,.28),0 0 0 2px color-mix(in srgb,var(--accent,#2563eb) 27%,transparent)!important}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){html body #prospeccao#prospeccao .pr-vitrine-lista,html body #prospeccao#prospeccao .pr-faixa-lista{padding-block:8px 8px}}
+
+/* 2. Prontuário largo */
+#prospeccao dialog.pr-dialogo-grande{width:min(960px,calc(100vw - 24px))}
+#prospeccao dialog.pr-dialogo-grande .pr-dialogo-corpo{padding:24px 28px 26px}
+#prospeccao dialog.pr-dialogo-grande .pr-dialogo-painel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+#prospeccao dialog.pr-dialogo-grande .pr-dialogo-painel > *{grid-column:1/-1}
+#prospeccao dialog.pr-dialogo-grande .pr-dialogo-painel > .pr-secao[data-prsec="oportunidade"],
+#prospeccao dialog.pr-dialogo-grande .pr-dialogo-painel > .pr-secao[data-prsec="responsavel-e-prazo"]{grid-column:auto}
+#prospeccao dialog.pr-dialogo-grande .pr-pront-cab{margin-bottom:6px}
+#prospeccao dialog.pr-dialogo-grande .pr-pront-cab .pr-dlg-titulo{font-size:26px;line-height:1.2;font-weight:800}
+#prospeccao dialog.pr-dialogo-grande .pr-pront-empresa{font-size:15px}
+#prospeccao dialog.pr-dialogo-grande .pr-secao{padding:16px 18px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:color-mix(in srgb,var(--panel,#fff) 94%,var(--ink,#0f172a) 6%)}
+#prospeccao dialog.pr-dialogo-grande .pr-secao-tit{margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line,#e2e8f0);font-size:12.5px;color:var(--ink,#0f172a)}
+#prospeccao dialog.pr-dialogo-grande .pr-dl{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:14px 20px}
+#prospeccao dialog.pr-dialogo-grande .pr-dl dt{font-size:12px;font-weight:600;color:var(--muted,#64748b);margin-bottom:3px}
+#prospeccao dialog.pr-dialogo-grande .pr-dl dd{font-size:14.5px;line-height:1.45;color:var(--ink,#0f172a)}
+#prospeccao dialog.pr-dialogo-grande [data-prsec="identificacao"] .pr-dl-item:last-child{grid-column:1/-1}
+#prospeccao dialog.pr-dialogo-grande [data-prsec="identificacao"] .pr-dl-item:last-child dd{line-height:1.6}
+#prospeccao dialog.pr-dialogo-grande .pr-eventos{gap:14px}
+#prospeccao dialog.pr-dialogo-grande .pr-evento-cab{font-size:14px}
+#prospeccao dialog.pr-dialogo-grande .pr-evento-desc{font-size:14px;line-height:1.5}
+html body #prospeccao#prospeccao dialog.pr-dialogo-grande .pr-acoes-pront{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:8px;width:100%;box-sizing:border-box;padding-inline:19px!important}
+html body #prospeccao#prospeccao dialog.pr-dialogo-grande .pr-acoes-pront .btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:44px;height:100%;box-sizing:border-box;padding:8px 10px;font-size:13.5px;line-height:1.2;text-align:center;white-space:normal}
+@media (max-width:720px){
+  #prospeccao dialog.pr-dialogo-grande .pr-dialogo-corpo{padding:16px 16px 18px}
+  #prospeccao dialog.pr-dialogo-grande .pr-dialogo-painel{grid-template-columns:1fr}
+  #prospeccao dialog.pr-dialogo-grande .pr-pront-cab .pr-dlg-titulo{font-size:21px}
+  html body #prospeccao#prospeccao dialog.pr-dialogo-grande .pr-acoes-pront{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:360px){html body #prospeccao#prospeccao dialog.pr-dialogo-grande .pr-acoes-pront{grid-template-columns:1fr}}
+
+/* 3. Gestão em grade (wrappers viram display:contents quando visíveis) */
+#prospeccao [data-pr-vista="gestao"]:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-items:start}
+#prospeccao [data-pr-vista="gestao"]:not([hidden]) [data-pr="gestao-conteudo"],
+#prospeccao [data-pr-vista="gestao"]:not([hidden]) .pr-gestao,
+#prospeccao [data-pr-vista="gestao"]:not([hidden]) .pgx:not([hidden]){display:contents}
+#prospeccao [data-pr-vista="gestao"] .pr-gestao > *{grid-column:1/-1;order:3}
+#prospeccao [data-pr-vista="gestao"] .pr-gestao > .pr-resumo{order:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#prospeccao [data-pr-vista="gestao"] .pr-gestao > .pr-ger-resp,
+#prospeccao [data-pr-vista="gestao"] .pr-gestao > .pr-ger-mov{grid-column:auto;order:4;min-width:0}
+#prospeccao [data-pr-vista="gestao"] .pgx > section.pgx-bloco:nth-of-type(1){order:2;grid-column:1/-1}
+#prospeccao [data-pr-vista="gestao"] .pgx > section.pgx-bloco:nth-of-type(2){order:6;grid-column:auto;min-width:0}
+#prospeccao [data-pr-vista="gestao"] .pcg{order:6;min-width:0;margin-top:0}
+#prospeccao [data-pr-vista="gestao"] .pcg:has(.pcg-painel:not([hidden])) .pcg-abrir{display:none}
+#prospeccao .pcg-painel[hidden]{display:none}
+#prospeccao .pr-resumo .pr-tile{display:flex;flex-direction:row-reverse;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 12px}
+#prospeccao .pr-resumo .pr-tile-v{font-size:20px}
+#prospeccao .pr-resumo .pr-tile-r{font-size:12px}
+#prospeccao .pr-pendencias{margin:0 0 12px}
+#prospeccao .pr-pendencias:empty{display:none}
+#prospeccao .pr-ger-resp,#prospeccao .pr-ger-mov{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}
+#prospeccao .pr-ger-tit,#prospeccao .pgx-topo h3,#prospeccao .pcg-topo h3{font-size:17px;margin-bottom:10px}
+#prospeccao .pr-ger-resp .pr-pessoas{grid-template-columns:repeat(auto-fit,minmax(min(214px,100%),1fr))}
+#prospeccao .pr-ger-mov .pr-mov-btn,#prospeccao .pr-ger-mov .pr-mov-txt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);padding:8px 10px}
+#prospeccao .pr-ger-mov .pr-mov-meta{grid-column:1/-1;overflow-wrap:anywhere}
+#prospeccao .pr-ger-pend .pr-grade{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:12px}
+#prospeccao .pgx-alertas:not(:empty){display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px}
+#prospeccao .pgx-alertas .pgx-secao{padding:12px;border:1px solid var(--line);border-radius:10px}
+#prospeccao .pcg-item{grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:12px}
+#prospeccao .pcg-item > *{grid-column:1}
+#prospeccao .pcg-item > .pcg-acoes{grid-column:2;grid-row:1 / span 4;align-self:start;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;max-width:260px}
+#prospeccao .pcg-acoes button{padding:4px 10px;font-size:12px;min-height:28px;line-height:1.4}
+html[data-theme="dark"] #prospeccao [data-pr-vista="gestao"] :is(.pr-selo-vencido,.pr-selo-atraso,.pr-tile.is-alerta .pr-tile-v,.pr-metrica.is-alerta b){color:#fca5a5}
+#prospeccao .pcg-meta{font-size:13px;color:var(--ink,#0f172a)}
+@media (max-width:900px){
+  #prospeccao [data-pr-vista="gestao"]:not([hidden]){grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  #prospeccao .pcg-item{grid-template-columns:1fr}
+  #prospeccao .pcg-item > .pcg-acoes{grid-column:1;grid-row:auto;max-width:none}
+  #prospeccao [data-pr-vista="gestao"] .pr-gestao > .pr-resumo{grid-template-columns:1fr}
+}
+
+/* release-demo: ponte da lingueta Prontuario so na vitrine (Oportunidades) */
+.pr-vitrine .pr-card-acoes button::after{height:4px}
+/* release-demo: formulario Nova regra */
+.pcg-form{max-width:880px}
+.pcg-form [hidden]{display:none!important}
+.pcg-form .pcg-sec{border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 14px 14px;margin:0 0 12px;min-width:0}
+.pcg-form .pcg-sec>legend{font-weight:600;padding:0 6px}
+.pcg-form .pcg-grade,.pcg-form .pcg-grupo:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pcg-form .pcg-grupo:not([hidden]){grid-column:1/-1}
+.pcg-form .pcg-largo{grid-column:1/-1}
+.pcg-form .pcg-campo{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pcg-form .pcg-campo>label,.pcg-form .pcg-campo>span{font-weight:600}
+.pcg-form .pcg-ajuda{color:var(--muted,#6b7280);font-size:.8rem;line-height:1.3}
+.pcg-form input:not([type=checkbox]),.pcg-form select,.pcg-form textarea{width:100%;box-sizing:border-box}
+/* pr-release-2: faixas de gestão */
+#prospeccao [data-pr-vista="gestao"] .pcg,
+#prospeccao [data-pr-vista="gestao"] .pr-gestao > .pr-ger-resp,
+#prospeccao [data-pr-vista="gestao"] .pr-gestao > .pr-ger-mov{grid-column:1/-1;min-width:0}
+#prospeccao [data-pr-vista="gestao"] .pr-gestao > .pr-ger-resp{order:4}
+#prospeccao [data-pr-vista="gestao"] .pr-gestao > .pr-ger-mov{order:5}
+#prospeccao .pr-ger-resp .pr-pessoas{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+#prospeccao .pr-ger-resp .pr-pessoa-metricas,
+#prospeccao .pr-ger-resp .pr-pessoa .pr-metricas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+#prospeccao .pr-ger-resp .pr-pessoa [role="tooltip"],
+#prospeccao .pr-ger-resp .pr-pessoa .pr-tip{display:none!important}
+#prospeccao .pr-ger-mov .pr-movs{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+#prospeccao .pr-ger-mov .pr-mov-mais{list-style:none}
+#prospeccao .pr-ger-mov .pr-mov-det > summary{cursor:pointer;padding:8px 10px;font-weight:600;border-radius:8px}
+#prospeccao .pr-ger-mov .pr-mov-det > summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#prospeccao .pr-ger-mov .pr-movs-resto{display:grid;gap:4px;margin:4px 0 0;padding:0;list-style:none}
+#prospeccao .pgx-alertas .pgx-nota{margin:0;font-size:12px;opacity:.75}
+#prospeccao .pcg-form .pcg-grade,#prospeccao .pcg-form .pcg-grupo:not([hidden]){grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+#prospeccao .pcg-form{max-width:1100px}
+html body #prospeccao#prospeccao#prospeccao .pr-vitrine .pr-card-acoes .btn:not(.pr-fechar)::after{height:4px}
+</style>
 </body>
 </html>

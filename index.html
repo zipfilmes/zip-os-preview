@@ -358,6 +358,18 @@ button.dash-alert-clickable:focus-visible{outline:2px solid var(--blue);outline-
 .cg-mini-lista .cg-status{flex-shrink:0}
 /* Media query restrito a ESTE grid — não afeta os grids existentes do prontuário. */
 @media(max-width:900px){.cg-docs-grid{grid-template-columns:1fr}}
+/* V1.10.0 — Resumo do Cronograma no celular: alvo de toque de 44px e texto mais legível. Só abaixo de 700px; o desktop não muda. */
+@media(max-width:700px){
+.cg-mini-lista{max-height:none;overflow:visible;padding-right:0}
+.cg-mini-row{gap:12px;padding:8px 0}
+.cg-check{width:44px;height:44px;flex:0 0 44px;border-radius:12px;border-color:#8b95a7;font-size:24px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cg-check.on{border-color:var(--green)}
+.cg-mini-row b{font-size:15px!important;line-height:1.3;overflow-wrap:anywhere}
+.cg-mini-row .muted{font-size:13px!important;line-height:1.35;overflow-wrap:anywhere}
+.cg-mini-row .cg-status{font-size:12px;padding:5px 10px}
+html[data-theme="dark"] .cg-check{border-color:#6b7487}
+html[data-theme="dark"] .cg-check.on{border-color:var(--green)}
+}
 
 /* ===== V8.3.0 CLIENTES PARTE 5.3 — prontuario real. Classes com prefixo zpc-,
    escopadas ao modulo Clientes. Nenhuma regra global alterada. ===== */
@@ -1119,7 +1131,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.9.0 · Gestão da Prospecção</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.10.0 · Documentos da OS</div>
 </aside>
 
 <main class="main">
@@ -30062,7 +30074,7 @@ function inserirPlaceholderDireitoImagemTpl(ph){
 // ═══════════════════════════════════════════════════════════════════════════
 
 var CRONOGRAMA_STATUS=['Pendente','Gravado','Adiado'];
-var CRONOGRAMA_MINI_MAX=10;
+var CRONOGRAMA_MINI_MAX=500;   // V1.10.0: sem corte visual dos 10 primeiros; mesmo limite do editor e do banco (500 itens)
 
 // ---- Estado do editor (janela aberta) ----
 var cronogramaEditorOS=null;
@@ -45790,8 +45802,9 @@ function opxCtxOk(ctx, o){ return !!ctx && crSessao() && String(currentUser.id) 
 function opxCtx(){ return { uid: pjUid(), epoch: crEpoch(), perfil: pjPerfilAtivo() }; }
 // ---- capacidades (espelho das guardas do banco: _pode_operar_projeto, _exige_projeto_editavel e a RLS; o banco confere de novo) ----
 function opxCap(l){
-  var c = pjCap(l), p = c.perfil, uid = pjUid(), g = c.gestor, pr = p === 'producao' && !!l && l.prod === uid, ed = p === 'edicao' && !!l && l.edic === uid, base = !c.pai && !c.terminal;
-  return { terminal: c.terminal, pai: c.pai, cpEsc: base && (g || pr || ed), obsEsc: base && (g || pr || ed), cgLer: g || pr, cgEsc: base && (g || pr), diLer: g || pr || ed, diEsc: base && (g || pr) };
+  // V1.10.0: o Atendimento da PRÓPRIA OS (c.at) lê e grava SÓ Cronograma e Direitos de imagem (cgLer/cgEsc/diLer/diEsc); checklist pessoal e observações continuam sem ele (cpEsc/obsEsc).
+  var c = pjCap(l), p = c.perfil, uid = pjUid(), g = c.gestor, pr = p === 'producao' && !!l && l.prod === uid, ed = p === 'edicao' && !!l && l.edic === uid, at = !!c.at, base = !c.pai && !c.terminal;
+  return { terminal: c.terminal, pai: c.pai, cpEsc: base && (g || pr || ed), obsEsc: base && (g || pr || ed), cgLer: g || pr || at, cgEsc: base && (g || pr || at), diLer: g || pr || ed || at, diEsc: base && (g || pr || at) };
 }
 // ---- leitura (cada recurso tem o seu estado: ok | restrito | incompleto | erro) ----
 function opxLerLista(ok, q, limite, parse){
@@ -45896,7 +45909,7 @@ opLerDetalhe = function(l){
 };
 // ---- NOME DO CLIENTE: só de fonte autorizada. Gestão/atendimento recebem clientes(nome) na leitura dos projetos (l.cliente); Produção/Edição não leem public.clientes (RLS) e pedem SÓ o nome
 // pela função op_cliente_nomes (pacote OP-2, restrita aos projetos que operam). Sem fonte: nome em BRANCO (lacuna no termo, "—" no cronograma) + aviso; o TÍTULO do projeto nunca vira nome de cliente. ----
-function opxClienteNome(l){ var c = opx().cli; return l ? (l.cliente || (c.st === 'ok' && c.nomes[l.id]) || '') : ''; }
+function opxClienteNome(l){ var x = opx(), c = x.cli; return l ? (l.cliente || (c.st === 'ok' && c.nomes[l.id]) || (x.cliPj && x.cliPj[l.id]) || '') : ''; }   // cliPj: nome lido ao abrir o prontuário de Projetos Ativos (Produção/Edição, que não leem clientes)
 function opxLerClientes(ctx, o){
   var x = opx(), ok = function(){ return opxCtxOk(ctx, o) && o.x === x; };
   var ids = estadoPJ.todos.filter(function(l){ return !l.ehPai && !l.cliente; }).map(function(l){ return l.id; });
@@ -46236,7 +46249,21 @@ salvarObsProj = function(os){
 // intactas). Trocam-se a fonte (cronograma_itens lido do banco) e os pontos de gravação: salvar = op_cronograma_salvar (ids estáveis, ordem 1..n, exclusões e versão lida, tudo em uma transação);
 // marcar "Gravado" no card = op_cronograma_marcar. Horário continua texto livre (faixa "09:00 – 09:30"). Só a Produção do projeto (e sócio/admin) vê e grava, igual à RLS; Edição não tem este card.
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-function opxEditores(l){ return opCriarEditores([opMontarUm(l)]); }
+function opxEditores(l){ return opCriarEditores([opxProjetoDocs(l)]); }
+// V1.10.0: no prontuário de Projetos Ativos os dados do termo/PDF (datas de gravação, locação, formato) vêm do detalhe lido ali; a Operação segue com os seus. A montagem é a MESMA (opMontarUm) e o estado da Operação é restaurado em seguida.
+function opxProjetoDocs(l){
+  var o = estadoPJ.op, det = estadoPJ.det, d = det && det.status === 'ok' && det.id === l.id && estadoPJ.abertoId === l.id && pjDom('pjDocsOS') ? det.d : null;
+  if(!d || !d.raw) return opMontarUm(l);
+  var temG = Object.prototype.hasOwnProperty.call(o.grav, l.id), antG = o.grav[l.id], temD = Object.prototype.hasOwnProperty.call(o.det, l.id), antD = o.det[l.id];
+  try {
+    o.grav[l.id] = (d.grav && (d.grav.st === 'ok' || d.grav.st === 'limite') ? d.grav.linhas.filter(function(g){ return g && pjUuid(g.id); }) : []).sort(function(a, b){ return a.dia - b.dia; });
+    o.det[l.id] = { raw: d.raw, hist: [], forn: [] };
+    return opMontarUm(l);
+  } finally {
+    if(temG) o.grav[l.id] = antG; else delete o.grav[l.id];
+    if(temD) o.det[l.id] = antD; else delete o.det[l.id];
+  }
+}
 function opxCgGate(os, escrever, alvo){
   var l = pjAcha(os); if(!l) return null;
   var p = opxProj(l), cap = opxCap(l);
@@ -46270,7 +46297,7 @@ toggleCronogramaGravado = function(os, itemId){
   var g = opxCgGate(os, true); if(!g) return;
   var it = g.p.cg.itens.filter(function(x){ return x.id === itemId; })[0]; if(!it) return;
   var novo = it.status === 'Gravado' ? 'Pendente' : 'Gravado', v = it.v;
-  opxAcao({ kind: 'cg-marcar', alvo: 'cg', sucesso: '', executar: function(){ return pjRpc('op_cronograma_marcar', { p_item_id: itemId, p_status: novo, p_visto: v }); }, reler: function(){ return opxCgReler(g.l); },
+  opxAcao({ kind: 'cg-marcar', alvo: 'cg', mesmo: function(){ return !!pjDom('cgCard-' + os); }, sucesso: '', executar: function(){ return pjRpc('op_cronograma_marcar', { p_item_id: itemId, p_status: novo, p_visto: v }); }, reler: function(){ return opxCgReler(g.l); },
     conferir: function(){ var o = estadoPJ.op, ctx = opxCtx(); return opxLerCg(g.l, function(){ return opxCtxOk(ctx, o); }).then(function(r){ if(r === null || r.st !== 'ok') return 'indefinido'; var i = r.itens.filter(function(q){ return q.id === itemId; })[0];
       return i ? (i.status === novo ? 'aplicado' : (i.v === v ? 'nao_aplicado' : 'indefinido')) : 'indefinido'; }, function(){ return 'indefinido'; }); } });
 };
@@ -46635,6 +46662,99 @@ opNotaMemoria = function(){
   } catch(_e){}
 };
 // END ZIP OS V8.19.0 OPERACAO PERSISTENTE
+
+// BEGIN ZIP OS V1.10.0 DOCUMENTOS DA OS (Cronograma e Shot List + Direitos de imagem também no prontuário de Projetos Ativos)
+// Os MESMOS cards, janelas, ações, modelos e dados da Operação (opx*): a leitura/gravação é a do módulo V8.19.0 e o repositório é o mesmo (estadoPJ.op.x), então os dados são os da OS, não uma cópia.
+// Só mudam (1) onde os cards aparecem (logo depois do Histórico financeiro), (2) quem enxerga/grava: Produção do projeto, Sócio/Admin e o ATENDIMENTO da PRÓPRIA OS (só estes dois recursos; checklist pessoal, observações e presets seguem como antes),
+// (3) a exclusão mútua com a Operação: os ids cgCard-/diCard-/opxMsg-* existem em UM prontuário por vez (abrir um remove o outro), e (4) cada leitura vale só para o projeto aberto (trocar de OS/conta/perfil descarta o que chegar depois).
+// Projeto encerrado/arquivado e contrato-pai: somente leitura (o pai nem mostra os cards); termo assinado: somente leitura. O banco (cronograma-e-direitos.sql) confere tudo de novo.
+function pjDocsGarantirOp(){   // o estado da Operação existe sempre (opNovo); aqui só se garante que ele pertence à conta/época/perfil atuais
+  var e = estadoPJ, o = e.op, ctx = pjCtxAtual();
+  if(o.uid !== ctx.uid || o.epoch !== ctx.epoch || o.perfil !== ctx.perfil){ o = e.op = opNovo(); o.uid = ctx.uid; o.epoch = ctx.epoch; o.perfil = ctx.perfil; opLimparFiltrosHistorico(); }
+  return o;
+}
+function pjDocsModo(l){   // 'cgdi' = Cronograma + Direitos de imagem; 'di' = só Direitos de imagem (Edição do projeto); '' = nenhum card
+  if(!l || l.ehPai) return '';
+  var c = opxCap(l);
+  return c.cgLer ? 'cgdi' : (c.diLer ? 'di' : '');
+}
+function pjDocsGravar(id, cg, di){   // troca SÓ cg/di do projeto: obs/cp (da Operação) ficam como estavam
+  var x = opx(), ant = x.proj[id];
+  x.proj[id] = { obs: ant && ant.obs ? ant.obs : { st: 'restrito', texto: '' }, cp: ant && ant.cp ? ant.cp : { st: 'restrito', itens: [] }, cg: cg, di: di };
+}
+function pjDocsDesmontar(){ var el = pjDom('pjDocsOS'); if(el && el.parentNode) el.parentNode.removeChild(el); }
+function pjDocsLiberarOperacao(){   // o prontuário da Operação (oculto) não pode manter os mesmos ids dos cards
+  var c = pjDom('operacaoProntuarioConteudo'); if(!c || !c.firstChild) return;
+  c.textContent = ''; var b = pjDom('operacaoProntuario'); if(b) b.style.display = 'none';
+  estadoPJ.op.abertoOs = ''; estadoPJ.op.abertoTipo = '';
+}
+function pjDocsMontar(){
+  var e = estadoPJ, cont = pjDom('projetoAbertoConteudo'), det = e.det;
+  if(!cont) return;
+  if(e.status !== 'ok' || !e.abertoId || !det || det.status !== 'ok' || !det.l || det.id !== e.abertoId){ pjDocsDesmontar(); return; }
+  var l = det.l, modo = pjDocsModo(l);
+  if(!modo){ pjDocsDesmontar(); return; }
+  pjDocsGarantirOp();
+  var x = opx(); if(!x.proj[l.id]) pjDocsGravar(l.id, { st: 'carregando', itens: [] }, { st: 'carregando', itens: [] });
+  pjDocsLiberarOperacao();
+  var raiz = pjDom('pjDocsOS');
+  if(!raiz || raiz.parentNode !== cont){ pjDocsDesmontar(); raiz = document.createElement('div'); raiz.id = 'pjDocsOS'; raiz.setAttribute('data-pa', 'pj-docs-os'); cont.appendChild(raiz); }
+  raiz.textContent = '';
+  var os = l.os, di = document.createElement('div');
+  di.className = 'card'; di.id = 'diCard-' + os; di.style.cssText = 'margin:0'; di.innerHTML = renderCardDireitosImagem(os);
+  if(modo === 'cgdi'){   // mesmo desenho da Operação: Cronograma (esquerda) + Direitos de imagem (direita), meia tela cada
+    var cg = document.createElement('div'), grade = document.createElement('div');
+    cg.className = 'card'; cg.id = 'cgCard-' + os; cg.style.cssText = 'margin:0'; cg.innerHTML = renderCardCronograma(os);
+    grade.className = 'cg-docs-grid'; grade.appendChild(cg); grade.appendChild(di); raiz.appendChild(grade);
+  } else { di.style.cssText = 'margin-top:16px'; raiz.appendChild(di); }
+  opxCardCaixas(os);
+}
+// nome do cliente para Produção/Edição (que não leem clientes): só o nome, pela função OP-2 já instalada; falha = nome em branco com aviso (como na Operação)
+function pjDocsLerCliente(l, ok){
+  var x = opx(); if(l.cliente || (x.cliPj && Object.prototype.hasOwnProperty.call(x.cliPj, l.id))) return Promise.resolve(true);
+  return crComTempo(pjRpc('op_cliente_nomes', { p_projetos: [l.id] })).then(function(r){
+    if(!ok() || !r || r.error || !Array.isArray(r.data)) return true;
+    var q = r.data[0]; if(q && q.projeto_id === l.id && typeof q.nome === 'string' && q.nome.trim()) (x.cliPj = x.cliPj || {})[l.id] = q.nome.trim();
+    return true;
+  }, function(){ return true; });
+}
+function pjDocsLer(l){
+  var o = pjDocsGarantirOp(), x = opx(), ctx = opxCtx(), cap = opxCap(l), id = l.id, tok = x.docsLeitura = (x.docsLeitura || 0) + 1;
+  var ok = function(){ return opxCtxOk(ctx, o) && o.x === x && x.docsLeitura === tok && estadoPJ.abertoId === id; };   // outra OS/conta/perfil/leitura mais nova ⇒ descarta
+  var sem = function(){ return Promise.resolve({ st: 'restrito', itens: [] }); };
+  return Promise.all([cap.cgLer ? opxLerCg(l, ok) : sem(), cap.diLer ? opxLerDi(l, ok) : sem(), opxLerTpls(ok), pjDocsLerCliente(l, ok)]).then(function(r){
+    if(!ok() || r[0] === null || r[1] === null || r[2] === null) return false;
+    pjDocsGravar(id, r[0], r[1]); x.tpls = r[2]; opxSincronizarTpls(); pjDocsMontar(); return true;
+  }, function(){ if(ok()){ pjDocsGravar(id, { st: 'erro', itens: [] }, { st: 'erro', itens: [] }); pjDocsMontar(); } return false; });
+}
+function pjDocsAoTrocar(l){   // outra OS: nada da anterior (mensagens, "lendo") acompanha; os dados do projeto são relidos
+  if(!pjDocsModo(l)) return;
+  pjDocsGarantirOp(); var x = opx();
+  ['cg', 'di', 'cgEd', 'diEd'].forEach(function(a){ delete x.msg[a]; });
+  pjDocsGravar(l.id, { st: 'carregando', itens: [] }, { st: 'carregando', itens: [] });
+}
+var _pjDocsAbrir0 = pjAbrir;
+pjAbrir = function(chave, opts){
+  var o = opts || {}, l0 = pjAcha(chave);
+  if(l0 && !o.silencioso && estadoPJ.abertoId !== l0.id){ try { pjDocsAoTrocar(l0); } catch(_e){} }
+  var r = _pjDocsAbrir0.apply(this, arguments);
+  if(!l0 || !r || typeof r.then !== 'function') return r;
+  return r.then(function(v){
+    try {
+      var e = estadoPJ, det = e.det;
+      if(e.abertoId === l0.id && det && det.status === 'ok' && det.id === l0.id && pjDocsModo(det.l)){
+        var p = opxProj(det.l);
+        if(!(o.silencioso && p && p.cg.st !== 'erro' && p.di.st !== 'erro')) pjDocsLer(det.l);   // leitura silenciosa periódica não relê (só repara falha)
+      }
+    } catch(_e){}
+    return v;
+  });
+};
+var _pjDocsRenderPront0 = pjRenderProntuario;
+pjRenderProntuario = function(){ var r = _pjDocsRenderPront0.apply(this, arguments); try { pjDocsMontar(); } catch(_e){} return r; };
+var _pjDocsAbrirOp0 = abrirOperacaoProntuario;
+abrirOperacaoProntuario = function(){ try { pjDocsDesmontar(); } catch(_e){} return _pjDocsAbrirOp0.apply(this, arguments); };
+// END ZIP OS V1.10.0 DOCUMENTOS DA OS
 
 // BEGIN ZIP OS V8.20.0 ARQUIVOS INTEGRADOS (PDFs de notas fiscais + fotos da galeria dos fornecedores; ver PLANO.md e MAPA_FONTES.md)
 // Central Arquivos: SOMENTE arquivos efetivamente enviados (PDFs de notas fiscais + fotos da galeria dos fornecedores). Reaproveita os filtros/colunas/confirmação dupla da referência V8.2.3 e os helpers foArq*/vg*/cr* da 8.17.0.

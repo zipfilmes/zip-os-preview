@@ -722,6 +722,48 @@ html[data-theme="dark"] .hvDemLista li{color:#ffe08a;border-bottom-color:#6b5a2a
 html[data-theme="dark"] .hvDemSt{color:#e0b020}
 html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
 </style>
+<style id="zos133Css">
+/* 1.12.0 · Editar datas da OS: cabeçalho fixo, corpo com rolagem e rodapé com o fundo do próprio painel (sem fallback branco), nos dois temas e no celular */
+#modalEditarDatas .modalbox{display:flex;flex-direction:column;overflow:hidden;padding:0;max-width:460px;width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+#modalEditarDatas .zos-ed-cab{flex:0 0 auto;padding:20px 22px 0}
+#modalEditarDatas .zos-ed-cab h2{margin:0 0 6px}
+#modalEditarDatas .zos-ed-cab p{margin:0 0 12px;font-size:13px}
+#modalEditarDatas .zos-ed-corpo{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 22px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#modalEditarDatas .zos-ed-campos{display:flex;flex-direction:column;gap:12px}
+#modalEditarDatas .zos-ed-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+#modalEditarDatas .zos-ed-campos label{display:block;min-width:0}
+#modalEditarDatas .zos-ed-campos input{display:block;width:100%;min-width:0;height:42px;margin-top:4px;padding:8px 10px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;font-size:14px}
+#modalEditarDatas .zos-ed-erro{color:var(--red);font-size:13px;padding:8px 22px 0}
+#modalEditarDatas .zos-ed-erro:empty{display:none}
+#modalEditarDatas .zos-ed-acoes{flex:0 0 auto;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:12px 22px 16px;margin-top:10px;background:var(--panel);border-top:1px solid var(--line)}
+html[data-theme="dark"] #modalEditarDatas .modalbox{background:var(--panel)}
+html[data-theme="dark"] #modalEditarDatas .zos-ed-erro{color:#ffb4b9}
+@media(max-width:560px){#modalEditarDatas{padding:8px}#modalEditarDatas .zos-ed-grade{grid-template-columns:1fr}#modalEditarDatas .zos-ed-cab{padding:14px 14px 0}#modalEditarDatas .zos-ed-corpo{padding:0 14px}#modalEditarDatas .zos-ed-erro{padding:8px 14px 0}#modalEditarDatas .zos-ed-acoes{padding:10px 14px 14px}#modalEditarDatas .zos-ed-acoes .btn{flex:1 1 120px}}
+/* 1.12.0 · Financeiro: destaque temporário do ponto aberto por alerta/atalho */
+.zos-fin-foco{outline:3px solid #2563eb;outline-offset:2px;border-radius:8px;transition:outline-color .3s}
+html[data-theme="dark"] .zos-fin-foco{outline-color:#8fb8ee}
+/* 1.12.0 · Contas a Receber: coluna Etapa e indicadores auxiliares */
+.zos-cr-aux{display:inline-block;margin:3px 4px 0 0;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;background:#e0e7ff;color:#3730a3}
+.zos-cr-aux.atraso{background:#fee2e2;color:#991b1b}
+html[data-theme="dark"] .zos-cr-aux{background:#26364d;color:#b8d5ff}
+html[data-theme="dark"] .zos-cr-aux.atraso{background:#422b31;color:#ffb4b9}
+/* 1.12.0 · Agenda: feriados e pontos facultativos calculados (cinza-chumbo + etiqueta vermelha, contraste mínimo 4,5:1 nos dois temas) */
+#agenda107 .ag-fer{display:flex;align-items:center;gap:6px;min-width:0;background:#3b434f;color:#fff;border-radius:8px;padding:5px 7px;margin-top:6px;font-size:12px;line-height:1.3;cursor:default}
+#agenda107 .ag-fer .ag-fer-t{flex:1 1 auto;min-width:0;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#agenda107 .ag-fer-e{flex:0 0 auto;background:#b42318;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800;text-transform:uppercase;white-space:nowrap}
+#agenda107 .ag-fer-nota{font-size:12px;color:var(--muted);margin-top:4px}
+#agenda107 .ag-mes-fx .ag-fx.ag-fer-fx{background:#3b434f;border-left-color:#b42318;color:#fff;cursor:default}
+#agenda107 .ag-mes-fx>.ag-fer-fx{pointer-events:none}
+#agenda107 .ag-fer-fx .t{color:#fff}
+#agenda107 .ag-fer-fx .fk{flex:0 0 auto;background:#b42318;color:#fff;border-radius:999px;padding:0 5px;font-size:9px;font-weight:800;text-transform:uppercase;line-height:12px}
+#agenda107 .ag-cel.fer .ag-cel-num b,#agenda107 .ag-dia.fer h4 b{color:#b42318}
+#agenda107 .ag-fer-sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:#3b434f;border-left:4px solid #b42318}
+html[data-theme="dark"] #agenda107 .ag-fer,html[data-theme="dark"] #agenda107 .ag-mes-fx .ag-fx.ag-fer-fx{background:#586174;box-shadow:0 0 0 1px #8b95a7 inset}
+html[data-theme="dark"] #agenda107 .ag-fer-e,html[data-theme="dark"] #agenda107 .ag-fer-fx .fk{background:#c4281c}
+html[data-theme="dark"] #agenda107 .ag-fer-sw{background:#586174}
+html[data-theme="dark"] #agenda107 .ag-cel.fer .ag-cel-num b,html[data-theme="dark"] #agenda107 .ag-dia.fer h4 b{color:#ff8a80}
+@media(max-width:700px){#agenda107 .ag-fer-fx .fk{display:none}}
+</style>
 <script id="zosTemaJs">
 /* V1.1.0.1 Tema por Usuário — rotina SEPARADA dos scripts de negócio/autenticação.
    Preferência Claro/Escuro guardada na conta (auth.users.raw_user_meta_data.zipos_theme) pela API Auth do próprio usuário.
@@ -1131,7 +1173,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.11.0 · Datas da OS</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.12.0 · Agenda e Financeiro</div>
 </aside>
 
 <main class="main">
@@ -2689,12 +2731,12 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
  <br><button class="btn btn2" onclick="closeModals()">Cancelar</button>
 </div></div>
 
-<div id="modalEditarDatas" class="modal"><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="modalEditarDatasTitulo" style="max-width:460px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto">
- <h2 id="modalEditarDatasTitulo">Editar datas da OS</h2>
- <p class="muted" style="margin-bottom:12px;font-size:13px">Só altera datas e horários já existentes; nada é criado ou excluído.</p>
- <div id="modalEditarDatasCampos" style="display:flex;flex-direction:column;gap:10px"></div>
- <div id="modalEditarDatasErro" role="alert" style="color:#b91c1c;font-size:13px;margin-top:8px"></div>
- <div style="position:sticky;bottom:0;background:var(--card,#fff);padding:10px 0 2px;margin-top:6px"><button class="btn" id="modalEditarDatasSalvar" onclick="pjEditarDatasSalvar()">Salvar datas</button> <button class="btn btn2" onclick="pjEditarDatasFechar()">Cancelar</button></div>
+<div id="modalEditarDatas" class="modal"><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="modalEditarDatasTitulo">
+ <div class="zos-ed-cab"><h2 id="modalEditarDatasTitulo">Editar datas da OS</h2>
+ <p class="muted">Só altera datas e horários já existentes; nada é criado ou excluído.</p></div>
+ <div class="zos-ed-corpo"><div id="modalEditarDatasCampos" class="zos-ed-campos"></div></div>
+ <div id="modalEditarDatasErro" class="zos-ed-erro" role="alert"></div>
+ <div class="zos-ed-acoes"><button class="btn btn2" onclick="pjEditarDatasFechar()">Cancelar</button><button class="btn" id="modalEditarDatasSalvar" onclick="pjEditarDatasSalvar()">Salvar datas</button></div>
 </div></div>
 
 <div id="modalCategorias" class="modal"><div class="modalbox" style="max-width:480px">
@@ -17778,7 +17820,7 @@ function _renderFinRecebimentosProntReal(card, d){
     else if(x.perda !== true){
       var g = _elProntReal('div'); g.className = 'formgrid';
       g.appendChild(_finCampoProntReal('Valor recebido agora (R$)', 'rec_valor_' + i, 'rec_valor_' + k, 16));
-      var lab = _rotuloProntReal('Data do recebimento'), inp = document.createElement('input');
+      var lab = _rotuloProntReal('Data em que o cliente pagou'), inp = document.createElement('input');
       inp.setAttribute('type', 'date'); inp.setAttribute('data-pa', 'campo-rec_data_' + i); inp.setAttribute('max', _hojeIsoRecProntReal());
       inp.value = _textoProntReal(fin.form['rec_data_' + k]) || _hojeIsoRecProntReal(); inp.disabled = !!fin.acao;
       inp.addEventListener('input', function(){ fin.form['rec_data_' + k] = inp.value; });
@@ -38343,7 +38385,8 @@ function voFaturamento(ativos, chk, notas){
   (ativos || []).forEach(function(p){
     var c = chk && chk.proj ? chk.proj[p.id] : null; if(!c) return;
     var emitida = c[VO_CHK.nfEm] === 'Sim' || !!emit[p.id], enviada = c[VO_CHK.nfEnv] === 'Sim' || !!env[p.id];
-    if(p.entregue && p.status === 'Financeiro' && c[VO_CHK.notif] !== undefined && c[VO_CHK.notif] !== 'Sim') out.semNotificar.push(p);
+    // 1.12.0: a antiga marcação "Cliente / Atendimento notificados" saiu das telas; o alerta usa a entrega REGISTRADA + liberação para faturamento ainda pendente (linha existente e não concluída)
+    if(p.entregue && p.status === 'Financeiro' && c[VO_CHK.lib] !== undefined && ['Sim', 'Recebido', 'Não aplicável'].indexOf(c[VO_CHK.lib]) < 0) out.semNotificar.push(p);   // nome da lista mantido (semNotificar = liberação pendente)
     if(emitida && !enviada && (c[VO_CHK.nfEnv] !== undefined || emit[p.id])) out.nfFaltaEnviar.push(p);
     if(c[VO_CHK.lib] === 'Sim' && c[VO_CHK.nfEm] === 'Não' && !emit[p.id]) out.liberadoSemNf.push(p);
   });
@@ -38675,7 +38718,7 @@ function voAlertasGestao(g, hoje, e){
   if(estadoVisaoOriginal.fontes.check){
     if(voFonteOk('check')){
       var chk = voChecklist(e.check), fat = voFaturamento(g.ativos, chk, voFonteOk('notas') ? e.notas : []), nm = function(p){ return '<b>' + voEsc(p.os) + '</b> ' + voEsc(p.cliente || p.titulo); };
-      fat.semNotificar.forEach(function(p){ ate.push({ titulo: '&#128240; ' + nm(p) + ' — aguardando notifica&#231;&#227;o de faturamento', os: p.os, dest: 'receber' }); });
+      fat.semNotificar.forEach(function(p){ ate.push({ titulo: '&#128240; ' + nm(p) + ' — entrega registrada, libera&#231;&#227;o para faturamento pendente', os: p.os, dest: 'receber' }); });
       fat.nfFaltaEnviar.forEach(function(p){ ate.push({ titulo: '&#128196; ' + nm(p) + ' — NF emitida, falta enviar ao cliente', os: p.os, dest: 'receber' }); });
       fat.liberadoSemNf.forEach(function(p){ inf.push({ titulo: '&#9989; ' + nm(p) + ' — liberado para faturar, aguardando NF', os: p.os, dest: 'receber' }); });
       if(chk.conflitos) falhas.push('checklist inconsistente em ' + chk.conflitos + ' projeto(s)');
@@ -38866,7 +38909,7 @@ function voDashAtendimento(g, hoje, e){
     var corpoFat;
     if(voFonteOk('check')){
       var fat = voFaturamento(emFin, voChecklist(e.check), []).semNotificar;
-      corpoFat = fat.length ? fat.map(function(pj){ return '<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;margin-bottom:8px;background:#fff7ed;border:1px solid #fed7aa"><span style="font-size:20px;flex-shrink:0">&#128176;</span><div><div style="font-size:14px;font-weight:700;color:var(--ink)">' + voEsc(pj.os) + ' &#8212; ' + voEsc(pj.cliente || pj.titulo) + '</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Projeto em Financeiro aguardando notifica&#231;&#227;o para faturar</div></div></div>'; }).join('') : '<div class="muted" style="font-size:13px">Nenhuma pend&#234;ncia.</div>';
+      corpoFat = fat.length ? fat.map(function(pj){ return '<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;margin-bottom:8px;background:#fff7ed;border:1px solid #fed7aa"><span style="font-size:20px;flex-shrink:0">&#128176;</span><div><div style="font-size:14px;font-weight:700;color:var(--ink)">' + voEsc(pj.os) + ' &#8212; ' + voEsc(pj.cliente || pj.titulo) + '</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Entrega registrada; libera&#231;&#227;o para faturamento pendente</div></div></div>'; }).join('') : '<div class="muted" style="font-size:13px">Nenhuma pend&#234;ncia.</div>';
     } else corpoFat = voAcompHtml(emFin);
     html += '<div class="card"><h3 style="margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:17px">&#128176; Faturamento pendente</h3>' + corpoFat + '</div>';
   }
@@ -38956,7 +38999,7 @@ function voDashFinanceiro(g, hoje, e){
     var ks = Object.keys(por).sort(function(a, b){ return por[b] - por[a] || (a < b ? -1 : 1); }), vis = ks.slice(0, 8);
     cob = vis.map(function(k){ return '<div class="notice red">' + voEsc(k) + ' &#8212; ' + voReais(por[k]) + ' vencido.</div>'; }).join('') + (ks.length > vis.length ? '<div class="muted" style="font-size:12px">+ ' + (ks.length - vis.length) + ' cliente(s) em atraso.</div>' : '') || '<div class="muted" style="font-size:13px">Nenhuma cobran&#231;a em atraso.</div>';
   } else cob = voPlacarIndisp(rc ? rc.motivo : (g.fontes.rec ? g.fontes.rec.st : 'erro'));
-  var lib = fat ? fat.semNotificar.map(function(p){ return '<div class="notice">' + voEsc(p.os) + ' &#8212; material entregue, aguardando notifica&#231;&#227;o de faturamento.</div>'; }).join('') : '';
+  var lib = fat ? fat.semNotificar.map(function(p){ return '<div class="notice">' + voEsc(p.os) + ' &#8212; entrega registrada, libera&#231;&#227;o para faturamento pendente.</div>'; }).join('') : '';
   if(lib && /Nenhuma cobran/.test(cob)) cob = '';
   box.innerHTML = '<div class="grid4">' + fin.caixa + fin.receber + fin.atraso + nf + '</div><div class="card"><h2>Aguardando cobran&#231;a</h2>' + lib + cob + '</div>';
 }
@@ -39068,7 +39111,7 @@ limparVisaoGeralRealPorAuth = function(){ try { limparVisaoOriginalPorAuth(); } 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 var FO_COL_NF = 'id,projeto_id,numero,valor,emitida_em,enviada_em,nome_arquivo,arquivo_path,data_upload,criado_em';
 var FO_COL_FORN = 'id,projeto_id,tipo_vinculo,status_pagamento,valor_previsto,item_descricao';
-var estadoFinOriginal = { seq: 0, uid: '', epoch: -1, nomes: { status: 'idle', mapa: {} }, notas: { status: 'idle', linhas: [], porProj: {} }, forn: { status: 'idle', linhas: [] }, abaAtual: '' };
+var estadoFinOriginal = { seq: 0, uid: '', epoch: -1, nomes: { status: 'idle', mapa: {} }, notas: { status: 'idle', linhas: [], porProj: {} }, forn: { status: 'idle', linhas: [] }, check: { status: 'idle', porProj: {} }, abaAtual: '' };
 var financeiroOriginalProvider = null;   // testes locais injetam um stub; em produção usa supabaseClient (RLS)
 var FO_ENTRADAS = {};                    // aba → função de entrada (cada bloco registra a sua)
 
@@ -39083,7 +39126,7 @@ function foCent(v){ return crCent(v); }
 function foTrocouConta(){ var e = estadoFinOriginal; return !crSessao() || e.uid !== String(currentUser.id) || e.epoch !== crEpoch(); }
 function foGarantirConta(){   // outra conta/época: nada do que foi lido antes sobrevive
   var e = estadoFinOriginal;
-  if(foTrocouConta()){ e.seq++; e.uid = crSessao() ? String(currentUser.id) : ''; e.epoch = crEpoch(); e.nomes = { status: 'idle', mapa: {} }; e.notas = { status: 'idle', linhas: [], porProj: {} }; e.forn = { status: 'idle', linhas: [] }; }
+  if(foTrocouConta()){ e.seq++; e.uid = crSessao() ? String(currentUser.id) : ''; e.epoch = crEpoch(); e.nomes = { status: 'idle', mapa: {} }; e.notas = { status: 'idle', linhas: [], porProj: {} }; e.forn = { status: 'idle', linhas: [] }; e.check = { status: 'idle', porProj: {} }; }
 }
 function foProvider(){
   if(financeiroOriginalProvider) return financeiroOriginalProvider;
@@ -39091,6 +39134,7 @@ function foProvider(){
     nomes: function(){ return supabaseClient.rpc('listar_equipe_operacional'); },
     notas: function(de, ate){ return supabaseClient.from('notas_fiscais').select(FO_COL_NF, { count: 'exact' }).order('id', { ascending: true }).range(de, ate); },
     forn: function(de, ate){ return supabaseClient.from('projeto_fornecedores').select(FO_COL_FORN, { count: 'exact' }).order('id', { ascending: true }).range(de, ate); },
+    check: function(de, ate){ return supabaseClient.from('financeiro_checklist').select('id,projeto_id,ordem,titulo,situacao', { count: 'exact' }).order('id', { ascending: true }).range(de, ate); },   // 1.12.0: próxima pendência em Contas a Receber
     cLeads: function(de, ate){ return supabaseClient.from('leads').select('id,os,atendimento_id,etapa,data_contato', { count: 'exact' }).order('id', { ascending: true }).range(de, ate); },
     cOrcs: function(de, ate){ return supabaseClient.from('orcamentos').select('id,lead_id,versao,valor_total,comissao,comissao_elegivel,comissao_responsavel_id', { count: 'exact' }).order('id', { ascending: true }).range(de, ate); },
     cHist: function(de, ate){ return supabaseClient.from('historicos').select('id,lead_id,descricao,data_evento', { count: 'exact' }).eq('area', 'comercial').ilike('descricao', '%Fechado%').order('id', { ascending: true }).range(de, ate); },
@@ -39102,7 +39146,7 @@ function foProvider(){
     anosHist: function(){ return supabaseClient.from('financeiro_anos_historicos').select('ano,faturamento,custos,projetos', { count: 'exact' }).order('ano', { ascending: true }).range(0, VG_PAGINA - 1); },
     anosHistInserir: function(reg){ return supabaseClient.from('financeiro_anos_historicos').insert(reg); },
     metasFin: function(){ return supabaseClient.from('financeiro_metas').select('ano,mes,valor,atualizado_em', { count: 'exact' }).order('ano', { ascending: true }).order('mes', { ascending: true }).range(0, VG_PAGINA - 1); },
-    contagem: function(nome){ var t = { notas: 'notas_fiscais', forn: 'projeto_fornecedores', cleads: 'leads', corcs: 'orcamentos', chist: 'historicos' }[nome], q = supabaseClient.from(t).select('id', { count: 'exact', head: true }); if(nome === 'chist') q = q.eq('area', 'comercial').ilike('descricao', '%Fechado%'); return q; }
+    contagem: function(nome){ var t = { notas: 'notas_fiscais', forn: 'projeto_fornecedores', check: 'financeiro_checklist', cleads: 'leads', corcs: 'orcamentos', chist: 'historicos' }[nome], q = supabaseClient.from(t).select('id', { count: 'exact', head: true }); if(nome === 'chist') q = q.eq('area', 'comercial').ilike('descricao', '%Fechado%'); return q; }
   };
 }
 // ---- nomes (qualquer perfil financeiro lê só id + nomes; a RPC exige usuário ativo) ----
@@ -39134,8 +39178,8 @@ function foLerFontes(){
   if(!foPode()) return Promise.resolve();
   foGarantirConta();
   var e = estadoFinOriginal, ctx = foCtxAtual();
-  if(e.notas.status === 'carregando' || e.forn.status === 'carregando') return Promise.resolve();
-  e.notas = { status: 'carregando', linhas: [], porProj: {} }; e.forn = { status: 'carregando', linhas: [] };
+  if(e.notas.status === 'carregando' || e.forn.status === 'carregando' || e.check.status === 'carregando') return Promise.resolve();
+  e.notas = { status: 'carregando', linhas: [], porProj: {} }; e.forn = { status: 'carregando', linhas: [] }; e.check = { status: 'carregando', porProj: {} };
   var prov = foProvider(), ok = function(){ return foCtxOk(ctx); };
   return vgLerFonte(ctx, ok, 'notas', function(a, b){ return prov.notas(a, b); }, prov).then(function(f){
     if(f === null || !ok()) return null;
@@ -39148,7 +39192,16 @@ function foLerFontes(){
     if(f === null || f === undefined || !ok()) return;
     e.forn = f.st === 'ok' ? { status: 'ok', linhas: f.linhas } : { status: f.st, linhas: [] };
     foRenderTudo();
-  }, function(){ if(ok()){ e.notas = { status: 'erro', linhas: [], porProj: {} }; e.forn = { status: 'erro', linhas: [] }; foRenderTudo(); } });
+    return vgLerFonte(ctx, ok, 'check', function(a, b){ return prov.check(a, b); }, prov).then(function(c){   // 1.12.0: checklist financeiro para a próxima pendência de Contas a Receber
+      if(c === null || c === undefined || !ok()) return;
+      if(c.st === 'ok'){
+        var m = {}, conf = {}; c.linhas.forEach(function(r){ if(!r || !r.projeto_id || typeof r.titulo !== 'string') return; var o = m[r.projeto_id] = m[r.projeto_id] || {}, k = r.titulo.trim(), s = String(r.situacao || '').trim(); if(k in o && o[k] !== s) conf[r.projeto_id] = true; o[k] = s; });
+        Object.keys(conf).forEach(function(k){ delete m[k]; });   // título repetido com situações diferentes = projeto inconsistente: sem checklist confiável
+        e.check = { status: 'ok', porProj: m, conflitos: conf };
+      } else e.check = { status: c.st, porProj: {} };
+      foRenderTudo();
+    });
+  }, function(){ if(ok()){ e.notas = { status: 'erro', linhas: [], porProj: {} }; e.forn = { status: 'erro', linhas: [] }; e.check = { status: 'erro', porProj: {} }; foRenderTudo(); } });
 }
 function foNumerosNF(projId){   // "Nº NF" da referência: números das notas do projeto ("—" se não há)
   var e = estadoFinOriginal; if(e.notas.status !== 'ok') return e.notas.status === 'carregando' || e.notas.status === 'idle' ? '' : '—';
@@ -39156,12 +39209,56 @@ function foNumerosNF(projId){   // "Nº NF" da referência: números das notas d
   return l.length ? l.join(', ') : '—';
 }
 function foTextoBuscaNF(projId){ var l = (estadoFinOriginal.notas.porProj[projId] || []).map(function(n){ return 'NF ' + String(n.numero || ''); }); return l.join(' '); }
+// ---- 1.12.0 · Contas a Receber: etapa real do Kanban e primeira pendência financeira ----
+// Etapa = status ATUAL do projeto (projetos.status lido em crCarregar), sem presumir que começa em Produção (projeto pode nascer em Edição). Ao chegar em Financeiro, mostra a primeira pendência da sequência do prontuário:
+// liberação → emitir NF → enviar NF → recebimento → fornecedores e custos de produção (ambos quando aplicam) → encerrar. Itens "Não aplicável" são pulados; linha de checklist inexistente não vira pendência inventada.
+// Mesmas regras do prontuário (foChecklistItens/foEtapasFeitas/foFornecedoresHtml); fontes não carregadas = texto explícito, nunca "tudo certo".
+var FO_ETAPA_ROT = { 'Produção': 'Em produção', 'Edição': 'Em edição', 'Ajuste': 'Em ajuste e entrega', 'Ajuste e Entrega': 'Em ajuste e entrega', 'Entrega': 'Em ajuste e entrega', 'Financeiro': 'Financeiro', 'Encerrado': 'Encerrado', 'Arquivado': 'Arquivado', 'Perda': 'Perda' };
+function foProxPendencia(l){
+  var e = estadoFinOriginal, ck = e.check;
+  if(ck.status === 'idle' || ck.status === 'carregando') return { ok: false, txt: 'Lendo checklist…' };
+  if(ck.status !== 'ok') return { ok: false, txt: 'Checklist financeiro indisponível' };
+  var c = ck.porProj[l.id];
+  if(!c) return { ok: false, txt: ck.conflitos && ck.conflitos[l.id] ? 'Checklist inconsistente' : 'Sem checklist financeiro' };
+  var nfOk = e.notas.status === 'ok', nf = nfOk ? (e.notas.porProj[l.id] || []) : [];
+  var feito = function(t){ return foConcluido(c[t]); }, existe = function(t){ return c[t] !== undefined; };
+  if(existe(VO_CHK.lib) && !feito(VO_CHK.lib)) return { ok: true, txt: 'Aguardando liberação para faturamento' };
+  if(existe(VO_CHK.nfEm) && !feito(VO_CHK.nfEm)){
+    if(!nfOk) return { ok: false, txt: 'Notas fiscais indisponíveis' };
+    if(!nf.some(function(n){ return n.emitida_em; })) return { ok: true, txt: 'Aguardando emissão da NF' };
+  }
+  if(existe(VO_CHK.nfEnv) && !feito(VO_CHK.nfEnv)){
+    if(!nfOk) return { ok: false, txt: 'Notas fiscais indisponíveis' };
+    if(!(nf.length > 0 && nf.every(function(n){ return n.enviada_em; }))) return { ok: true, txt: 'NF emitida · aguardando envio' };
+  }
+  if(l.situacao !== 'recebido' && l.situacao !== 'nao_aplicavel') return { ok: true, txt: l.situacao === 'sem_parcelas' ? 'Aguardando recebimento · sem parcelas cadastradas' : 'Aguardando recebimento' };
+  if(e.forn.status !== 'ok') return { ok: false, txt: e.forn.status === 'carregando' || e.forn.status === 'idle' ? 'Lendo fornecedores…' : 'Fornecedores indisponíveis' };
+  var fs = e.forn.linhas.filter(function(f){ return f && f.projeto_id === l.id && f.tipo_vinculo !== 'nao_se_aplica'; });
+  var pagaveis = fs.filter(function(f){ return f.tipo_vinculo === 'cadastrado' || f.tipo_vinculo === 'manual'; }), adef = fs.some(function(f){ return f.tipo_vinculo === 'a_definir'; });
+  var pendF = adef || (pagaveis.length > 0 && !pagaveis.every(function(f){ return f.status_pagamento === 'pago' || f.status_pagamento === 'nao_aplicavel'; }));
+  var pendC = !feito(FO_ITEM_CUSTOS);
+  if(pendF || pendC) return { ok: true, txt: 'Aguardando pagamento de ' + [pendF ? 'fornecedores' : '', pendC ? 'custos de produção' : ''].filter(Boolean).join(' e ') };
+  return { ok: true, txt: 'Aguardando encerramento' };
+}
+function foStatusCelula(l, hoje){   // coluna Status ORIGINAL (9 colunas): etapa do Kanban fora do Financeiro; no Financeiro, a pendência real em linguagem natural (sem repetir "Pendente")
+  var st = l.statusProjeto, rot, cls;
+  if(st === 'Financeiro'){ var px = foProxPendencia(l); rot = px.txt; cls = px.ok ? 'warn' : 'info'; }
+  else { rot = FO_ETAPA_ROT[st] || st || '—'; cls = st === 'Encerrado' ? 'ok' : 'info'; }
+  return '<span class="badge ' + cls + '" data-pa="cr-status">' + foEsc(rot) + '</span>' + foAuxStatus(l, hoje);
+}
+function foAuxStatus(l, hoje){
+  var a = '';
+  if(l.recC > 0 && l.saldoC > 0) a += '<span class="zos-cr-aux">Pagamento parcial</span>';
+  if(l.saldoC > 0 && l.venc && l.venc < hoje) a += '<span class="zos-cr-aux atraso">Em atraso</span>';
+  return a ? '<div>' + a + '</div>' : '';
+}
 // ---- roteamento das abas (showFin da referência, ligado às leituras reais) ----
 showFin = function(id, btn){
   document.querySelectorAll('#financeiro .subsection').forEach(function(s){ s.classList.remove('active'); });
   var alvo = document.getElementById(id); if(alvo) alvo.classList.add('active');
   document.querySelectorAll('#financeiro .tabs button').forEach(function(b){ b.classList.remove('active'); });
   if(btn) btn.classList.add('active');
+  if(!foNavInterno && estadoFinOriginal.abaAtual !== id) foNavSeq++;   // sair da aba cancela a navegação por alerta/atalho em andamento
   estadoFinOriginal.abaAtual = id;
   if(id === 'finSemAtend'){ try { aoEntrarFinSemAtendReal(); } catch(_e){} return; }   // "Sem atendimento": fluxo REAL anterior (leitura, custos, comissão, regularização), com a permissão/persistência que ele já aplica; sem recursão nem dados demonstrativos
   if(!foPode()) return;
@@ -39172,7 +39269,83 @@ function foAbrirAba(id){
   tabs.forEach(function(b){ if(String(b.getAttribute('onclick') || '').indexOf("'" + id + "'") >= 0) btn = b; });
   showFin(id, btn);
 }
-function foIrReceber(os){ foAbrirAba('finReceber'); if(os) setTimeout(function(){ try { abrirProntuarioFin(os); } catch(_e){} }, 50); }
+// 1.12.0 · navegação por OS/ID até o prontuário financeiro. Antes: trocar de aba disparava crCarregar() (que esvazia as linhas) e, 50 ms depois, a OS "não existia" para foLinhaCr.
+// Agora: aba sem recarregar quando a leitura já está válida; espera (com prazo) a leitura terminar; só então abre o prontuário pela MESMA fonte autorizada da linha manual (OS, com o ID como alternativa);
+// cada clique novo invalida os anteriores (foNavSeq) e, com o prontuário carregado, rola/foca o ponto pedido.
+// Também invalidam a navegação em curso (foNavSeq++): sair da aba, sair da seção Financeiro, abrir manualmente outra OS, fechar o prontuário, trocar de conta/perfil. Chamadas internas da própria navegação usam foNavInterno para não se auto-cancelar.
+var foNavSeq = 0, foPularCargaCr = false, foNavInterno = false;
+function foLinhaCrPorId(id){ var r = null; if(id) estadoContasReceberReais.linhas.forEach(function(l){ if(l.id === id) r = l; }); return r; }
+function foCrSessaoOk(){ var cr = estadoContasReceberReais; return crSessao() && cr.ownerUserId === String(currentUser.id) && cr.epoch === crEpoch(); }
+function foNavCtx(tok){ return { tok: tok, uid: crSessao() ? String(currentUser.id) : '', epoch: crEpoch() }; }
+function foNavVivo(c, aba){   // mesma navegação, mesma conta/sessão, ainda no Financeiro (e na aba pedida)
+  if(!c || c.tok !== foNavSeq || !foPode() || !c.uid || String(currentUser.id) !== c.uid || crEpoch() !== c.epoch) return false;
+  var sf = document.getElementById('financeiro'); if(!(sf && sf.classList.contains('active'))) return false;
+  return !aba || estadoFinOriginal.abaAtual === aba;
+}
+function foAbrirAbaInterna(id){ foNavInterno = true; try { foAbrirAba(id); } finally { foNavInterno = false; } }
+function foEsperar(vivo, pronto, prazo){   // → Promise<'ok'|'cancelado'|'falha'|'tempo'>; vivo() false = navegação invalidada; pronto() devolve 'ok'|'falha'|null (ainda em curso)
+  return new Promise(function(res){
+    var t0 = Date.now();
+    (function tick(){
+      if(!vivo()) return res('cancelado');
+      var r = pronto(); if(r) return res(r);
+      if(Date.now() - t0 > (prazo || 30000)) return res('tempo');
+      setTimeout(tick, 120);
+    })();
+  });
+}
+function foNavAviso(txt){   // mensagem honesta no lugar do prontuário quando a navegação não pôde abrir a ficha (não mexe em ação financeira em andamento)
+  var el = foDom('finProntuario'), p = estadoFinPront; if(!el || p.acao) return;
+  p.seq++; p.os = ''; p.status = 'idle'; p.d = null; p.form = {}; p.msg = null;
+  el.style.display = 'block';
+  el.innerHTML = '<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div class="notice red" style="font-size:13px;padding:8px 10px;margin:0;flex:1" data-pa="fin-nav-aviso">' + foEsc(txt) + '</div><button class="btn btn2" style="font-size:13px" onclick="foFecharProntuario()">✕ Fechar</button></div></div>';
+  try { el.scrollIntoView({ block: 'start' }); } catch(_e){}
+}
+var _foShowNav = show;
+show = function(id){ if(id !== 'financeiro' && !foNavInterno) foNavSeq++; return _foShowNav.apply(this, arguments); };
+function foFocarPonto(idEl){
+  var el = idEl ? document.getElementById(idEl) : null;
+  if(!el && /^finParc-/.test(String(idEl || ''))) el = document.getElementById('finSec-rec');   // parcela não localizada: vai ao bloco do recebimento
+  if(!el) return false;
+  try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(_e){ try { el.scrollIntoView(); } catch(_e2){} }
+  try { if(!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } catch(_e){}
+  el.classList.add('zos-fin-foco'); setTimeout(function(){ try { el.classList.remove('zos-fin-foco'); } catch(_e){} }, 2800);
+  return true;
+}
+function foIrReceber(os, op){
+  op = op || {};
+  var tok = ++foNavSeq;
+  if(!foPode()) return;
+  var ctx = foNavCtx(tok), vivo = function(aba){ return foNavVivo(ctx, aba); };
+  foNavInterno = true;
+  try {
+    try { var sf = document.getElementById('financeiro'); if(!(sf && sf.classList.contains('active')) && typeof voIrSecao === 'function') voIrSecao('financeiro'); } catch(_e){}   // vindo de outra seção (ex.: Projetos Ativos)
+    var cr = estadoContasReceberReais;
+    foPularCargaCr = foCrSessaoOk() && (cr.status === 'ok' || cr.status === 'incompleto' || cr.status === 'carregando');   // leitura válida ou já em curso: não recomeçar (recomeçar esvazia as linhas)
+    foAbrirAba('finReceber');
+  } finally { foPularCargaCr = false; foNavInterno = false; }
+  if(!os && !op.id) return;
+  var esperarLeitura = function(){ return foEsperar(function(){ return vivo('finReceber'); }, function(){ var s = estadoContasReceberReais.status; return !foCrSessaoOk() ? (s === 'carregando' || s === 'idle' ? null : 'falha') : (s === 'ok' || s === 'incompleto') ? 'ok' : (s === 'carregando' || s === 'idle') ? null : 'falha'; }); };
+  var abrir = function(releu){
+    esperarLeitura().then(function(r){
+      if(r === 'cancelado' || !vivo('finReceber')) return;
+      if(r === 'falha'){ foNavAviso('Não foi possível ler as contas a receber agora, então a ficha da ' + (os ? 'OS ' + os : 'OS escolhida') + ' não foi aberta. Tente novamente em instantes.'); return; }
+      if(r === 'tempo'){ foNavAviso('A leitura das contas a receber demorou mais que o esperado, então a ficha da ' + (os ? 'OS ' + os : 'OS escolhida') + ' não foi aberta. Tente novamente.'); return; }
+      var l = foLinhaCr(os) || foLinhaCrPorId(op.id);
+      if(!l && !releu){ crCarregar(); abrir(true); return; }   // leitura em cache pode ser anterior à OS (ou incompleta): uma única releitura antes de concluir que ela não existe
+      var alvo = l ? l.os : String(os || '');
+      if(!vivo('finReceber')) return;
+      foNavInterno = true;
+      try { abrirProntuarioFin(alvo); } catch(_e){} finally { foNavInterno = false; }
+      if(!l || !op.ponto) return;
+      foEsperar(function(){ return vivo('finReceber'); }, function(){ var p = estadoFinPront; return p.os !== alvo ? null : p.status === 'ok' ? 'ok' : (p.status === 'ausente' || p.status === 'erro') ? 'falha' : null; }).then(function(r2){
+        if(r2 !== 'ok') return;
+        setTimeout(function(){ if(vivo('finReceber') && estadoFinPront.os === alvo) foFocarPonto(op.ponto); }, 60);
+      });
+    });
+  };
+  abrir(false);
+}
 // ---- repintura geral (cada bloco registra o seu repintor) ----
 var FO_REPINTORES = [];
 function foRenderTudo(){ FO_REPINTORES.forEach(function(f){ try { f(); } catch(_e){} }); }
@@ -39183,7 +39356,8 @@ function foLimparDomBase(){
   var m = foDom('finDashPlacarMes'); if(m) m.textContent = '';
 }
 function limparFinOriginalPorAuth(){
-  var e = estadoFinOriginal; e.seq++; e.uid = ''; e.epoch = -1; e.nomes = { status: 'idle', mapa: {} }; e.notas = { status: 'idle', linhas: [], porProj: {} }; e.forn = { status: 'idle', linhas: [] }; e.abaAtual = '';
+  foNavSeq++;
+  var e = estadoFinOriginal; e.seq++; e.uid = ''; e.epoch = -1; e.nomes = { status: 'idle', mapa: {} }; e.notas = { status: 'idle', linhas: [], porProj: {} }; e.forn = { status: 'idle', linhas: [] }; e.check = { status: 'idle', porProj: {} }; e.abaAtual = '';
   foLimparDomBase();
   FO_LIMPEZAS.forEach(function(f){ try { f(); } catch(_e){} });
 }
@@ -39242,12 +39416,16 @@ function foAlertas(hoje){
   var vo = e.status === 'ok' && e.escopo === 'visao' && e.perfil === perfil && e.completo;
   if(!vo) return { itens: out, falhas: ['leitura em andamento'], pronto: false };
   var sem = foPessoasSemMeta(hoje);
-  if(sem && sem.length) out.push({ msg: '⚙️ Meta de ' + foEsc(voMesRotulo(hoje.slice(0, 7))) + ' não definida para: <b>' + sem.join(', ') + '</b> — acesse Metas Comercial para configurar.', tipo: 'yellow', os: '', clicavel: false });
+  if(sem && sem.length) out.push({ msg: '⚙️ Meta de ' + foEsc(voMesRotulo(hoje.slice(0, 7))) + ' não definida para: <b>' + sem.join(', ') + '</b> — <u>clique para abrir Metas Comercial e configurar</u>.', tipo: 'yellow', os: '', destino: 'metas', clicavel: true });
   if(g.status === 'ok' && g.fontes.proj && g.fontes.proj.st === 'ok' && voFonteOk('check')){
     var fat = voFaturamento(g.ativos, voChecklist(e.check), voFonteOk('notas') ? e.notas : []), nm = function(p){ return foEsc(p.os) + ' — ' + foEsc(p.cliente || p.titulo); };
-    fat.semNotificar.forEach(function(p){ out.push({ msg: '🎬 <b>Entrega final registrada pela edição:</b> ' + nm(p) + ' • confirmar liberação de faturamento.', tipo: 'orange', os: p.os, clicavel: true }); });
-    fat.liberadoSemNf.forEach(function(p){ out.push({ msg: 'OS liberada para faturamento: ' + nm(p) + ' • aguardando emissão da NF.', tipo: '', os: p.os, clicavel: true }); });
-    fat.nfFaltaEnviar.forEach(function(p){ out.push({ msg: 'NF emitida, mas ainda não enviada: ' + nm(p) + ' • enviar ao cliente.', tipo: '', os: p.os, clicavel: true }); });
+    fat.semNotificar.forEach(function(p){ out.push({ msg: '🎬 <b>Entrega final registrada pela edição:</b> ' + nm(p) + ' • liberação para faturamento pendente — <u>abrir a liberação no checklist</u>.', tipo: 'orange', os: p.os, id: p.id, ponto: 'finSec-lib', clicavel: true }); });
+    fat.liberadoSemNf.forEach(function(p){ out.push({ msg: 'OS liberada para faturamento: ' + nm(p) + ' • <u>emitir e registrar a NF no card Nota Fiscal</u>.', tipo: '', os: p.os, id: p.id, ponto: 'finSec-nf', clicavel: true }); });
+    fat.nfFaltaEnviar.forEach(function(p){
+      // Há NF listada sem envio marcado: o controle real é "Marcar enviada" no card Nota Fiscal (a linha do checklist só acompanha/permite marcar quando não há NF listada).
+      var noCard = voFonteOk('notas') && (e.notas || []).some(function(n){ return n && n.projeto_id === p.id && !n.enviada_em; });
+      out.push({ msg: 'NF emitida, mas ainda não enviada: ' + nm(p) + ' • <u>' + (noCard ? 'marcar a NF como enviada no card Nota Fiscal' : 'marcar o envio ao cliente no checklist') + '</u>.', tipo: '', os: p.os, id: p.id, ponto: noCard ? 'finSec-nf' : 'finSec-nfenv', clicavel: true });
+    });
     if(voChecklist(e.check).conflitos) falhas.push('checklist inconsistente');
   } else falhas.push('checklist financeiro');
   return { itens: out, falhas: falhas, pronto: true };
@@ -39260,7 +39438,16 @@ function foAlertasHtml(hoje){
   var itens = r.itens.map(function(a, i){ return foNotice(a.msg, a.tipo, a.clicavel ? 'cursor:pointer;' : '').replace('<div class="notice', a.clicavel ? '<div onclick="foAlertaClique(' + i + ')" class="notice' : '<div class="notice'); }).join('');
   return '<div style="' + (r.itens.length > 4 ? 'max-height:220px;overflow-y:auto;padding-right:4px;' : '') + '">' + itens + '</div>' + nota;
 }
-function foAlertaClique(i){ var a = foAlertasAtuais[i]; if(a && a.os) foIrReceber(a.os); }
+function foAlertaClique(i){
+  var a = foAlertasAtuais[i]; if(!a) return;
+  if(a.destino === 'metas'){
+    var tm = ++foNavSeq, cm = foNavCtx(tm);   // foco só se, 200 ms depois, o usuário ainda estiver nesta navegação (mesma conta, aba Metas)
+    try { foAbrirAbaInterna('finMetas'); } catch(_e){}
+    setTimeout(function(){ if(foNavVivo(cm, 'finMetas')) foFocarPonto('finMetas'); }, 200);
+    return;
+  }
+  if(a.os || a.id) foIrReceber(a.os, { id: a.id, ponto: a.ponto });
+}
 // ---- Cobrança e Pagamentos ----
 function foRotuloRec(x){ return 'Recebimento do cliente — Parcela ' + x.numero + (x.descricao ? ' (' + foEsc(x.descricao) + ')' : ''); }
 function foCobrancaHtml(hoje){
@@ -39270,14 +39457,14 @@ function foCobrancaHtml(hoje){
   if(pf.nAnomalias) return '<div class="card"><h2>🔔 Cobrança e Pagamentos</h2><div class="muted" style="font-size:13px">Indisponível: valores incoerentes no banco.</div></div>';
   var e = estadoVisaoOriginal, chk = (e.status === 'ok' && e.escopo === 'visao' && voFonteOk('check')) ? voChecklist(e.check) : null;
   var atrasadas = pf.atrasados, semData = pf.semVencimento.filter(function(it){ if(!chk) return true; var c = chk.proj[it.l.id]; return !!c && c[VO_CHK.lib] === 'Sim'; });
-  var idx = function(os){ foCobrancaAtuais.push(os); return foCobrancaAtuais.length - 1; };
-  var clique = function(os){ return 'onclick="foCobrancaClique(' + idx(os) + ')"'; };
+  var idx = function(os, id, ponto){ foCobrancaAtuais.push({ os: os, id: id, ponto: ponto }); return foCobrancaAtuais.length - 1; };
+  var clique = function(os, id, ponto){ return 'onclick="foCobrancaClique(' + idx(os, id, ponto) + ')"'; };
   var htmlAtr = atrasadas.length ? '<div style="margin-bottom:' + (semData.length ? '14px' : '0') + '"><div style="font-size:12px;font-weight:700;color:#dc2626;margin-bottom:6px">⚠️ ATRASADOS (' + atrasadas.length + ')</div>'
     + atrasadas.slice(0, FO_LIMITE_COBRANCA).map(function(it){ var d = pfDiasAtraso(it.x.venc, hoje);
-      return '<div class="notice red" style="margin-bottom:5px;padding:8px 10px;font-size:13px;cursor:pointer" ' + clique(it.l.os) + '><b>' + foEsc(it.l.cliente || '(cliente não legível)') + '</b> (' + foEsc(it.l.os) + ') — ' + foRotuloRec(it.x) + ' vencido há ' + d + ' dia' + (d !== 1 ? 's' : '') + ' • ' + foBRLc(it.saldoC) + '</div>'; }).join('')
+      return '<div class="notice red" style="margin-bottom:5px;padding:8px 10px;font-size:13px;cursor:pointer" ' + clique(it.l.os, it.l.id, 'finParc-' + it.x.id) + '><b>' + foEsc(it.l.cliente || '(cliente não legível)') + '</b> (' + foEsc(it.l.os) + ') — ' + foRotuloRec(it.x) + ' vencido há ' + d + ' dia' + (d !== 1 ? 's' : '') + ' • ' + foBRLc(it.saldoC) + ' • <u>Conferir pagamento da parcela</u></div>'; }).join('')
     + (atrasadas.length > FO_LIMITE_COBRANCA ? '<p class="muted" style="font-size:11px">+ ' + (atrasadas.length - FO_LIMITE_COBRANCA) + ' outros...</p>' : '') + '</div>' : '';
   var htmlSem = semData.length ? '<div><div style="font-size:12px;font-weight:700;color:#d97706;margin-bottom:6px">📅 RECEBIMENTOS SEM DATA COMBINADA (' + semData.length + ')</div>'
-    + semData.slice(0, FO_LIMITE_COBRANCA).map(function(it){ return '<div class="notice" style="margin-bottom:5px;padding:8px 10px;font-size:13px;cursor:pointer" ' + clique(it.l.os) + '><b>' + foEsc(it.l.cliente || '(cliente não legível)') + '</b> (' + foEsc(it.l.os) + ') — ' + foRotuloRec(it.x) + ' sem data combinada • defina a data prevista de recebimento</div>'; }).join('')
+    + semData.slice(0, FO_LIMITE_COBRANCA).map(function(it){ return '<div class="notice" style="margin-bottom:5px;padding:8px 10px;font-size:13px;cursor:pointer" ' + clique(it.l.os, it.l.id, 'finParc-' + it.x.id) + '><b>' + foEsc(it.l.cliente || '(cliente não legível)') + '</b> (' + foEsc(it.l.os) + ') — ' + foRotuloRec(it.x) + ' sem data combinada • <u>abrir a parcela e definir a data prevista</u></div>'; }).join('')
     + (semData.length > FO_LIMITE_COBRANCA ? '<p class="muted" style="font-size:11px">+ ' + (semData.length - FO_LIMITE_COBRANCA) + ' outros...</p>' : '') + '</div>' : '';
   // Fornecedores a pagar depois que o cliente já pagou por completo (fonte: projeto_fornecedores)
   var htmlForn = '', nForn = 0, fn = estadoFinOriginal.forn;
@@ -39288,14 +39475,14 @@ function foCobrancaHtml(hoje){
     if(lista.length) htmlForn = '<div style="margin-top:' + ((atrasadas.length || semData.length) ? '14px' : '0') + '"><div style="font-size:12px;font-weight:700;color:#7c3aed;margin-bottom:6px">🎬 FORNECEDORES A PAGAR APÓS CLIENTE PAGAR (' + lista.length + ')</div>'
       + lista.slice(0, FO_LIMITE_COBRANCA).map(function(l){
         var fs = porProj[l.id], v = 0, def = false; fs.forEach(function(f){ var c = foCent(f.valor_previsto); if(isFinite(c)) v += c; if(f.tipo_vinculo === 'a_definir') def = true; });
-        return '<div class="notice" style="margin-bottom:5px;padding:8px 10px;font-size:13px;cursor:pointer;background:#f5f3ff;border-color:#ddd6fe" ' + clique(l.os) + '><b>' + foEsc(l.cliente || '(cliente não legível)') + '</b> (' + foEsc(l.os) + ') — ' + fs.length + ' fornecedor' + (fs.length !== 1 ? 'es' : '') + ' pendente' + (fs.length !== 1 ? 's' : '') + ' • cliente já pagou; falta pagar fornecedor • ' + foBRLc(v) + (def ? ' • ⏳ há fornecedor a definir' : '') + '</div>'; }).join('')
+        return '<div class="notice" style="margin-bottom:5px;padding:8px 10px;font-size:13px;cursor:pointer;background:#f5f3ff;border-color:#ddd6fe" ' + clique(l.os, l.id, 'finSec-forn') + '><b>' + foEsc(l.cliente || '(cliente não legível)') + '</b> (' + foEsc(l.os) + ') — ' + fs.length + ' fornecedor' + (fs.length !== 1 ? 'es' : '') + ' pendente' + (fs.length !== 1 ? 's' : '') + ' • cliente já pagou; falta pagar fornecedor • ' + foBRLc(v) + (def ? ' • ⏳ há fornecedor a definir' : '') + '</div>'; }).join('')
       + (lista.length > FO_LIMITE_COBRANCA ? '<p class="muted" style="font-size:11px">+ ' + (lista.length - FO_LIMITE_COBRANCA) + ' outros...</p>' : '') + '</div>';
   }
   var nota = fn.status !== 'ok' && fn.status !== 'idle' && fn.status !== 'carregando' ? '<div class="muted" style="font-size:12px;margin-top:8px">Fornecedores a pagar: indisponível.</div>' : '';
   if(!atrasadas.length && !semData.length && !nForn) return '<div class="card"><h2>🔔 Cobrança e Pagamentos</h2>' + (nota ? '<div class="muted" style="font-size:13px">Sem pendências nas fontes disponíveis.</div>' + nota : '<div class="notice" style="color:var(--green);font-size:13px;padding:10px">✅ Nenhuma pendência de cobrança ou pagamento no momento.</div>') + '</div>';
   return '<div class="card"><h2>🔔 Cobrança e Pagamentos</h2>' + htmlAtr + htmlSem + htmlForn + nota + '</div>';
 }
-function foCobrancaClique(i){ var os = foCobrancaAtuais[i]; if(os) foIrReceber(os); }
+function foCobrancaClique(i){ var a = foCobrancaAtuais[i]; if(a) foIrReceber(a.os, { id: a.id, ponto: a.ponto }); }
 function foRenderDash(){
   var cards = foDom('finDashCards'); if(!cards) return;
   if(!foPode()){ foLimparDomBase(); var st = foDom('finDashStatusReal'); if(st) st.innerHTML = '<div style="padding:8px 12px;font-size:13px;color:var(--red)">Sem permissão para ver o Financeiro.</div>'; return; }
@@ -39385,7 +39572,7 @@ function foRenderReceber(){
   linhas.sort(function(a, b){ return (a.venc || '9999') < (b.venc || '9999') ? -1 : (a.venc || '9999') > (b.venc || '9999') ? 1 : a.os < b.os ? -1 : a.os > b.os ? 1 : 0; });
   if(!e.linhas.length){ el.innerHTML = foMsgLinha(CR_MSG.vazio); return; }
   if(!linhas.length){ el.innerHTML = foMsgLinha(emAberto ? 'Nenhum projeto com cobrança em aberto. Para ver os quitados use o Histórico ou escolha "Todos os status".' : 'Nenhum projeto com cobrança encontrado.'); return; }
-  var totalV = 0, totalP = 0, nSemTotal = 0;
+  var totalV = 0, totalP = 0, nSemTotal = 0, hojeCr = crHojeSP();
   var rows = linhas.map(function(l){
     var semP = l.situacao === 'sem_parcelas', pct = foPctPago(l);
     if(!semP && l.situacao !== 'nao_aplicavel'){ totalV += l.prevC; totalP += l.recC; } else nSemTotal++;
@@ -39397,7 +39584,7 @@ function foRenderReceber(){
       + '<td class="money">' + (semP ? '—' : foBRLc(l.prevC)) + '</td>'
       + '<td class="money" style="color:#065f46;font-weight:700">' + (semP ? '—' : foBRLc(l.recC)) + '</td>'
       + '<td class="money" style="color:' + (l.saldoC > 0 ? '#dc2626' : 'var(--muted)') + '">' + (semP ? '—' : foBRLc(l.saldoC)) + '</td>'
-      + '<td style="font-weight:700">' + (semP ? '—' : pct + '%') + '</td><td>' + foBadgePag(l) + '</td></tr>';
+      + '<td style="font-weight:700">' + (semP ? '—' : pct + '%') + '</td><td>' + foStatusCelula(l, hojeCr) + '</td></tr>';
   }).join('');
   var tot = e.completo
     ? '<tr style="background:#f8fafc;font-weight:700"><td colspan="4"><b>Total Geral</b>' + (nSemTotal ? ' <span class="muted" style="font-weight:400;font-size:11px">(' + nSemTotal + ' sem parcelas/não aplicável fora do total)</span>' : '') + '</td><td class="money"><b>' + foBRLc(totalV) + '</b></td><td class="money" style="color:#065f46"><b>' + foBRLc(totalP) + '</b></td><td class="money" style="color:#dc2626"><b>' + foBRLc(totalV - totalP) + '</b></td><td><b>' + (totalV > 0 ? Math.round((totalP / totalV) * 100) : 0) + '%</b></td><td></td></tr>'
@@ -39440,14 +39627,14 @@ function foCliqueLinha(tr){ var os = tr && tr.getAttribute ? tr.getAttribute('da
 renderContasReceberReais = function(){ foRenderReceber(); };
 renderHistoricoFinanceiroReal = function(){ foRenderHistorico(); };
 FO_REPINTORES.push(foRenderReceber, foRenderHistorico);
-FO_ENTRADAS.finReceber = function(){ foCarregarNomes(); foLerFontes(); crCarregar(); };
+FO_ENTRADAS.finReceber = function(){ foCarregarNomes(); foLerFontes(); if(!foPularCargaCr) crCarregar(); };
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // V8.17.0 · Prontuário financeiro (referência: abrirProntuarioFin). Trilho, resumo comercial, informações do cliente, status financeiro (checklist), recebimentos, datas de recebimento, notas fiscais,
 // fornecedores a pagar, observações e histórico — tudo lido do banco ao abrir (projetos, financeiro_checklist, notas_fiscais, historicos(financeiro), projeto_fornecedores(+pagamento), projetos_financeiro,
 // clientes, RPCs REC-1 e orcamento_prontuario_ler). Este bloco só LÊ e DESENHA; as gravações estão no bloco seguinte. Sem dados demonstrativos nem fallback em memória.
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
-var FO_ETAPAS_TRILHO = ['Notificado', 'Lib. Faturamento', 'NF Emitida', 'NF Enviada', 'Recebido', 'Encerrado'];
+var FO_ETAPAS_TRILHO = ['Lib. Faturamento', 'NF Emitida', 'NF Enviada', 'Recebido', 'Encerrado'];
 var FO_CONCLUIDOS = ['Sim', 'Recebido', 'Pago', 'Não aplicável'];
 var FO_ITEM_FORN = 'Pagamento dos fornecedores', FO_ITEM_CUSTOS = 'Custos de produção pagos';
 var estadoFinPront = { seq: 0, uid: '', epoch: -1, os: '', projId: '', leadId: '', status: 'idle', d: null, acao: null, msg: null, form: {}, abertoEm: '' };
@@ -39571,8 +39758,8 @@ function foAbrirProntuario(os, opts){
     p.status = 'ok'; foRenderProntuario();
   }, function(){ if(ok()){ p.status = 'erro'; p.d = null; foRenderProntuario(); } });
 }
-abrirProntuarioFin = function(os){ if(!foPode()) return; var el = foDom('finProntuario'); if(el) el.style.display = 'block'; foAbrirProntuario(String(os || '')); try { if(el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'start' }); } catch(_e){} };
-function foFecharProntuario(){ var p = estadoFinPront; p.seq++; p.os = ''; p.status = 'idle'; p.d = null; p.acao = null; p.form = {}; p.msg = null; var el = foDom('finProntuario'); if(el){ el.textContent = ''; el.style.display = 'none'; } }
+abrirProntuarioFin = function(os){ if(!foPode()) return; if(!foNavInterno && String(os || '') !== estadoFinPront.os) foNavSeq++; var el = foDom('finProntuario'); if(el) el.style.display = 'block'; foAbrirProntuario(String(os || '')); try { if(el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'start' }); } catch(_e){} };
+function foFecharProntuario(){ foNavSeq++; var p = estadoFinPront; p.seq++; p.os = ''; p.status = 'idle'; p.d = null; p.acao = null; p.form = {}; p.msg = null; var el = foDom('finProntuario'); if(el){ el.textContent = ''; el.style.display = 'none'; } }
 // ---------------- derivados ----------------
 function foEstadoParcelas(d){   // → { conhecido, completo, naoAplicavel? }: 105 — derivado SÓ das parcelas reais (status E saldo coerentes); leitura parcial/ausente = desconhecido (fail-closed)
   var l = foLinhaCr(estadoFinPront.os), ps;
@@ -39601,7 +39788,7 @@ function foFornTokensLer(ok, pid, R){
 }
 function foChecklistItens(d){   // [{ rotulo, situacao, id|null, auto, ordem }] na ordem do banco + itens derivados da referência
   var linhas = d.chk.st === 'ok' ? d.chk.linhas.slice().sort(function(a, b){ return (a.ordem - b.ordem) || (a.titulo < b.titulo ? -1 : 1); }) : [];
-  var itens = linhas.map(function(r){ return { id: r.id, titulo: r.titulo, situacao: r.situacao, auto: false, data: r.data_evento }; });
+  var itens = linhas.filter(function(r){ return r.titulo !== VO_CHK.notif; }).map(function(r){ return { id: r.id, titulo: r.titulo, situacao: r.situacao, auto: false, data: r.data_evento }; });   // 1.12.0: "Cliente / Atendimento notificados" saiu da tela, do próximo passo e do critério de encerramento (a linha gravada fica no banco)
   // "Recebimento confirmado" NÃO é caixa que se marca nem precisa de segunda confirmação (105): a situação vem SEMPRE das parcelas reais (REC-1/recebimentos_cliente), também para linha antiga do checklist; sem escrita ao desenhar. Sem parcelas lidas = Pendente.
   itens.forEach(function(it){
     if(it.titulo !== 'Recebimento confirmado') return;
@@ -39627,7 +39814,6 @@ function foEtapasFeitas(d, l){
   var c = {}; (d.chk.st === 'ok' ? d.chk.linhas : []).forEach(function(r){ c[r.titulo] = r.situacao; });
   var notas = d.notas.st === 'ok' ? d.notas.linhas : [];
   return [
-    c[VO_CHK.notif] === 'Sim',
     c[VO_CHK.lib] === 'Sim' || c[VO_CHK.lib] === 'Recebido',
     c[VO_CHK.nfEm] === 'Sim' || notas.some(function(n){ return n.emitida_em; }),
     c[VO_CHK.nfEnv] === 'Sim' || (notas.length > 0 && notas.every(function(n){ return n.enviada_em; })),
@@ -39720,12 +39906,13 @@ function foStatusFinHtml(d, l){
   var p = estadoFinPront, trava = !!p.acao, itens = foChecklistItens(d), enc = d.proj.status === 'Encerrado';
   var podeEncerrar = itens.length > 0 && itens.every(function(i){ return foConcluido(i.situacao); }) && d.proj.status === 'Financeiro';
   var html = itens.map(function(it, i){
-    var ok = foConcluido(it.situacao), clicavel = !it.auto && !enc && !trava, extra = it.recebimento ? foRecebimentoLinha(it, d, enc, trava) : '';
-    return '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+    var ok = foConcluido(it.situacao), clicavel = !it.auto && !enc && !trava, extra = it.recebimento ? (foHospedado() ? foRecebimentoResumoHost(d, l) : foRecebimentosHtml(d, l)) : '';   // 1.12.0: edição de recebimentos centralizada nesta linha (no Financeiro); em Projetos Ativos só resumo + atalho
+    var secId = it.recebimento ? 'finSec-rec' : it.titulo === VO_CHK.lib ? 'finSec-lib' : it.titulo === VO_CHK.nfEm ? 'finSec-nfem' : it.titulo === VO_CHK.nfEnv ? 'finSec-nfenv' : '';
+    return '<div' + (secId ? ' id="' + secId + '"' : '') + ' style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
       + '<div ' + (clicavel ? 'onclick="foToggleChecklist(' + i + ')" ' : '') + 'data-pa="fin-chk-' + i + '" style="width:22px;height:22px;border-radius:6px;border:2px solid ' + (ok ? 'var(--green)' : 'var(--line)') + ';background:' + (ok ? 'var(--green)' : 'white') + ';cursor:' + (clicavel ? 'pointer' : 'default') + ';display:flex;align-items:center;justify-content:center;color:white;font-size:13px;flex-shrink:0">' + (ok ? '✓' : '') + '</div>'
       + '<span style="font-size:13px;' + (ok ? 'text-decoration:line-through;color:var(--muted)' : '') + '">' + foEsc(it.titulo === 'Recebimento confirmado' ? 'Recebimento do cliente' : it.titulo) + '</span><span class="muted" style="font-size:12px;margin-left:auto">' + foEsc(it.situacao) + '</span></div>' + extra + '</div>';
   }).join('') || '<p class="muted" style="font-size:13px">Checklist financeiro ' + (d.chk.st === 'ok' ? 'inexistente para este projeto.' : 'indisponível.') + '</p>';
-  var forn = foFornecedoresHtml(d);
+  var forn = foFornecedoresHtml(d); if(forn) forn = '<div id="finSec-forn">' + forn + '</div>';
   var acoes = '<button class="btn" data-pa="fin-encerrar" style="width:100%;margin-top:12px;padding:10px;font-size:14px;' + (podeEncerrar && !trava ? 'background:var(--green);color:white" onclick="foEncerrar()"' : 'background:#9ca3af;color:white;cursor:not-allowed" disabled') + '>' + (enc ? '🏁 Projeto encerrado' : '🏁 Encerrar projeto') + '</button>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><button id="finBtnPerda" class="btn" data-pa="fin-perda" style="flex:1;padding:10px;font-size:13px;background:#9ca3af;color:white;cursor:not-allowed" disabled onclick="foRegistrarPerda()">💀 Registrar como perda (calote)</button>'
     + '<label style="flex:1;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer"><input type="checkbox" onchange="foTogglePerda(this.checked)" ' + (trava || enc ? 'disabled' : '') + ' style="width:16px;height:16px;cursor:pointer">Habilitar botão de perda (calote)</label></div>';
@@ -39771,28 +39958,33 @@ function foFornecedoresHtml(d){
 function foRecebimentosHtml(d, l){
   var p = estadoFinPront, trava = !!p.acao, hoje = crHojeSP(), enc = d.proj.status === 'Encerrado' || d.proj.status === 'Perda';
   var parcelas = d.rec ? d.rec.parcelas.filter(_objetoProntReal) : null;
-  var cab = '<h3 style="margin-bottom:6px">📅 Datas de recebimento do cliente</h3>';
-  if(!parcelas && !l.parcelas.length) return cab + '<p class="muted" style="font-size:13px">Nenhuma parcela de recebimento configurada para este projeto.</p>';
+  var cab = '<div style="margin:8px 0 0 32px" data-pa="fin-rec-bloco">';   // 1.12.0: bloco dentro da linha "Recebimento do cliente" do Status financeiro (sem card solto)
+  if(!parcelas && !l.parcelas.length) return cab + '<p class="muted" style="font-size:13px">Nenhuma parcela de recebimento configurada para este projeto.</p></div>';
   var itens = parcelas ? parcelas.map(function(x){ return { id: x.id, n: x.parcela, desc: x.descricao, prev: foNum(x.previsto), rec: foNum(x.recebido), saldo: foNum(x.saldo), venc: x.data_vencimento || '', st: x.status, token: x.token }; })
     : l.parcelas.map(function(x){ return { id: x.id, n: x.numero, desc: x.descricao, prev: x.prevC, rec: x.recC, saldo: x.prevC - x.recC, venc: x.venc || '', st: x.status, token: null }; });
   var linhas = itens.map(function(x, i){
     var pago = x.st === 'recebido' || x.st === 'nao_aplicavel', atrasado = !pago && x.venc && x.venc < hoje;
     var sel = pago ? '<span class="badge ' + (x.st === 'recebido' ? 'ok' : 'info') + '" style="font-size:10px">' + (x.st === 'recebido' ? 'Recebido' : 'Não aplicável') + '</span>' : atrasado ? '<span class="badge danger" style="font-size:10px">⚠️ Atrasado</span>' : x.venc ? '<span class="badge info" style="font-size:10px">A vencer</span>' : '<span class="badge warn" style="font-size:10px">Sem data</span>';
-    var pode = parcelas && x.token && !pago && !enc && !trava;
+    var pode = parcelas && x.token && !pago && !enc && !trava, podeData = parcelas && x.id && !pago && !enc && !trava;
+    var formVenc = p.form['venc_aberto'] === x.id ? '<div data-pa="fin-venc-form" style="margin:6px 0 10px;padding:10px;border:1px solid var(--line);border-radius:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'
+      + '<label style="font-size:12px;font-weight:700">Data prevista de recebimento<br><input id="finVencData" type="date" min="2000-01-01" max="2100-12-31" value="' + foEsc(x.venc) + '" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px"></label>'
+      + '<button class="btn" data-pa="fin-venc-salvar" ' + (trava ? 'disabled ' : '') + 'onclick="foVencimentoConfirmar(' + i + ')">Salvar data prevista</button><button class="btn btn2" onclick="foVencimentoFechar()">Cancelar</button></div>' : '';
     var form = p.form['rec_aberto'] === x.id ? '<div style="margin:6px 0 10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f9fafb;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'
       + '<label style="font-size:12px;font-weight:700">Valor recebido agora (R$)<br><input id="finRecValor" type="text" inputmode="decimal" placeholder="0,00" style="width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:8px"></label>'
-      + '<label style="font-size:12px;font-weight:700">Data<br><input id="finRecData" type="date" max="' + hoje + '" value="' + hoje + '" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px"></label>'
+      + '<label style="font-size:12px;font-weight:700">Data em que o cliente pagou<br><input id="finRecData" type="date" max="' + hoje + '" value="' + hoje + '" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px"></label>'
       + '<label style="font-size:12px;font-weight:700;flex:1;min-width:140px">Observação (opcional)<br><input id="finRecObs" type="text" maxlength="300" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px"></label>'
       + fo97NfSelectHtml(d.rec)
       + '<button class="btn" data-pa="fin-rec-confirmar" ' + (trava ? 'disabled ' : '') + 'onclick="foRegistrarRecebimento(' + i + ')">💰 Registrar recebimento</button><button class="btn btn2" onclick="foRecebimentoFechar()">Cancelar</button></div>' : '';
-    return '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:140px;font-size:13px">Parcela ' + foEsc(x.n) + (x.desc ? ' — ' + foEsc(x.desc) : '')
-      + '<span class="muted" style="font-size:11px;display:block">Previsto ' + crBRL(x.prev) + ' • Recebido ' + crBRL(x.rec) + ' • Saldo ' + crBRL(x.saldo) + '</span></span>' + sel
-      + '<input type="date" data-pa="fin-venc-' + i + '" value="' + foEsc(x.venc) + '" ' + (pago || enc || trava || !parcelas ? 'disabled' : '') + ' onchange="foSalvarVencimento(' + i + ',this.value)" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-family:Arial;font-size:12px' + (pago ? ';background:#f1f5f9;color:var(--muted)' : '') + '">'
-      + (pode ? '<button data-pa="fin-rec-abrir-' + i + '" style="font-size:12px;padding:7px 12px;border-radius:8px;border:1px solid var(--accent);background:white;color:var(--accent);cursor:pointer;white-space:nowrap;font-weight:600" onclick="foRecebimentoAbrir(' + i + ')">💰 Registrar pagamento</button>' : '')
-      + '</div>' + form + '</div>';
+    var btn = 'font-size:12px;padding:7px 12px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;white-space:nowrap;font-weight:600';
+    return '<div id="finParc-' + foEsc(x.id) + '" style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:140px;font-size:13px">Parcela ' + foEsc(x.n) + (x.desc ? ' — ' + foEsc(x.desc) : '')
+      + '<span class="muted" style="font-size:11px;display:block">Previsto ' + crBRL(x.prev) + ' • Recebido ' + crBRL(x.rec) + ' • Saldo ' + crBRL(x.saldo) + '</span>'
+      + '<span class="muted" style="font-size:11px;display:block" data-pa="fin-venc-texto-' + i + '">' + (x.venc ? 'Data prevista: ' + crDataBR(x.venc) : 'Sem data prevista') + '</span></span>' + sel
+      + (podeData ? '<button data-pa="fin-venc-abrir-' + i + '" style="' + btn + '" onclick="foVencimentoAbrir(' + i + ')">📅 Definir data prevista</button>' : '')
+      + (pode ? '<button data-pa="fin-rec-abrir-' + i + '" style="' + btn + '" onclick="foRecebimentoAbrir(' + i + ')">💰 Registrar pagamento</button>' : '')
+      + '</div>' + formVenc + form + '</div>';
   }).join('');
   var nota = !parcelas ? '<p class="muted" style="font-size:12px;margin-top:8px">' + (d.recSt === 'sem_atendimento' ? 'Projeto sem atendimento vinculado: o registro de recebimento por esta tela exige o atendimento (somente leitura).' : 'Registro de recebimento indisponível agora (somente leitura).') + '</p>' : '';
-  return cab + '<p class="muted" style="font-size:12px;margin-bottom:10px">Defina a data prevista para o cliente pagar cada parcela. Isso alimenta os alertas de cobrança do Dashboard.</p><p class="muted" style="font-size:12px;margin-bottom:10px">Cada recebimento registrado aqui também lança uma entrada no Fluxo de caixa (Receita de serviços). A NF é opcional.</p>' + linhas + fo97EventosHtml(d, trava, enc) + nota;
+  return cab + '<p class="muted" style="font-size:12px;margin-bottom:6px">A data prevista alimenta os alertas de cobrança do Dashboard. Cada pagamento registrado também lança uma entrada no Fluxo de caixa (Receita de serviços); a NF é opcional.</p>' + linhas + fo97EventosHtml(d, trava, enc) + nota + '</div>';
 }
 function foNotasHtml(d){
   var p = estadoFinPront, trava = !!p.acao, enc = d.proj.status === 'Encerrado';
@@ -39857,7 +40049,7 @@ function foRenderProntuarioBase(){
     + '<div style="display:flex;align-items:flex-start;margin-bottom:20px;background:#f9fafb;border-radius:14px;padding:14px">' + foTrilhoHtml(foEtapasFeitas(d, l), enc) + '</div>'
     + foResumoHtml(d, l)
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">' + foClienteHtml(d, l) + foStatusFinHtml(d, l)
-    + '<div class="card" style="margin:0">' + foRecebimentosHtml(d, l) + '</div><div class="card" style="margin:0">' + foNotasHtml(d) + '</div></div>'
+    + '<div id="finSec-nf" class="card" style="margin:0;grid-column:1/-1">' + foNotasHtml(d) + '</div></div>'
     + foObsHistHtml(d) + '</div>';
 }
 FO_REPINTORES.push(foRenderProntuario);
@@ -40055,8 +40247,32 @@ function foSalvarVencimento(i, valor){
     interpretar: function(r){ if(r.error) return { ok: false, texto: foErroTexto(r.error) }; if(Array.isArray(r.data) && r.data.length === 1) return { ok: true, texto: valor ? 'Data de recebimento definida: ' + crDataBR(valor) + '.' : 'Data de recebimento removida.', historico: '📅 Data de recebimento ' + (valor ? 'definida: Parcela ' + x.n + ' — ' + crDataBR(valor) : 'removida: Parcela ' + x.n) }; return { ok: false, tipo: 'aviso', texto: FO_MSG.conflito }; },
     conferir: function(){ return foConsulta(function(){ return true; }, supabaseClient.from('recebimentos_cliente').select('id,data_vencimento').eq('id', x.id)).then(function(r){ if(!r || r.st !== 'ok' || !Array.isArray(r.data) || r.data.length !== 1) return 'indefinido'; var v = r.data[0].data_vencimento || ''; return v === valor ? 'aplicado' : v === x.venc ? 'nao_aplicado' : 'indefinido'; }); } });
 }
+// 1.12.0 · "Definir data prevista": botão explícito (antes: campo de data que gravava ao mudar). Mesma gravação guardada de foSalvarVencimento (valor anterior, histórico, releitura que recarrega os alertas).
+function foVencimentoAbrir(i){ var p = estadoFinPront; if(p.acao || p.status !== 'ok') return; var x = foParcelasAtuais()[i]; if(!x || x.st === 'recebido' || x.st === 'nao_aplicavel') return; delete p.form.rec_aberto; p.form.venc_aberto = x.id; p.msg = null; foRenderProntuario(); }
+function foVencimentoFechar(){ var p = estadoFinPront; if(p.form) delete p.form.venc_aberto; foRenderProntuario(); }
+function foVencimentoConfirmar(i){
+  var p = estadoFinPront; if(p.acao || p.status !== 'ok') return;
+  var x = foParcelasAtuais()[i], inp = foDom('finVencData'), v = inp ? String(inp.value || '') : '';
+  if(!x || p.form.venc_aberto !== x.id) return;
+  if(!v){ foPMsg('erro', 'Informe a data prevista de recebimento.'); foRenderProntuario(); return; }
+  if(v === x.venc){ delete p.form.venc_aberto; foRenderProntuario(); return; }
+  delete p.form.venc_aberto; foSalvarVencimento(i, v);
+}
+function foHospedado(){ try { return typeof pjFinHospedando === 'function' && pjFinHospedando(); } catch(_e){ return false; } }
+// Projetos Ativos: só resumo do recebimento + atalho para a MESMA OS/seção no Financeiro (a edição fica lá)
+function foRecebimentoResumoHost(d, l){
+  var itens = d.rec ? d.rec.parcelas.filter(_objetoProntReal).map(function(x){ return { prev: foNum(x.previsto), rec: foNum(x.recebido), venc: x.data_vencimento || '', st: x.status }; })
+    : (l && l.parcelas ? l.parcelas.map(function(x){ return { prev: x.prevC, rec: x.recC, venc: x.venc || '', st: x.status }; }) : []);
+  var h = estadoPJ.finHost, id = h ? h.id : '';
+  var btn = id ? '<button class="btn btn2" data-pa="pj-abrir-recebimento" style="font-size:12px;padding:6px 12px;margin-top:6px" onclick="pjIrRecebimento(\'' + id + '\')">Abrir recebimento no Financeiro</button>' : '';
+  if(!itens.length) return '<div style="margin:6px 0 0 32px" data-pa="fin-rec-resumo"><span class="muted" style="font-size:12px">Nenhuma parcela de recebimento lida para este projeto.</span><br>' + btn + '</div>';
+  var ap = itens.filter(function(x){ return x.st !== 'nao_aplicavel'; }), prev = 0, rec = 0, sd = 0, prox = '';
+  ap.forEach(function(x){ if(isFinite(x.prev)) prev += x.prev; if(isFinite(x.rec)) rec += x.rec; if(x.st !== 'recebido'){ if(!x.venc) sd++; else if(!prox || x.venc < prox) prox = x.venc; } });
+  return '<div style="margin:6px 0 0 32px" data-pa="fin-rec-resumo"><span class="muted" style="font-size:12px;display:block">Previsto ' + crBRL(prev) + ' • Recebido ' + crBRL(rec) + ' • Saldo ' + crBRL(prev - rec) + '</span>'
+    + '<span class="muted" style="font-size:12px;display:block">' + (prox ? 'Próxima data prevista: ' + crDataBR(prox) : 'Nenhuma data prevista em aberto') + (sd ? ' • ' + sd + ' parcela' + (sd !== 1 ? 's' : '') + ' sem data' : '') + '</span>' + btn + '</div>';
+}
 // ---- recebimento (RPC REC-1, incremental, com chave idempotente) ----
-function foRecebimentoAbrir(i){ var p = estadoFinPront; if(p.acao || p.status !== 'ok') return; var x = foParcelasAtuais()[i]; if(!x) return; p.form.rec_aberto = x.id; p.msg = null; foRenderProntuario(); }
+function foRecebimentoAbrir(i){ var p = estadoFinPront; if(p.acao || p.status !== 'ok') return; var x = foParcelasAtuais()[i]; if(!x) return; delete p.form.venc_aberto; p.form.rec_aberto = x.id; p.msg = null; foRenderProntuario(); }
 function foRecebimentoFechar(){ var p = estadoFinPront; if(p.acao) return; delete p.form.rec_aberto; foRenderProntuario(); }
 function foRegistrarRecebimento(i){
   var p = estadoFinPront; if(p.acao || p.status !== 'ok' || !p.d.rec) return;
@@ -44589,7 +44805,7 @@ function pjProvider(){
   };
 }
 // ---- Status financeiro do Atendimento (somente leitura): as 5 etapas PADRÃO do checklist financeiro do app, só etapa/situação/data — nunca valor, NF (número/arquivo), lucro, custos ou caixa ----
-var PJ_FIN_ETAPAS = ['Cliente / Atendimento notificados', 'Liberação para faturamento', 'NF emitida', 'NF enviada', 'Recebimento confirmado'];
+var PJ_FIN_ETAPAS = ['Liberação para faturamento', 'NF emitida', 'NF enviada', 'Recebimento confirmado'];
 function pjAcompFinHtml(l, d, sol){
   var a = d && d.acomp, dados = a && a.st === 'ok' && a.data && a.data.status === 'ok' ? a.data : null, corpo = '';
   var topo = '<div class="card" style="margin:0"><h3 style="margin-bottom:12px">💳 Status financeiro</h3>';
@@ -45118,7 +45334,9 @@ function pjStatusFinHtml(l, d){
   // financeiro/sócio/admin: o cartão e os controles são OS DA 8.17 (checklist, recebimento, fornecedores, encerrar, perda), hospedados aqui — bloco 05
   return '<div id="pjFinHost">' + pjFinHostHtml(l) + '</div>';
 }
-function pjIrFinanceiro(id){ try { var l = pjAcha(id); if(l && typeof foIrReceber === 'function') foIrReceber(String(l.os)); } catch(_e){} }
+function pjIrFinanceiro(id){ try { var l = pjAcha(id); if(l && typeof foIrReceber === 'function') foIrReceber(String(l.os), { id: l.id }); } catch(_e){} }
+// 1.12.0: atalho do resumo de recebimento (só perfis com acesso financeiro: o cartão hospedado já exige foPode) → mesma OS, mesma seção "Recebimento do cliente" no Financeiro
+function pjIrRecebimento(id){ try { if(!foPode()) return; var l = pjAcha(id); if(l && typeof foIrReceber === 'function') foIrReceber(String(l.os), { id: l.id, ponto: 'finSec-rec' }); } catch(_e){} }
 function pjPodeAtivarFase(l, tipo){
   if(tipo === 'prod') return !l.prodFin && (l.status === 'SemAtribuicao' || l.status === 'Produção');
   return !l.edFin && (l.status === 'SemAtribuicao' || l.status === 'Produção' || l.status === 'Edição');
@@ -45397,15 +45615,15 @@ function pjEditarDatas(id){
   var grav = c.datasGrav && d.grav.st === 'ok' ? d.grav.linhas.filter(function(g){ return pjUuid(g.id) && pjIsoData(g.data); }).map(function(g){ return { id: g.id, dia: g.dia, data: pjIsoData(g.data), horario: pjHoraNorm(g.horario) }; }) : [];
   if(!c.datasPrazo && !grav.length) return;
   e.edDatas = { id: id, ctx: pjCtxAtual(), prazo: c.datasPrazo, prazoAtual: pjIsoData(l.prazo) || null, grav: grav };
-  var inp = 'style="padding:8px;border:1px solid var(--line);border-radius:8px;font-size:14px"';
+  var inp = '';   // 1.12.0: aparência dos campos vem do CSS do modal (#modalEditarDatas .zos-ed-campos)
   var h = '';
-  if(c.datasPrazo) h += '<label for="pjEdPrazo" style="font-size:13px;font-weight:700">Prazo de entrega final<br><input type="date" id="pjEdPrazo" min="2000-01-01" max="2100-12-31" value="' + pjEsc(pjIsoData(l.prazo)) + '" ' + inp + '></label>';
+  if(c.datasPrazo) h += '<label for="pjEdPrazo" style="font-size:13px;font-weight:700">Prazo de entrega final<input type="date" id="pjEdPrazo" min="2000-01-01" max="2100-12-31" value="' + pjEsc(pjIsoData(l.prazo)) + '" ' + inp + '></label>';
   grav.forEach(function(g, i){
     var rot = 'Gravação — dia ' + pjEsc(String(g.dia));
     h += '<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:13px;font-weight:700;padding:0">' + rot + '</legend>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">' +
-      '<label for="pjEdGd' + i + '" style="font-size:12px;font-weight:600">Data<br><input type="date" id="pjEdGd' + i + '" aria-label="' + rot + ' — data" min="2000-01-01" max="2100-12-31" value="' + pjEsc(g.data) + '" ' + inp + '></label>' +
-      '<label for="pjEdGh' + i + '" style="font-size:12px;font-weight:600">Horário<br><input type="time" step="1" id="pjEdGh' + i + '" aria-label="' + rot + ' — horário" value="' + pjEsc(g.horario || '') + '" ' + inp + '></label>' +
+      '<div class="zos-ed-grade">' +
+      '<label for="pjEdGd' + i + '" style="font-size:12px;font-weight:600">Data<input type="date" id="pjEdGd' + i + '" aria-label="' + rot + ' — data" min="2000-01-01" max="2100-12-31" value="' + pjEsc(g.data) + '" ' + inp + '></label>' +
+      '<label for="pjEdGh' + i + '" style="font-size:12px;font-weight:600">Horário<input type="time" step="1" id="pjEdGh' + i + '" aria-label="' + rot + ' — horário" value="' + pjEsc(g.horario || '') + '" ' + inp + '></label>' +
       '</div></fieldset>';
   });
   var cx = pjDom('modalEditarDatasCampos'), er = pjDom('modalEditarDatasErro'), bt = pjDom('modalEditarDatasSalvar');
@@ -45529,7 +45747,7 @@ function pjFinHostHtml(l){
   var d = p.d, ln = foLinhaCr(p.os) || h.linha, card;
   try { card = foStatusFinHtml(d, ln); } catch(_e){ return pjFinCartaoSimples('Não foi possível montar o financeiro agora.', recarregar); }
   card = card.replace(/<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><button id="finBtnPerda"[\s\S]*?<\/label><\/div>/, '');   // registrar perda fica no prontuário do Financeiro (referência)
-  return foMsgPront() + card + '<div class="card" style="margin:16px 0 0">' + foRecebimentosHtml(d, ln) + '</div>'
+  return foMsgPront() + card
     + '<div class="muted" style="font-size:11px;margin-top:8px;text-align:right">Notas fiscais, observações e perda: no <a href="#" data-pa="pj-ir-financeiro" onclick="pjIrFinanceiro(\'' + l.id + '\');return false">Financeiro</a>.</div>';
 }
 function pjRenderFinHost(){
@@ -53797,6 +54015,62 @@ function recarregarTudo(){ S.ultCarga = Date.now(); return Promise.all([carregar
 // Voltar à aba/tela depois de iniciar um projeto: se a lista tem mais de 20 s e não há pop-up aberto, relê (a lista é projeção ao vivo, sem cópia).
 function recarregarSeVelha(){ if(secaoAtiva() && podeAgenda() && !S.modal && Date.now() - S.ultCarga > RECARGA_MS) recarregarTudo(); }
 
+/* ------------------------------------------------------------------ 133: feriados e pontos facultativos (regras calculadas; sem API externa, sem RPC, fora dos itens persistidos e do limite de listagem)
+   Fixos federais: Ano-Novo, Tiradentes (também data magna de MG: um só evento), Dia do Trabalho, Independência, N. Sra. Aparecida, Finados, Proclamação da República,
+   Consciência Negra (nacional a partir de 2024), Natal. Móveis (Páscoa gregoriana): Sexta-feira Santa (observada em Varginha), Corpus Christi (feriado municipal de Varginha, Lei 501/1968),
+   segunda/terça de Carnaval e quarta de Cinzas (ponto facultativo: varia conforme o órgão; não é feriado em empresa privada). Municipais fixos de Varginha: 07/10 Aniversário da cidade, 08/12 Imaculada Conceição.
+   16/07 NÃO é feriado estadual. Nenhum ponto facultativo extra por decreto é presumido. */
+var FER_CACHE = {};
+var FER_NOTA_FAC = 'Ponto facultativo: varia conforme o órgão; não é feriado em empresa privada.';
+function pascoaGregoriana(a){
+  var A = a % 19, B = Math.floor(a / 100), C = a % 100, D = Math.floor(B / 4), E = B % 4, F = Math.floor((B + 8) / 25), G = Math.floor((B - F + 1) / 3);
+  var H = (19 * A + B - D - G + 15) % 30, I = Math.floor(C / 4), K = C % 4, L = (32 + 2 * E + 2 * I - H - K) % 7, M = Math.floor((A + 11 * H + 22 * L) / 451);
+  var mes = Math.floor((H + L - 7 * M + 114) / 31), dia = ((H + L - 7 * M + 114) % 31) + 1;
+  return a + '-' + pad2(mes) + '-' + pad2(dia);
+}
+function feriadosAno(a){
+  a = +a; if(!(a >= 1583 && a <= 9999)) return {};
+  if(FER_CACHE[a]) return FER_CACHE[a];
+  var m = {}, p = pascoaGregoriana(a);
+  function add(d, nome, curto, tipo, esc){ (m[d] = m[d] || []).push({ nome: nome, curto: curto, tipo: tipo, esc: esc }); }
+  add(a + '-01-01', 'Confraternização Universal (Ano-Novo)', 'Ano-Novo', 'feriado', 'Federal');
+  add(a + '-04-21', 'Tiradentes (data magna de Minas Gerais)', 'Tiradentes', 'feriado', 'Federal e estadual (MG)');
+  add(a + '-05-01', 'Dia do Trabalho', 'Dia do Trabalho', 'feriado', 'Federal');
+  add(a + '-09-07', 'Independência do Brasil', 'Independência', 'feriado', 'Federal');
+  add(a + '-10-07', 'Aniversário de Varginha', 'Aniv. Varginha', 'feriado', 'Municipal (Varginha)');
+  add(a + '-10-12', 'Nossa Senhora Aparecida', 'N. Sra. Aparecida', 'feriado', 'Federal');
+  add(a + '-11-02', 'Finados', 'Finados', 'feriado', 'Federal');
+  add(a + '-11-15', 'Proclamação da República', 'Proclamação da República', 'feriado', 'Federal');
+  if(a >= 2024) add(a + '-11-20', 'Dia da Consciência Negra', 'Consciência Negra', 'feriado', 'Federal');
+  add(a + '-12-08', 'Imaculada Conceição', 'Imaculada Conceição', 'feriado', 'Municipal (Varginha)');
+  add(a + '-12-25', 'Natal', 'Natal', 'feriado', 'Federal');
+  add(addDias(p, -48), 'Segunda-feira de Carnaval', 'Carnaval (seg)', 'facultativo', 'Ponto facultativo');
+  add(addDias(p, -47), 'Terça-feira de Carnaval', 'Carnaval (ter)', 'facultativo', 'Ponto facultativo');
+  add(addDias(p, -46), 'Quarta-feira de Cinzas', 'Quarta de Cinzas', 'facultativo', 'Ponto facultativo');
+  add(addDias(p, -2), 'Sexta-feira Santa', 'Sexta-feira Santa', 'feriado', 'Observado em Varginha');
+  add(addDias(p, 60), 'Corpus Christi', 'Corpus Christi', 'feriado', 'Municipal (Varginha, Lei 501/1968)');
+  FER_CACHE[a] = m; return m;
+}
+function feriadosDoDia(d){ var p = parseYmd(d); if(!p) return []; return feriadosAno(p.y)[d] || []; }
+function feriadosPeriodo(ini, fim){
+  var out = [], n = 0; if(!parseYmd(ini) || !parseYmd(fim)) return out;
+  for(var d = ini; d <= fim && n < 400; d = addDias(d, 1), n++){ feriadosDoDia(d).forEach(function(f){ out.push({ data: d, f: f }); }); }
+  return out;
+}
+function rotFer(f){ return f.tipo === 'facultativo' ? 'Facultativo' : 'Feriado'; }
+function tituloFer(f){ return f.nome + ' · ' + f.esc + (f.tipo === 'facultativo' ? ' · ' + FER_NOTA_FAC : ''); }
+function htmlFerDia(d, comNota){
+  return feriadosDoDia(d).map(function(f){
+    return '<div class="ag-fer" data-fer="1" title="' + esc(tituloFer(f)) + '"><span class="ag-fer-e">' + rotFer(f) + '</span><span class="ag-fer-t">' + esc(comNota ? f.nome : f.curto) + '</span></div>'
+      + (comNota ? '<div class="ag-fer-nota">' + esc(f.esc) + (f.tipo === 'facultativo' ? '. ' + FER_NOTA_FAC : '') + '</div>' : '');
+  }).join('');
+}
+function bandaFer(d, ini, lane){
+  var fs = feriadosDoDia(d), f = fs[0]; if(!f) return '';
+  var titulo = fs.map(tituloFer).join(' | '), rotulo = fs.map(function(x){ return (x.tipo === 'facultativo' ? 'Ponto facultativo: ' : 'Feriado: ') + x.nome; }).join('; ');   // datas coincidentes: a faixa mostra o 1º, o título/leitor de tela citam todos
+  return '<div class="ag-fx ag-fer-fx" data-fer="1" style="--c:' + difDias(ini, d) + ';--n:1;--k:' + lane + '" title="' + esc(titulo) + '" aria-label="' + esc(rotulo) + '"><span class="fk">' + (f.tipo === 'facultativo' ? 'Fac.' : 'Fer.') + '</span><span class="t">' + esc(f.curto) + '</span></div>';
+}
+
 /* ------------------------------------------------------------------ desenho: semana, mês, dia */
 function opt(v, rot, sel){ return '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(rot) + '</option>'; }
 function chip(it){
@@ -53831,25 +54105,23 @@ function htmlSemana(){
   var ini = S.semIni, fim = addDias(ini, 6), hoje = hojeBR(), m = porDia(S.sem.itens, ini, fim), h = '';
   h += '<div class="card ag-bloco"><div class="ag-cab"><h2>' + (ini === inicioSemana(hoje) ? 'Esta semana' : 'Semana') + ' · ' + esc(fmtDataCurta(ini)) + ' a ' + esc(fmtData(fim)) + '</h2><div class="ag-nav"><button type="button" class="btn btn2" data-ag="sem-ant" aria-label="Semana anterior">◀</button><button type="button" class="btn btn2" data-ag="sem-hoje">Esta semana</button><button type="button" class="btn btn2" data-ag="sem-prox" aria-label="Próxima semana">▶</button></div></div>';
   h += htmlEstado(S.sem) + htmlParcial(S.sem);
-  if(S.sem.estado === 'ok' || S.sem.itens.length){
-    h += '<div class="ag-semana">';
-    for(var i = 0; i < 7; i++){
-      var d = addDias(ini, i), l = m[d] || [];
-      h += '<div class="ag-dia' + (i >= 5 ? ' fds' : '') + (d === hoje ? ' hoje' : '') + (d === S.diaSel ? ' sel' : '') + '" data-ag="sel-dia" data-g="sem" data-d="' + esc(d) + '" data-pv="' + esc(d) + '"><h4>' + btData(d, 'sem', l.length, 'ag-dia-bt', esc(DOW[i]) + ' <b>' + esc(fmtDataCurta(d)) + '</b>') + '</h4>' + btNovo(d, 'sem') + (l.length ? l.map(chip).join('') : '<div class="ag-vazio">Sem compromissos</div>') + '</div>';
-    }
-    h += '</div>';
+  // 133: a grade (com feriados calculados) aparece sempre, mesmo carregando ou com erro de leitura
+  h += '<div class="ag-semana">';
+  for(var i = 0; i < 7; i++){
+    var d = addDias(ini, i), l = m[d] || [];
+    h += '<div class="ag-dia' + (i >= 5 ? ' fds' : '') + (feriadosDoDia(d).length ? ' fer' : '') + (d === hoje ? ' hoje' : '') + (d === S.diaSel ? ' sel' : '') + '" data-ag="sel-dia" data-g="sem" data-d="' + esc(d) + '" data-pv="' + esc(d) + '"><h4>' + btData(d, 'sem', l.length, 'ag-dia-bt', esc(DOW[i]) + ' <b>' + esc(fmtDataCurta(d)) + '</b>') + '</h4>' + btNovo(d, 'sem') + htmlFerDia(d, false) + (l.length ? l.map(chip).join('') : '<div class="ag-vazio">Sem compromissos</div>') + '</div>';
   }
+  h += '</div>';
   return h + '</div>';
 }
 function htmlMes(){
   var a = S.mes.a, mo = S.mes.m, ini = inicioGradeMes(a, mo), hoje = hojeBR(), h = '';
   h += '<div class="card ag-bloco"><div class="ag-cab"><h2>' + esc(MESES[mo - 1]) + ' de ' + a + '</h2>' + htmlLegenda() + '<div class="ag-nav"><button type="button" class="btn btn2" data-ag="mes-ant" aria-label="Mês anterior">◀</button><button type="button" class="btn btn2" data-ag="mes-hoje">Este mês</button><button type="button" class="btn btn2" data-ag="mes-prox" aria-label="Próximo mês">▶</button></div></div>';
   h += htmlEstado(S.mesD) + htmlParcial(S.mesD);
-  if(S.mesD.estado === 'ok' || S.mesD.itens.length){
-    h += '<div class="ag-mes"><div class="ag-mes-dow">' + DOW.map(function(x){ return '<div class="ag-dow">' + x + '</div>'; }).join('') + '</div>';
-    for(var w = 0; w < 6; w++) h += htmlSemanaMes(addDias(ini, w * 7), mo, hoje);
-    h += '</div>';
-  }
+  // 133: grade sempre visível (feriados calculados independem da leitura)
+  h += '<div class="ag-mes"><div class="ag-mes-dow">' + DOW.map(function(x){ return '<div class="ag-dow">' + x + '</div>'; }).join('') + '</div>';
+  for(var w = 0; w < 6; w++) h += htmlSemanaMes(addDias(ini, w * 7), mo, hoje);
+  h += '</div>';
   return h + '</div>';
 }
 var FX_MAX = 3, FX_TIPO = { gravacao: 'Grav.', entrega: 'Entrega final' };
@@ -53887,7 +54159,11 @@ function bandaMes(s, ini){
     + (r.h ? '<span class="h">' + esc(r.h) + '</span>' : '') + '<span class="t">' + esc(r.t) + '</span>' + (r.k ? '<span class="k">' + esc(r.k) + '</span>' : '') + '</button>';
 }
 function htmlSemanaMes(ini, mo, hoje){
-  var sg = segmentosSemana(S.mesD.itens, ini), V = sg.lanes <= FX_MAX + 1 ? sg.lanes : FX_MAX, tot = {}, ocultos = {}, temMais = false, fx = '', h, i, d;
+  var sg = segmentosSemana(S.mesD.itens, ini), dFer = [], tot = {}, ocultos = {}, temMais = false, fx = '', h, i, d;
+  for(i = 0; i < 7; i++){ if(feriadosDoDia(addDias(ini, i)).length) dFer.push(addDias(ini, i)); }
+  var off = dFer.length ? 1 : 0, nl = sg.lanes + off, V = nl <= FX_MAX + 1 ? nl : FX_MAX;   // 133: a trilha 0 da semana é reservada aos feriados quando existem
+  sg.segs.forEach(function(s){ s.lane += off; });
+  dFer.forEach(function(dd){ fx += bandaFer(dd, ini, 0); });
   sg.segs.forEach(function(s){
     for(d = s.ini; d <= s.fim; d = addDias(d, 1)){ tot[d] = (tot[d] || 0) + 1; if(s.lane >= V){ ocultos[d] = (ocultos[d] || 0) + 1; temMais = true; } }
     if(s.lane < V) fx += bandaMes(s, ini);
@@ -53897,7 +54173,7 @@ function htmlSemanaMes(ini, mo, hoje){
   // a célula é um bloco clicável (espaço livre = só seleciona o dia); número e "+ Novo agendamento" são botões nativos dentro dela, faixas e "+N" ficam sobre a linha (sem botão dentro de botão)
   for(i = 0; i < 7; i++){
     d = addDias(ini, i); var p = parseYmd(d);
-    h += '<div class="ag-cel' + (p.m !== mo ? ' fora' : '') + (i >= 5 ? ' fds' : '') + (d === hoje ? ' hoje' : '') + (d === S.diaSel ? ' sel' : '') + '" data-ag="sel-dia" data-g="mes" data-d="' + esc(d) + '" data-pv="' + esc(d) + '">'
+    h += '<div class="ag-cel' + (p.m !== mo ? ' fora' : '') + (i >= 5 ? ' fds' : '') + (feriadosDoDia(d).length ? ' fer' : '') + (d === hoje ? ' hoje' : '') + (d === S.diaSel ? ' sel' : '') + '" data-ag="sel-dia" data-g="mes" data-d="' + esc(d) + '" data-pv="' + esc(d) + '">'
       + btData(d, 'mes', tot[d] || 0, 'ag-cel-num', '<b>' + p.d + '</b>') + btNovo(d, 'mes') + '</div>';
   }
   h += '<div class="ag-mes-fx">' + fx;
@@ -53915,7 +54191,7 @@ function itensDoDia(d){
 function htmlDia(){
   var l = itensDoDia(S.diaSel);
   return '<div class="card ag-bloco" id="ag107DiaLista"><div class="ag-cab"><h2>' + esc(fmtDiaSemana(S.diaSel)) + ', ' + esc(fmtData(S.diaSel)) + '</h2><button type="button" class="btn btn2" data-ag="novo-dia">+ Agendar neste dia</button></div>'
-    + (l.length ? l.map(chip).join('') : '<div class="ag-vazio">Nenhum compromisso neste dia.</div>') + ((S.mesD.parcial || S.sem.parcial) ? '<div class="ag-vazio" style="margin-top:6px">A lista deste período está incompleta: pode haver mais compromissos neste dia.</div>' : '') + '</div>';
+    + htmlFerDia(S.diaSel, true) + (l.length ? l.map(chip).join('') : '<div class="ag-vazio">Nenhum compromisso neste dia.</div>') + ((S.mesD.parcial || S.sem.parcial) ? '<div class="ag-vazio" style="margin-top:6px">A lista deste período está incompleta: pode haver mais compromissos neste dia.</div>' : '') + '</div>';
 }
 function pintar(){
   ocultarPrev(); var el = $('ag107Corpo'); if(el) el.innerHTML = htmlSemana() + htmlMes() + '<div id="ag107DiaBox">' + htmlDia() + '</div>';
@@ -53943,6 +54219,7 @@ function htmlLegenda(){
   var it = [['gravacao', 'Gravação / produção'], ['entrega', 'Entrega final'], ['edicao', 'Edição'], ['reuniao', 'Reunião / call'], ['outros', 'Outros']], rec = '';
   REC_ORD.forEach(function(n){ rec += '<i class="ag-pt ag-r-' + n + '" title="' + esc(REC_NOME[n]) + '"></i>'; });
   return '<div class="ag-leg" aria-label="Legenda de cores">' + it.map(function(x){ return '<span class="ag-n-' + x[0] + '"><i class="ag-pt"></i>' + esc(x[1]) + '</span>'; }).join('')
+    + '<span title="Feriados e pontos facultativos calculados pela data (Brasil, Minas Gerais e Varginha). ' + esc(FER_NOTA_FAC) + '"><i class="ag-fer-sw"></i>Feriado / ponto facultativo</span>'
     + '<span class="ag-leg-rec" title="Compromissos que se repetem toda semana usam uma destas 3 cores próprias (Marrom, Laranja, Rosa)"><b class="ag-rec-mark">↻</b> Recorrente (cor da série)' + rec + '</span>'
     + (S.datas ? '' : '<span>Datas das OS indisponíveis neste servidor</span>') + '</div>';
 }
@@ -54299,9 +54576,19 @@ function htmlRecorrencia(f){
 }
 // data/horário de início vindos da gravação da OS ficam travados enquanto a gravação de referência for a mesma (o servidor também recusa); desvincular a gravação libera
 function travaOs(f){ return f.modo === 'editar' && f.gravacao_id === f.gravOrig; }
+// 133: aviso (não impede salvar) quando o período do agendamento cruza feriado ou ponto facultativo
+function htmlAvisoFeriado(f){
+  var a = String(f.data || '').trim(), b = String(f.dfim || '').trim() || a;
+  if(!parseYmd(a) || !parseYmd(b) || b < a) return '';
+  var l = feriadosPeriodo(a, b); if(!l.length) return '';
+  var fac = l.some(function(x){ return x.f.tipo === 'facultativo'; });
+  return '<div class="ag-aviso" data-ag-fer="1"><b>Atenção: o período cruza ' + (l.length > 1 ? 'feriados/pontos facultativos' : (l[0].f.tipo === 'facultativo' ? 'um ponto facultativo' : 'um feriado')) + '.</b> '
+    + l.map(function(x){ return esc(fmtData(x.data) + ' — ' + x.f.nome + ' · ' + x.f.esc); }).join('; ') + '. Você ainda pode salvar.' + (fac ? ' ' + esc(FER_NOTA_FAC) : '') + '</div>';
+}
 function htmlAvisosForm(f){
-  if(f.modo !== 'editar') return '';
-  var h = '', s = f.serie;
+  var fer = htmlAvisoFeriado(f);
+  if(f.modo !== 'editar') return fer;
+  var h = fer, s = f.serie;
   if(s){
     h += '<div class="ag-aviso"><b>Esta alteração vale para a série inteira</b> (todas as ocorrências, inclusive as passadas). O antes e o depois ficam no histórico.';
     if(parseYmd(f.data) && s.primeira && f.data !== s.primeira){

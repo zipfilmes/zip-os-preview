@@ -1131,7 +1131,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.10.0 · Documentos da OS</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.11.0 · Datas da OS</div>
 </aside>
 
 <main class="main">
@@ -1191,6 +1191,7 @@ html[data-theme="dark"] .hvDemSt.hvDemOk{color:#ffe9a0}
 #agenda107 .ag-n-edicao{--ag-cor:#7c3aed}
 #agenda107 .ag-n-revisao{--ag-cor:#f59e0b}
 #agenda107 .ag-n-outros{--ag-cor:#000}
+#agenda107 .ag-n-entrega{--ag-cor:#0d9488}
 #agenda107 .ag-r-2{--ag-cor:#ea580c}
 #agenda107 .ag-r-7{--ag-cor:#ec4899}
 #agenda107 .ag-r-8{--ag-cor:#92400e}
@@ -1275,6 +1276,7 @@ html[data-theme="dark"] #agenda107 .ag-n-reuniao{--ag-cor:#4ade80}
 html[data-theme="dark"] #agenda107 .ag-n-gravacao{--ag-cor:#60a5fa}
 html[data-theme="dark"] #agenda107 .ag-n-edicao{--ag-cor:#a78bfa}
 html[data-theme="dark"] #agenda107 .ag-n-revisao{--ag-cor:#fbbf24}
+html[data-theme="dark"] #agenda107 .ag-n-entrega{--ag-cor:#2dd4bf}
 html[data-theme="dark"] #agenda107 .ag-n-outros{--ag-cor:#000;--ag-ring:#cbd5e1}
 html[data-theme="dark"] #agenda107 .ag-r-2{--ag-cor:#fb923c;--ag-ring:transparent}
 html[data-theme="dark"] #agenda107 .ag-r-7{--ag-cor:#f472b6;--ag-ring:transparent}
@@ -1286,6 +1288,7 @@ html[data-theme="dark"] #agenda107 .ag-ev,html[data-theme="dark"] #agenda107 .ag
 html[data-theme="dark"] #agenda107 .ag-n-gravacao{--ag-bg:#1d4ed8}
 html[data-theme="dark"] #agenda107 .ag-n-edicao{--ag-bg:#4c1d95}
 html[data-theme="dark"] #agenda107 .ag-n-revisao{--ag-bg:#8a6100}
+html[data-theme="dark"] #agenda107 .ag-n-entrega{--ag-bg:#115e59}
 html[data-theme="dark"] #agenda107 .ag-n-reuniao{--ag-bg:#166534}
 html[data-theme="dark"] #agenda107 .ag-n-outros{--ag-bg:#000}
 html[data-theme="dark"] #agenda107 .ag-r-2{--ag-bg:#9a3412}
@@ -2684,6 +2687,14 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
  <p class="muted" style="margin-bottom:16px" id="modalAtribuirDesc">Selecione o responsável:</p>
  <div id="modalAtribuirOpcoes" style="display:flex;flex-direction:column;gap:8px"></div>
  <br><button class="btn btn2" onclick="closeModals()">Cancelar</button>
+</div></div>
+
+<div id="modalEditarDatas" class="modal"><div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="modalEditarDatasTitulo" style="max-width:460px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto">
+ <h2 id="modalEditarDatasTitulo">Editar datas da OS</h2>
+ <p class="muted" style="margin-bottom:12px;font-size:13px">Só altera datas e horários já existentes; nada é criado ou excluído.</p>
+ <div id="modalEditarDatasCampos" style="display:flex;flex-direction:column;gap:10px"></div>
+ <div id="modalEditarDatasErro" role="alert" style="color:#b91c1c;font-size:13px;margin-top:8px"></div>
+ <div style="position:sticky;bottom:0;background:var(--card,#fff);padding:10px 0 2px;margin-top:6px"><button class="btn" id="modalEditarDatasSalvar" onclick="pjEditarDatasSalvar()">Salvar datas</button> <button class="btn btn2" onclick="pjEditarDatasFechar()">Cancelar</button></div>
 </div></div>
 
 <div id="modalCategorias" class="modal"><div class="modalbox" style="max-width:480px">
@@ -20538,7 +20549,6 @@ function _renderPainelProjetoProntReal(card, f, x, h){
   g.appendChild(h.escolha('🎬 Produção *', 'prj_producao', f, 'producao', equipe(eq.producao, 'Não há (sem produção)'), _repintarPainelRev3ProntReal));
   g.appendChild(h.escolha('✂️ Edição *', 'prj_edicao', f, 'edicao', equipe(eq.edicao, 'Não há (sem edição)')));
   g.appendChild(h.texto('📅 Prazo de entrega *', 'prj_prazo', f, 'prazo', 10, false, 'date'));
-  g.appendChild(h.texto('Revisão (data)', 'prj_revisao', f, 'revisao', 10, false, 'date'));
   card.appendChild(g);
   if(eq.status === 'erro') card.appendChild(_elProntReal('div', 'font-size:12px;color:var(--red)', 'Não foi possível conferir quem é Produção/Edição; só “Não há” e “Atribuir depois” estão disponíveis.'));
   if(f.producao !== EQUIPE_NAO_HA_PRONT_REAL){
@@ -44562,7 +44572,9 @@ function pjCap(l){
   return { perfil: p, gestor: g, at: at, pai: pai, terminal: fim, atribuir: !pai && !fim && (at || g), reatribuir: !pai && !fim && g,
     prod: !pai && !fim && (g || pr), ed: !pai && !fim && (g || ed), entrega: !pai && !fim && (g || pr || ed),
     arquivar: !pai && !fim && (at || g), encerrar: !pai && !fim && (p === 'financeiro' || g),
-    solicitar: !pai && !fim && p !== 'financeiro' && !g && (at || pr || ed), chkVer: g || pr || ed || at, hcoVer: g || at,   // leitura: sócio/admin, o produtor/editor atribuído e (1.3.0.6) o Atendimento da PRÓPRIA OS
+    solicitar: !pai && !fim && p !== 'financeiro' && !g && (at || pr || ed), chkVer: g || pr || ed || at, hcoVer: g || at,
+    datasPrazo: !pai && !fim && (g || at), datasGrav: !pai && !fim && !!l && !l.semProd && !l.prodFin && (g || pr || at),   // 132: editar prazo/gravações existentes (o banco decide; Produção só ajusta gravações)
+      // leitura: sócio/admin, o produtor/editor atribuído e (1.3.0.6) o Atendimento da PRÓPRIA OS
     finVer: (p === 'financeiro' || g) && crPodeLer(), comVer: p === 'socio' || p === 'admin' || p === 'financeiro' || at };
 }
 // Com o perfil ativo Atendimento, listas/contagem/linha pedem só os projetos do próprio UID (a RLS já garante; o filtro evita depender só disso e mantém contagens coerentes).
@@ -45089,6 +45101,7 @@ function pjFichaHtml(l, d){
     + '<div><div class="muted" style="font-size:11px">Responsável produção</div><div style="font-weight:600">' + (l.prod ? pjEsc(pjNome(l.prod)) : '—') + '</div></div>'
     + '<div><div class="muted" style="font-size:11px">Editor</div><div style="font-weight:600">' + (l.edic ? pjEsc(pjNome(l.edic)) : 'A definir') + '</div></div>'
     + '<div><div class="muted" style="font-size:11px">Prazo de entrega</div><div style="font-weight:600">' + (l.prazo ? pjEsc(pjDataBR(l.prazo)) : '—') + '</div></div></div>'
+    + pjEditarDatasBotao(l, d)
     + (gr ? '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div class="muted" style="font-size:11px;margin-bottom:4px">Datas de gravação</div><div style="font-size:13px">' + gr + '</div></div>' : '')
     + (raw.locacao ? '<div style="margin-top:8px"><div class="muted" style="font-size:13px">📍 Local</div><div style="font-size:15px">' + pjEsc(raw.locacao) + '</div></div>' : '')
     + (raw.terceirizados ? '<div style="margin-top:8px"><div class="muted" style="font-size:11px">👥 Terceirizados</div><div style="font-size:13px">' + pjEsc(raw.terceirizados) + '</div></div>' : '')
@@ -45368,6 +45381,85 @@ function pjConfirmarAtribuicao(id, tipo, novoId){
   pjAcao({ kind: 'atribuir', id: id, executar: function(){ return pjRpc('pa_atribuir_fase', { p_projeto_id: id, p_fase: prod ? 'producao' : 'edicao', p_novo_id: novoId, p_atual_esperado: resp || null }); },   // p_atual_esperado = o que a tela viu: pedido antigo não sobrescreve troca feita por outra pessoa
     sucesso: (prod ? 'Produção ' : 'Edição ') + (resp ? 'reatribuída' : 'atribuída') + ' a ' + nome + '.',
     conferir: pjConferirPor(id, function(r){ return r[campo] === novoId; }, function(r){ return r[campo] === (resp || null); }) });
+}
+// ---- 132: editar prazo de entrega e data/horário de gravações JÁ existentes (RPC pa_editar_datas_os; o banco confere direitos, estado e concorrência) ----
+function pjEditarDatasBotao(l, d){
+  var c = pjCap(l), grOk = d && d.grav && d.grav.st === 'ok' && d.grav.linhas.length > 0;
+  if(!(c.datasPrazo || (c.datasGrav && grOk))) return '';
+  return '<div style="margin-top:10px"><button class="btn btn2" data-pa="pj-editar-datas" style="font-size:12px;padding:5px 12px" ' + (estadoPJ.acao ? 'disabled ' : '') + 'onclick="pjEditarDatas(\'' + l.id + '\')">✏️ Editar datas</button></div>';
+}
+function pjIsoData(v){ return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : ''; }
+function pjHoraNorm(v){ var m = typeof v === 'string' ? /^(\d{2}):(\d{2})(?::(\d{2}))?/.exec(v) : null; return m ? m[1] + ':' + m[2] + ':' + (m[3] || '00') : null; }   // sempre HH:MM:SS: preserva segundos e compara '08:00' com '08:00:00' sem falso "mudou"
+function pjEditarDatas(id){
+  var e = estadoPJ; if(e.acao || e.status !== 'ok' || !e.det || e.det.id !== id || e.det.status !== 'ok') return;
+  var l = e.det.l, d = e.det.d; if(!l || !d) return;
+  var c = pjCap(l);
+  var grav = c.datasGrav && d.grav.st === 'ok' ? d.grav.linhas.filter(function(g){ return pjUuid(g.id) && pjIsoData(g.data); }).map(function(g){ return { id: g.id, dia: g.dia, data: pjIsoData(g.data), horario: pjHoraNorm(g.horario) }; }) : [];
+  if(!c.datasPrazo && !grav.length) return;
+  e.edDatas = { id: id, ctx: pjCtxAtual(), prazo: c.datasPrazo, prazoAtual: pjIsoData(l.prazo) || null, grav: grav };
+  var inp = 'style="padding:8px;border:1px solid var(--line);border-radius:8px;font-size:14px"';
+  var h = '';
+  if(c.datasPrazo) h += '<label for="pjEdPrazo" style="font-size:13px;font-weight:700">Prazo de entrega final<br><input type="date" id="pjEdPrazo" min="2000-01-01" max="2100-12-31" value="' + pjEsc(pjIsoData(l.prazo)) + '" ' + inp + '></label>';
+  grav.forEach(function(g, i){
+    var rot = 'Gravação — dia ' + pjEsc(String(g.dia));
+    h += '<fieldset style="border:0;margin:0;padding:0;min-width:0"><legend style="font-size:13px;font-weight:700;padding:0">' + rot + '</legend>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">' +
+      '<label for="pjEdGd' + i + '" style="font-size:12px;font-weight:600">Data<br><input type="date" id="pjEdGd' + i + '" aria-label="' + rot + ' — data" min="2000-01-01" max="2100-12-31" value="' + pjEsc(g.data) + '" ' + inp + '></label>' +
+      '<label for="pjEdGh' + i + '" style="font-size:12px;font-weight:600">Horário<br><input type="time" step="1" id="pjEdGh' + i + '" aria-label="' + rot + ' — horário" value="' + pjEsc(g.horario || '') + '" ' + inp + '></label>' +
+      '</div></fieldset>';
+  });
+  var cx = pjDom('modalEditarDatasCampos'), er = pjDom('modalEditarDatasErro'), bt = pjDom('modalEditarDatasSalvar');
+  if(cx) cx.innerHTML = h;
+  if(er) er.textContent = '';
+  if(bt) bt.disabled = false;
+  openModal('modalEditarDatas');
+  var primeiro = pjDom('pjEdPrazo') || pjDom('pjEdGd0'); if(primeiro && primeiro.focus) try { primeiro.focus(); } catch(_e){}
+}
+function pjEditarDatasFechar(){ estadoPJ.edDatas = null; try { closeModals(); } catch(_e){} }
+function pjEditarDatasSalvar(){
+  var e = estadoPJ, ed = e.edDatas, er = pjDom('modalEditarDatasErro');
+  if(!ed || e.acao || e.status !== 'ok' || !pjCtxOk(ed.ctx)) return;
+  var bad = function(t){ if(er) er.textContent = t; };
+  var args = { p_projeto_id: ed.id, p_prazo: null, p_gravacoes: null }, resumo = [], mud = [];
+  if(ed.prazo){
+    var pv = pjDom('pjEdPrazo') ? pjDom('pjEdPrazo').value : '';
+    if(pv !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(pv)) return bad('Prazo de entrega inválido.');
+    if(pv === '' && ed.prazoAtual) return bad('Informe o prazo de entrega.');   // prazo atual em branco e campo em branco = sem mudança; não impede reagendar gravações
+    if(pv !== '' && pv !== (ed.prazoAtual || '')){ args.p_prazo = { esperado: ed.prazoAtual, novo: pv }; resumo.push('prazo'); }
+  }
+  for(var i = 0; i < ed.grav.length; i++){
+    var g = ed.grav[i], dv = pjDom('pjEdGd' + i) ? pjDom('pjEdGd' + i).value : '', hv = pjDom('pjEdGh' + i) ? pjDom('pjEdGh' + i).value : '';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dv)) return bad('Informe a data da gravação do dia ' + g.dia + '.');
+    if(hv && !/^\d{2}:\d{2}(:\d{2})?$/.test(hv)) return bad('Horário inválido na gravação do dia ' + g.dia + '.');
+    var hn = pjHoraNorm(hv), mudou = dv !== g.data || hn !== g.horario;
+    if(mudou && g.dia === 1 && !hn) return bad('O primeiro dia de gravação exige horário.');   // só quando ESTA gravação muda: legado sem hora não bloqueia editar o prazo
+    if(mudou) mud.push({ id: g.id, data_esperada: g.data, horario_esperado: g.horario, data: dv, horario: hn });
+  }
+  if(mud.length){ args.p_gravacoes = mud; resumo.push(mud.length === 1 ? 'gravação' : 'gravações'); }
+  if(!resumo.length) return bad('Nenhuma data foi alterada.');
+  var id = ed.id, novoPrazo = args.p_prazo, velhoPrazo = ed.prazoAtual;
+  e.edDatas = null; try { closeModals(); } catch(_e){}
+  pjAcao({ kind: 'editar-datas', id: id, executar: function(){ return pjRpc('pa_editar_datas_os', args); },
+    sucesso: 'Datas atualizadas (' + resumo.join(' e ') + ').',
+    conferir: function(){
+      return pjLerLinhaCrua(id).then(function(r){
+        if(!r) return 'indefinido';
+        return crComTempo(supabaseClient.from('gravacoes').select('id,data,horario').eq('projeto_id', id).limit(PJ_LIMITE_LISTA + 1)).then(function(q){
+          if(!q || q.error || !Array.isArray(q.data)) return 'indefinido';
+          var por = {}; q.data.forEach(function(x){ por[x.id] = x; });
+          var hh = pjHoraNorm;
+          var n = 0, v = 0;
+          if(novoPrazo){ var pr = pjIsoData(r.prazo) || null; if(pr === novoPrazo.novo) n++; else if(pr === velhoPrazo) v++; else return 'indefinido'; }
+          for(var k = 0; k < mud.length; k++){
+            var x = por[mud[k].id]; if(!x) return 'indefinido';
+            if(pjIsoData(x.data) === mud[k].data && hh(x.horario) === hh(mud[k].horario)) n++;
+            else if(pjIsoData(x.data) === mud[k].data_esperada && hh(x.horario) === hh(mud[k].horario_esperado)) v++;
+            else return 'indefinido';
+          }
+          return v === 0 && n > 0 ? 'aplicado' : (n === 0 && v > 0 ? 'nao_aplicado' : 'indefinido');
+        });
+      });
+    } });
 }
 function pjSemEdicao(id){
   var e = estadoPJ; if(e.acao || e.status !== 'ok') return;
@@ -53396,7 +53488,7 @@ var AG107 = (function(){
 var G = (typeof window !== 'undefined') ? window : this;
 var RPC_TIMEOUT = 20000, POLL_MS = 60000, VIGIA_MS = 1500;
 var NAT = { reuniao: 'Reunião / call', gravacao: 'Gravação', edicao: 'Edição', revisao: 'Revisão / apresentação', outros: 'Outros' };
-var NAT_ORD = ['reuniao', 'gravacao', 'edicao', 'revisao', 'outros'];
+var NAT_ORD = ['reuniao', 'gravacao', 'edicao', 'outros'];   // V1.10.1: 'revisao' fora das opções de Novo agendamento (oculta por enquanto)
 var STATUS = { previsto: 'Previsto', confirmado: 'Confirmado', concluido: 'Concluído', cancelado: 'Cancelado' };
 var LEMB = [['ambos', '1 dia e 1 hora antes'], ['1d', '1 dia antes'], ['1h', '1 hora antes'], ['nenhum', 'Sem lembrete']];
 var ACAO_HIST = { criado: 'criado', editado: 'editado', concluido: 'concluído', cancelado: 'cancelado', reaberto: 'reaberto', excluido: 'excluído' };   // 'presenca' (confirmações antigas) fica guardado no servidor e não é mostrado
@@ -53405,7 +53497,7 @@ var DOW = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 var MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 var CHAVES_PAYLOAD = ['natureza', 'titulo', 'data', 'data_fim', 'hora_inicio', 'hora_fim', 'status', 'responsavel_id', 'participantes', 'externos', 'local', 'plataforma', 'link', 'pauta', 'lembrete', 'projeto_id', 'gravacao_id', 'permitir_duplicado', 'atualizar_referencia', 'cliente', 'recorrencia'];
 var RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var FONTE = { gravacao: { curto: 'Gravação', longo: 'Data de gravação da OS' }, revisao: { curto: 'Revisão', longo: 'Data de revisão / apresentação da OS' }, entrega: { curto: 'Prazo de entrega', longo: 'Prazo geral de entrega da OS (não é data de edição, de revisão nem de gravação)' } };
+var FONTE = { gravacao: { curto: 'Gravação', longo: 'Data de gravação da OS' }, revisao: { curto: 'Revisão', longo: 'Data de revisão / apresentação da OS' }, entrega: { curto: 'Entrega final', longo: 'Prazo final de entrega da OS (não é data de gravação nem de edição)' } };
 var FONTE_PAD = { curto: 'Data da OS', longo: 'Data operacional da OS' };
 var PREV_MAX = 8, RECARGA_MS = 20000;
 var SEMANAS_CONF = 26;
@@ -53442,8 +53534,10 @@ function trunc(s, n){ s = String(s == null ? '' : s); return s.length > n ? s.sl
 // cor visual (8, 2 ou 7): ids atuais valem como são; ids antigos removidos (1,3,4,5,6) caem de forma determinística em uma das três; vazio/inválido = marrom. Só exibição: o valor bruto nunca é reescrito aqui.
 function recVis(v){ var n = Number(v); if(REC_NOME[n]) return n; return n >= 1 && n <= 8 && n === Math.floor(n) ? REC_ORD[(n - 1) % 3] : 8; }
 function corRec(it){ return it && it.recorrente === true ? recVis(it.recorrencia_cor) : 0; }
-function clsCor(it){ var r = corRec(it); return 'ag-n-' + (NAT[it && it.natureza] ? it.natureza : 'outros') + (r ? ' ag-rec ag-r-' + r : '') + ' ag-bd'; }
-function ehEntrega(it){ return !!(it && it.origem === 'fonte' && it.fonte_tipo === 'entrega'); }   // prazo de entrega da OS: não é exibido na Agenda
+function clsNat(it){ return ehEntrega(it) ? 'entrega' : (NAT[it && it.natureza] ? it.natureza : 'outros'); }   // V1.10.1: o prazo final da OS (natureza 'outros' no servidor) tem cor própria
+function clsCor(it){ var r = corRec(it); return 'ag-n-' + clsNat(it) + (r ? ' ag-rec ag-r-' + r : '') + ' ag-bd'; }
+function ehEntrega(it){ return !!(it && it.origem === 'fonte' && it.fonte_tipo === 'entrega'); }   // prazo final de entrega da OS (fonte 'entrega'): exibido como Entrega final
+function ehRevisaoOculta(it){ return !!(it && (it.natureza === 'revisao' || (it.origem === 'fonte' && it.fonte_tipo === 'revisao'))); }   // V1.10.1: revisão oculta da Agenda; dados preservados
 function chaveItem(it){ return it ? String(it.id) + (it.recorrente === true && parseYmd(it.ocorrencia) ? '@' + it.ocorrencia : '') : ''; }
 function splitChave(k){ var s = String(k == null ? '' : k), i = s.indexOf('@'); return i < 0 ? { id: s, oc: '' } : { id: s.slice(0, i), oc: parseYmd(s.slice(i + 1)) ? s.slice(i + 1) : '' }; }
 // período de vários dias: data_fim (inclusiva) só vale quando válida e >= data; datas projetadas da OS são sempre de um dia
@@ -53551,7 +53645,7 @@ function divergencias(snap, atual){
   if(snap.gravacao || atual.gravacao){ var ga = snap.gravacao || {}, gb = atual.gravacao || {}; c('Data da gravação', ga.data, gb.data); c('Horário da gravação', ga.horario, gb.horario); }
   return out;
 }
-function passa(it){ return !ehEntrega(it); }   // sem filtros de visualização: só o prazo de entrega da OS fica de fora
+function passa(it){ return !ehRevisaoOculta(it); }   // sem filtros de visualização: só a revisão fica de fora
 function ordenar(a, b){
   if(a.data !== b.data) return a.data < b.data ? -1 : 1;
   var x = a.hora_inicio || '99:99', y = b.hora_inicio || '99:99'; if(x !== y) return x < y ? -1 : 1;
@@ -53572,6 +53666,7 @@ function porDia(itens, ini, fim){
 }
 function fmtDiv(v){ return v ? (parseYmd(v) ? fmtData(v) : String(v)) : '—'; }
 function ehFonte(it){ return !!(it && it.origem === 'fonte'); }
+function tituloEntrega(it){ if(ehEntrega(it)){ var c = it.cliente || it.os_titulo || it.os || ''; it.titulo = 'Entrega final' + (c ? ' · ' + c : ''); } return it; }   // título coerente com o rótulo, qualquer que seja o texto do servidor
 function fonteRot(it){ return (it && FONTE[it.fonte_tipo]) || FONTE_PAD; }
 function procurarItem(id){ var a = ((S.sem && S.sem.itens) || []).concat((S.mesD && S.mesD.itens) || []); for(var i = 0; i < a.length; i++){ if(a[i] && chaveItem(a[i]) === id) return a[i]; } return null; }
 function ehIdFonte(id){ return ehFonte(procurarItem(id)); }
@@ -53673,7 +53768,7 @@ function msgFalha(r){
 function resultadoLista(r, ini){
   if(!r.ok) return { estado: 'erro', itens: [], msg: msgFalha(r), ini: ini };
   var d = r.data || {};
-  if(d.status === 'ok') return { estado: 'ok', itens: Array.isArray(d.itens) ? d.itens.filter(function(it){ return !ehEntrega(it); }) : [], msg: '', ini: ini, parcial: d.parcial === true, total: Number(d.total) || 0, limite: Number(d.limite) || 500 };
+  if(d.status === 'ok') return { estado: 'ok', itens: Array.isArray(d.itens) ? d.itens.filter(function(it){ return !ehRevisaoOculta(it); }).map(tituloEntrega) : [], msg: '', ini: ini, parcial: d.parcial === true, total: Number(d.total) || 0, limite: Number(d.limite) || 500 };
   if(d.status === 'sem_permissao') return { estado: 'erro', itens: [], msg: 'Você não tem permissão para a visão da equipe.', ini: ini };
   return { estado: 'erro', itens: [], msg: d.mensagem || 'Resposta inesperada do servidor.', ini: ini };
 }
@@ -53757,7 +53852,7 @@ function htmlMes(){
   }
   return h + '</div>';
 }
-var FX_MAX = 3, FX_TIPO = { gravacao: 'Grav.', revisao: 'Rev.', entrega: 'Entrega' };
+var FX_MAX = 3, FX_TIPO = { gravacao: 'Grav.', entrega: 'Entrega final' };
 // Texto principal da faixa: data de OS => cliente (fallback título, OS); compromisso => título (fallback cliente, OS). Tipo curto só para datas de OS.
 function rotuloFaixa(it){
   var f = ehFonte(it), t, k = '';
@@ -53845,7 +53940,7 @@ function selecionarDia(d, g){
 
 /* ------------------------------------------------------------------ legenda, prévia ao pairar, detalhe de data da OS */
 function htmlLegenda(){
-  var it = [['gravacao', 'Gravação / produção'], ['edicao', 'Edição'], ['revisao', 'Revisão / apresentação'], ['reuniao', 'Reunião / call'], ['outros', 'Outros']], rec = '';
+  var it = [['gravacao', 'Gravação / produção'], ['entrega', 'Entrega final'], ['edicao', 'Edição'], ['reuniao', 'Reunião / call'], ['outros', 'Outros']], rec = '';
   REC_ORD.forEach(function(n){ rec += '<i class="ag-pt ag-r-' + n + '" title="' + esc(REC_NOME[n]) + '"></i>'; });
   return '<div class="ag-leg" aria-label="Legenda de cores">' + it.map(function(x){ return '<span class="ag-n-' + x[0] + '"><i class="ag-pt"></i>' + esc(x[1]) + '</span>'; }).join('')
     + '<span class="ag-leg-rec" title="Compromissos que se repetem toda semana usam uma destas 3 cores próprias (Marrom, Laranja, Rosa)"><b class="ag-rec-mark">↻</b> Recorrente (cor da série)' + rec + '</span>'
@@ -53892,7 +53987,7 @@ function htmlFonte(it){
   var r = it.responsaveis || {}, rot = fonteRot(it), h = '';
   var hora = it.hora_inicio ? it.hora_inicio + (it.hora_fim ? ' às ' + it.hora_fim : '') : (it.fonte_tipo === 'gravacao' ? 'horário a definir' : 'sem horário');
   h += '<div class="ag-ov" data-ag="fora"><div class="ag-box" role="dialog" aria-modal="true" aria-label="Detalhes da data vinda da OS">';
-  h += '<h2>' + esc(it.titulo) + '</h2><div><span class="ag-nb ag-n-' + esc(NAT[it.natureza] ? it.natureza : 'outros') + '">' + esc(rot.curto) + ' (da OS)</span></div>';
+  h += '<h2>' + esc(it.titulo) + '</h2><div><span class="ag-nb ag-n-' + esc(clsNat(it)) + '">' + esc(rot.curto) + ' (da OS)</span></div>';
   h += '<dl class="ag-kv" style="margin-top:12px"><dt>Quando</dt><dd>' + esc(fmtDiaSemana(it.data) + ', ' + fmtData(it.data) + ' — ' + hora) + '</dd><dt>Tipo</dt><dd>' + esc(rot.longo) + '</dd></dl>';
   h += '<div class="ag-sec"><div class="ag-os"><div class="rot">Dados da OS (consulta — não editável aqui)</div><dl class="ag-kv"><dt>OS</dt><dd>' + esc((it.os || '') + (it.os_titulo ? ' — ' + it.os_titulo : '')) + '</dd>'
     + (it.cliente ? '<dt>Cliente</dt><dd>' + esc(it.cliente) + '</dd>' : '') + (it.local ? '<dt>Local</dt><dd>' + esc(it.local) + '</dd>' : '')

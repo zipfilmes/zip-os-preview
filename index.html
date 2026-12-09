@@ -1173,7 +1173,7 @@ html[data-theme="dark"] #agenda107 .ag-cel.fer .ag-cel-num b,html[data-theme="da
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.12.0 · Agenda e Financeiro</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.12.1 · Dashboard Financeiro (refino visual)</div>
 </aside>
 
 <main class="main">
@@ -1887,17 +1887,20 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
 <div id="finDash" class="subsection active">
  <div id="finDashStatusReal"></div>
  <div id="finDashCards" class="grid4" style="margin-bottom:16px"></div>
- <div class="grid2">
+ <div class="fd-paineis">
   <div class="card">
-   <h2>🏆 Placar Comercial — <span id="finDashPlacarMes"></span></h2>
-   <div id="finDashPlacar"></div>
+   <h2>🔔 Cobrança e Pagamentos</h2>
+   <div id="finDashCobranca"></div>
   </div>
   <div class="card">
    <h2>⚠️ Alertas de faturamento</h2>
    <div id="finDashAlertas"></div>
   </div>
  </div>
- <div id="finDashCobranca" style="margin-top:16px"></div>
+ <div class="card">
+  <h2>🏆 Placar Comercial — <span id="finDashPlacarMes"></span></h2>
+  <div id="finDashPlacar"></div>
+ </div>
 </div>
 
 <!-- 2. CLIENTES PENDENTES -->
@@ -39375,8 +39378,24 @@ limparVisaoGeralRealPorAuth = function(){ try { limparFinOriginalPorAuth(); } ca
 // Rótulos honestos e curtos: "Caixa (lançamentos)" = entradas − saídas LANÇADAS (não é saldo bancário); "Resultado do mês" = entradas − saídas do mês. Recebimentos de clientes NÃO entram no caixa.
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 var foAlertasAtuais = [], foCobrancaAtuais = [];
-var FO_LIMITE_COBRANCA = 25;
-function foNotice(msg, tipo, extra){ return '<div class="notice' + (tipo ? ' ' + tipo : '') + '" style="font-size:13px;padding:8px 10px;margin-bottom:5px;' + (extra || '') + '">' + msg + '</div>'; }
+// 1.12.1 · Dashboard Financeiro: cards verticais montados a partir de dados estruturados (sem limite de itens, sem rolagem interna)
+function foFdCard(a, fn, i){
+  var cls = 'notice' + (a.tom ? ' ' + a.tom : '') + ' fd-card' + (a.cls ? ' ' + a.cls : '');
+  return '<div class="' + cls + '"><div class="fd-cab"><b class="fd-titulo">' + foEsc(a.titulo) + '</b>' + (a.os ? '<span class="fd-os">' + foEsc(a.os) + '</span>' : '') + '</div>'
+    + '<div class="fd-tipo">' + foEsc(a.tipo) + '</div>'
+    + (a.descHtml ? '<div class="fd-desc">' + a.descHtml + '</div>' : a.desc ? '<div class="fd-desc">' + foEsc(a.desc) + '</div>' : '')
+    + (a.valor ? '<div class="fd-valor">' + foEsc(a.valor) + '</div>' : '')
+    + (a.pend ? '<div class="fd-pend">' + foEsc(a.pend) + '</div>' : '')
+    + '<button type="button" class="btn fd-acao" onclick="' + fn + '(' + i + ')">' + foEsc(a.acao) + '</button></div>';
+}
+// Agrupa por a.grupo (itens já contíguos) com subtítulo e contagem; i é o índice da lista guardada para o clique.
+function foFdGrupos(itens, fn, rotulos){
+  var ordem = [], mapa = {};
+  itens.forEach(function(a, i){ if(!mapa[a.grupo]){ mapa[a.grupo] = []; ordem.push(a.grupo); } mapa[a.grupo].push(foFdCard(a, fn, i)); });
+  return ordem.map(function(g){ var r = rotulos[g]; return '<div class="fd-grupo"><div class="fd-sub fd-s-' + r.cor + '">' + r.ico + ' ' + foEsc(r.t) + ' (' + mapa[g].length + ')</div><div class="fd-lista">' + mapa[g].join('') + '</div></div>'; }).join('');
+}
+var FO_FD_ROT_ALERTAS = { metas: { t: 'Metas do mês', ico: '⚙️', cor: 'yellow' }, lib: { t: 'Liberação para faturamento', ico: '🎬', cor: 'amber' }, nf: { t: 'Emitir NF', ico: '🧾', cor: 'amber' }, env: { t: 'Enviar NF ao cliente', ico: '📨', cor: 'amber' } };
+var FO_FD_ROT_COBRANCA = { atr: { t: 'ATRASADOS', ico: '⚠️', cor: 'red' }, sem: { t: 'RECEBIMENTOS SEM DATA COMBINADA', ico: '📅', cor: 'amber' }, forn: { t: 'FORNECEDORES A PAGAR APÓS CLIENTE PAGAR', ico: '🎬', cor: 'purple' } };
 function foCardDash(titulo, valor, cor, legenda){ return '<div class="card"><h3>' + titulo + '</h3><div class="big" style="color:' + cor + '">' + valor + '</div><div class="muted" style="font-size:11px;margin-top:4px">' + legenda + '</div></div>'; }
 function foCrPronto(){ var cr = estadoContasReceberReais; return cr.status === 'ok' && cr.completo; }
 function foCaixaPronto(){ var cx = estadoCaixaReal; return cx.status === 'ok' && cx.completo && cx.anomalias === 0; }
@@ -39416,15 +39435,15 @@ function foAlertas(hoje){
   var vo = e.status === 'ok' && e.escopo === 'visao' && e.perfil === perfil && e.completo;
   if(!vo) return { itens: out, falhas: ['leitura em andamento'], pronto: false };
   var sem = foPessoasSemMeta(hoje);
-  if(sem && sem.length) out.push({ msg: '⚙️ Meta de ' + foEsc(voMesRotulo(hoje.slice(0, 7))) + ' não definida para: <b>' + sem.join(', ') + '</b> — <u>clique para abrir Metas Comercial e configurar</u>.', tipo: 'yellow', os: '', destino: 'metas', clicavel: true });
+  if(sem && sem.length) out.push({ grupo: 'metas', tom: 'yellow', titulo: 'Meta de ' + voMesRotulo(hoje.slice(0, 7)) + ' não definida', tipo: 'Metas Comercial', descHtml: 'Sem meta para: <b>' + sem.join(', ') + '</b>', acao: 'Abrir Metas Comercial e configurar', os: '', destino: 'metas', clicavel: true });   // sem[] já vem escapado (foPessoasSemMeta)
   if(g.status === 'ok' && g.fontes.proj && g.fontes.proj.st === 'ok' && voFonteOk('check')){
-    var fat = voFaturamento(g.ativos, voChecklist(e.check), voFonteOk('notas') ? e.notas : []), nm = function(p){ return foEsc(p.os) + ' — ' + foEsc(p.cliente || p.titulo); };
-    fat.semNotificar.forEach(function(p){ out.push({ msg: '🎬 <b>Entrega final registrada pela edição:</b> ' + nm(p) + ' • liberação para faturamento pendente — <u>abrir a liberação no checklist</u>.', tipo: 'orange', os: p.os, id: p.id, ponto: 'finSec-lib', clicavel: true }); });
-    fat.liberadoSemNf.forEach(function(p){ out.push({ msg: 'OS liberada para faturamento: ' + nm(p) + ' • <u>emitir e registrar a NF no card Nota Fiscal</u>.', tipo: '', os: p.os, id: p.id, ponto: 'finSec-nf', clicavel: true }); });
+    var fat = voFaturamento(g.ativos, voChecklist(e.check), voFonteOk('notas') ? e.notas : []), nm = function(p){ return p.cliente || p.titulo; };
+    fat.semNotificar.forEach(function(p){ out.push({ grupo: 'lib', tom: 'orange', titulo: nm(p), tipo: 'Entrega final registrada pela edição', desc: 'Liberação para faturamento pendente', acao: 'Abrir a liberação no checklist', os: p.os, id: p.id, ponto: 'finSec-lib', clicavel: true }); });
+    fat.liberadoSemNf.forEach(function(p){ out.push({ grupo: 'nf', tom: '', titulo: nm(p), tipo: 'OS liberada para faturamento', desc: 'Falta emitir e registrar a NF', acao: 'Emitir a NF no card Nota Fiscal', os: p.os, id: p.id, ponto: 'finSec-nf', clicavel: true }); });
     fat.nfFaltaEnviar.forEach(function(p){
       // Há NF listada sem envio marcado: o controle real é "Marcar enviada" no card Nota Fiscal (a linha do checklist só acompanha/permite marcar quando não há NF listada).
       var noCard = voFonteOk('notas') && (e.notas || []).some(function(n){ return n && n.projeto_id === p.id && !n.enviada_em; });
-      out.push({ msg: 'NF emitida, mas ainda não enviada: ' + nm(p) + ' • <u>' + (noCard ? 'marcar a NF como enviada no card Nota Fiscal' : 'marcar o envio ao cliente no checklist') + '</u>.', tipo: '', os: p.os, id: p.id, ponto: noCard ? 'finSec-nf' : 'finSec-nfenv', clicavel: true });
+      out.push({ grupo: 'env', tom: '', titulo: nm(p), tipo: 'NF emitida, ainda não enviada', desc: 'Falta enviar a NF ao cliente', acao: noCard ? 'Marcar a NF como enviada' : 'Marcar o envio ao cliente', os: p.os, id: p.id, ponto: noCard ? 'finSec-nf' : 'finSec-nfenv', clicavel: true });
     });
     if(voChecklist(e.check).conflitos) falhas.push('checklist inconsistente');
   } else falhas.push('checklist financeiro');
@@ -39435,8 +39454,7 @@ function foAlertasHtml(hoje){
   if(!r.pronto) return '<div class="muted" style="font-size:13px">Lendo…</div>';
   var nota = r.falhas.length ? '<div class="muted" style="font-size:12px;margin-top:6px">Alertas incompletos: ' + foEsc(r.falhas.join(', ')) + ' indisponível.</div>' : '';
   if(!r.itens.length) return r.falhas.length ? '<div class="muted" style="font-size:13px">Sem alertas nas fontes disponíveis.</div>' + nota : '<div class="notice" style="color:var(--green);font-size:13px;padding:8px 10px">✅ Nenhum alerta no momento.</div>';
-  var itens = r.itens.map(function(a, i){ return foNotice(a.msg, a.tipo, a.clicavel ? 'cursor:pointer;' : '').replace('<div class="notice', a.clicavel ? '<div onclick="foAlertaClique(' + i + ')" class="notice' : '<div class="notice'); }).join('');
-  return '<div style="' + (r.itens.length > 4 ? 'max-height:220px;overflow-y:auto;padding-right:4px;' : '') + '">' + itens + '</div>' + nota;
+  return foFdGrupos(r.itens, 'foAlertaClique', FO_FD_ROT_ALERTAS) + nota;
 }
 function foAlertaClique(i){
   var a = foAlertasAtuais[i]; if(!a) return;
@@ -39449,38 +39467,31 @@ function foAlertaClique(i){
   if(a.os || a.id) foIrReceber(a.os, { id: a.id, ponto: a.ponto });
 }
 // ---- Cobrança e Pagamentos ----
-function foRotuloRec(x){ return 'Recebimento do cliente — Parcela ' + x.numero + (x.descricao ? ' (' + foEsc(x.descricao) + ')' : ''); }
 function foCobrancaHtml(hoje){
   foCobrancaAtuais = [];
-  if(!foCrPronto()) return '<div class="card"><h2>🔔 Cobrança e Pagamentos</h2><div class="muted" style="font-size:13px">' + (estadoContasReceberReais.status === 'carregando' ? 'Lendo…' : 'Indisponível.') + '</div></div>';
+  if(!foCrPronto()) return '<div class="muted" style="font-size:13px">' + (estadoContasReceberReais.status === 'carregando' ? 'Lendo…' : 'Indisponível.') + '</div>';
   var cr = estadoContasReceberReais, pf = pfCalcular(cr.linhas, hoje);
-  if(pf.nAnomalias) return '<div class="card"><h2>🔔 Cobrança e Pagamentos</h2><div class="muted" style="font-size:13px">Indisponível: valores incoerentes no banco.</div></div>';
+  if(pf.nAnomalias) return '<div class="muted" style="font-size:13px">Indisponível: valores incoerentes no banco.</div>';
   var e = estadoVisaoOriginal, chk = (e.status === 'ok' && e.escopo === 'visao' && voFonteOk('check')) ? voChecklist(e.check) : null;
   var atrasadas = pf.atrasados, semData = pf.semVencimento.filter(function(it){ if(!chk) return true; var c = chk.proj[it.l.id]; return !!c && c[VO_CHK.lib] === 'Sim'; });
-  var idx = function(os, id, ponto){ foCobrancaAtuais.push({ os: os, id: id, ponto: ponto }); return foCobrancaAtuais.length - 1; };
-  var clique = function(os, id, ponto){ return 'onclick="foCobrancaClique(' + idx(os, id, ponto) + ')"'; };
-  var htmlAtr = atrasadas.length ? '<div style="margin-bottom:' + (semData.length ? '14px' : '0') + '"><div style="font-size:12px;font-weight:700;color:#dc2626;margin-bottom:6px">⚠️ ATRASADOS (' + atrasadas.length + ')</div>'
-    + atrasadas.slice(0, FO_LIMITE_COBRANCA).map(function(it){ var d = pfDiasAtraso(it.x.venc, hoje);
-      return '<div class="notice red" style="margin-bottom:5px;padding:8px 10px;font-size:13px;cursor:pointer" ' + clique(it.l.os, it.l.id, 'finParc-' + it.x.id) + '><b>' + foEsc(it.l.cliente || '(cliente não legível)') + '</b> (' + foEsc(it.l.os) + ') — ' + foRotuloRec(it.x) + ' vencido há ' + d + ' dia' + (d !== 1 ? 's' : '') + ' • ' + foBRLc(it.saldoC) + ' • <u>Conferir pagamento da parcela</u></div>'; }).join('')
-    + (atrasadas.length > FO_LIMITE_COBRANCA ? '<p class="muted" style="font-size:11px">+ ' + (atrasadas.length - FO_LIMITE_COBRANCA) + ' outros...</p>' : '') + '</div>' : '';
-  var htmlSem = semData.length ? '<div><div style="font-size:12px;font-weight:700;color:#d97706;margin-bottom:6px">📅 RECEBIMENTOS SEM DATA COMBINADA (' + semData.length + ')</div>'
-    + semData.slice(0, FO_LIMITE_COBRANCA).map(function(it){ return '<div class="notice" style="margin-bottom:5px;padding:8px 10px;font-size:13px;cursor:pointer" ' + clique(it.l.os, it.l.id, 'finParc-' + it.x.id) + '><b>' + foEsc(it.l.cliente || '(cliente não legível)') + '</b> (' + foEsc(it.l.os) + ') — ' + foRotuloRec(it.x) + ' sem data combinada • <u>abrir a parcela e definir a data prevista</u></div>'; }).join('')
-    + (semData.length > FO_LIMITE_COBRANCA ? '<p class="muted" style="font-size:11px">+ ' + (semData.length - FO_LIMITE_COBRANCA) + ' outros...</p>' : '') + '</div>' : '';
+  var itens = [], cli = function(l){ return l.cliente || '(cliente não legível)'; };
+  var tipoRec = function(x){ return 'Recebimento do cliente · Parcela ' + x.numero + (x.descricao ? ' (' + x.descricao + ')' : ''); };
+  atrasadas.forEach(function(it){ var d = pfDiasAtraso(it.x.venc, hoje);
+    itens.push({ grupo: 'atr', tom: 'red', titulo: cli(it.l), os: it.l.os, tipo: tipoRec(it.x), desc: 'Vencido há ' + d + ' dia' + (d !== 1 ? 's' : ''), valor: foBRLc(it.saldoC), acao: 'Conferir pagamento da parcela', id: it.l.id, ponto: 'finParc-' + it.x.id }); });
+  semData.forEach(function(it){ itens.push({ grupo: 'sem', tom: '', titulo: cli(it.l), os: it.l.os, tipo: tipoRec(it.x), desc: 'Sem data combinada', acao: 'Definir a data prevista da parcela', id: it.l.id, ponto: 'finParc-' + it.x.id }); });
   // Fornecedores a pagar depois que o cliente já pagou por completo (fonte: projeto_fornecedores)
-  var htmlForn = '', nForn = 0, fn = estadoFinOriginal.forn;
+  var fn = estadoFinOriginal.forn;
   if(fn.status === 'ok'){
     var porProj = {}; fn.linhas.forEach(function(f){ if(f && f.projeto_id && f.tipo_vinculo !== 'nao_se_aplica' && f.status_pagamento === 'pendente') (porProj[f.projeto_id] = porProj[f.projeto_id] || []).push(f); });
-    var lista = cr.linhas.filter(function(l){ return !l.perda && !l.arquivado && l.situacao === 'recebido' && porProj[l.id]; });
-    nForn = lista.length;
-    if(lista.length) htmlForn = '<div style="margin-top:' + ((atrasadas.length || semData.length) ? '14px' : '0') + '"><div style="font-size:12px;font-weight:700;color:#7c3aed;margin-bottom:6px">🎬 FORNECEDORES A PAGAR APÓS CLIENTE PAGAR (' + lista.length + ')</div>'
-      + lista.slice(0, FO_LIMITE_COBRANCA).map(function(l){
-        var fs = porProj[l.id], v = 0, def = false; fs.forEach(function(f){ var c = foCent(f.valor_previsto); if(isFinite(c)) v += c; if(f.tipo_vinculo === 'a_definir') def = true; });
-        return '<div class="notice" style="margin-bottom:5px;padding:8px 10px;font-size:13px;cursor:pointer;background:#f5f3ff;border-color:#ddd6fe" ' + clique(l.os, l.id, 'finSec-forn') + '><b>' + foEsc(l.cliente || '(cliente não legível)') + '</b> (' + foEsc(l.os) + ') — ' + fs.length + ' fornecedor' + (fs.length !== 1 ? 'es' : '') + ' pendente' + (fs.length !== 1 ? 's' : '') + ' • cliente já pagou; falta pagar fornecedor • ' + foBRLc(v) + (def ? ' • ⏳ há fornecedor a definir' : '') + '</div>'; }).join('')
-      + (lista.length > FO_LIMITE_COBRANCA ? '<p class="muted" style="font-size:11px">+ ' + (lista.length - FO_LIMITE_COBRANCA) + ' outros...</p>' : '') + '</div>';
+    cr.linhas.filter(function(l){ return !l.perda && !l.arquivado && l.situacao === 'recebido' && porProj[l.id]; }).forEach(function(l){
+      var fs = porProj[l.id], v = 0, def = false; fs.forEach(function(f){ var c = foCent(f.valor_previsto); if(isFinite(c)) v += c; if(f.tipo_vinculo === 'a_definir') def = true; });
+      itens.push({ grupo: 'forn', tom: '', cls: 'fd-forn', titulo: cli(l), os: l.os, tipo: fs.length + ' fornecedor' + (fs.length !== 1 ? 'es' : '') + ' pendente' + (fs.length !== 1 ? 's' : ''), desc: 'Cliente já pagou; falta pagar fornecedor', valor: foBRLc(v), pend: def ? '⏳ Há fornecedor a definir' : '', acao: 'Abrir pagamento dos fornecedores', id: l.id, ponto: 'finSec-forn' });
+    });
   }
   var nota = fn.status !== 'ok' && fn.status !== 'idle' && fn.status !== 'carregando' ? '<div class="muted" style="font-size:12px;margin-top:8px">Fornecedores a pagar: indisponível.</div>' : '';
-  if(!atrasadas.length && !semData.length && !nForn) return '<div class="card"><h2>🔔 Cobrança e Pagamentos</h2>' + (nota ? '<div class="muted" style="font-size:13px">Sem pendências nas fontes disponíveis.</div>' + nota : '<div class="notice" style="color:var(--green);font-size:13px;padding:10px">✅ Nenhuma pendência de cobrança ou pagamento no momento.</div>') + '</div>';
-  return '<div class="card"><h2>🔔 Cobrança e Pagamentos</h2>' + htmlAtr + htmlSem + htmlForn + nota + '</div>';
+  if(!itens.length) return nota ? '<div class="muted" style="font-size:13px">Sem pendências nas fontes disponíveis.</div>' + nota : '<div class="notice" style="color:var(--green);font-size:13px;padding:10px">✅ Nenhuma pendência de cobrança ou pagamento no momento.</div>';
+  foCobrancaAtuais = itens;   // cada item guarda os/id/ponto usados por foCobrancaClique
+  return foFdGrupos(itens, 'foCobrancaClique', FO_FD_ROT_COBRANCA) + nota;
 }
 function foCobrancaClique(i){ var a = foCobrancaAtuais[i]; if(a) foIrReceber(a.os, { id: a.id, ponto: a.ponto }); }
 function foRenderDash(){
@@ -55128,6 +55139,31 @@ img,video{max-width:100%;height:auto}
 :is(#modalNovoLancamento,#modalSaldoAbertura,#modalSerieLancamento,#modalEditarLancamento,#modalEditarGrupo)>.modalbox [style*="display:flex"][style*="gap:8px"]{flex-wrap:wrap}
 
 }
+
+/* 1.12.1 · Dashboard Financeiro: Cobrança e Alertas lado a lado, cards verticais (escopo #finDash) */
+#finDash .fd-paineis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:16px}
+#finDash .fd-paineis>.card{margin:0;min-width:0;container:fdpainel/inline-size}
+#finDash .fd-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#finDash .fd-grupo+.fd-grupo{margin-top:16px}
+#finDash .fd-sub{font-size:12px;font-weight:700;margin-bottom:8px;overflow-wrap:anywhere}
+#finDash .fd-s-red{color:#dc2626}#finDash .fd-s-amber{color:#d97706}#finDash .fd-s-purple{color:#7c3aed}#finDash .fd-s-yellow{color:#b45309}
+#finDash .fd-card{display:flex;flex-direction:column;gap:5px;margin:0;padding:10px 12px;border-radius:14px;min-width:0;font-size:13px;overflow-wrap:anywhere}
+#finDash .fd-cab{display:flex;flex-direction:column;gap:1px;min-width:0}
+#finDash .fd-titulo{display:block;margin:0;font-size:14px;line-height:1.25}
+#finDash .fd-os{font-size:12px;font-weight:700;color:var(--muted)}
+#finDash .fd-tipo{font-size:12px;font-weight:700}
+#finDash .fd-desc{font-size:13px}
+#finDash .fd-valor{font-size:16px;font-weight:900}
+#finDash .fd-pend{font-size:12px;color:var(--muted)}
+#finDash .fd-acao{margin-top:auto;width:100%;max-width:100%;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.25;white-space:normal;text-align:center}
+#finDash .fd-forn{background:#f5f3ff;border-color:#ddd6fe;border-left-color:#7c3aed}
+html[data-theme="dark"] #finDash .fd-forn{background:#2f2a45;border-color:#4c4580;border-left-color:#8b5cf6}
+html[data-theme="dark"] #finDash .fd-s-red{color:#f87171}
+html[data-theme="dark"] #finDash :is(.fd-s-amber,.fd-s-yellow){color:#fbbf24}
+html[data-theme="dark"] #finDash .fd-s-purple{color:#c4b5fd}
+@container fdpainel (max-width:430px){#finDash .fd-lista{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){#finDash .fd-paineis{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#finDash .fd-lista{grid-template-columns:minmax(0,1fr)}}
 
 </style>
 <style>

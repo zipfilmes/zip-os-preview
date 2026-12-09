@@ -1173,7 +1173,7 @@ html[data-theme="dark"] #agenda107 .ag-cel.fer .ag-cel-num b,html[data-theme="da
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.12.1 · Dashboard Financeiro (refino visual)</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.12.2 · Ações do Dashboard</div>
 </aside>
 
 <main class="main">
@@ -55155,7 +55155,21 @@ img,video{max-width:100%;height:auto}
 #finDash .fd-desc{font-size:13px}
 #finDash .fd-valor{font-size:16px;font-weight:900}
 #finDash .fd-pend{font-size:12px;color:var(--muted)}
-#finDash .fd-acao{margin-top:auto;width:100%;max-width:100%;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.25;white-space:normal;text-align:center}
+#finDash .fd-acao{margin-top:auto;align-self:flex-start;width:fit-content;max-width:100%;min-height:30px;padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:600;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-align:left;cursor:pointer;background:#fce7d6;color:#1c1008;border:1px solid rgba(154,52,18,.35);box-shadow:none;transition:filter .15s,border-color .15s}
+#finDash .fd-card.red .fd-acao{background:#f7dddd;color:#2a0a0a;border-color:rgba(153,27,27,.35)}
+#finDash .fd-card.yellow .fd-acao{background:#faedc8;color:#1c1400;border-color:rgba(146,64,14,.35)}
+#finDash .fd-card.orange .fd-acao{background:#fce7d6;color:#1c1008;border-color:rgba(154,52,18,.35)}
+#finDash .fd-card.fd-forn .fd-acao{background:#eee6fa;color:#1e1b3a;border-color:rgba(91,33,182,.35)}
+#finDash .fd-acao:hover{filter:brightness(.94);border-color:rgba(0,0,0,.45)}
+#finDash .fd-acao:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+html[data-theme="dark"] #finDash .fd-acao{background:#693616;color:#fff!important;border-color:rgba(255,255,255,.22)}
+html[data-theme="dark"] #finDash .fd-card.red .fd-acao{background:#602e34;color:#fff}
+html[data-theme="dark"] #finDash .fd-card.yellow .fd-acao{background:#5a481c;color:#fff}
+html[data-theme="dark"] #finDash .fd-card.orange .fd-acao{background:#693616;color:#fff}
+html[data-theme="dark"] #finDash .fd-card.fd-forn .fd-acao{background:#483965;color:#fff}
+html[data-theme="dark"] #finDash .fd-acao:hover{filter:brightness(1.12)}
+html[data-theme="dark"] #finDash .fd-acao:focus-visible{outline-color:#93c5fd}
+@media (pointer:coarse){#finDash .fd-acao{min-height:44px;padding:10px 14px}}
 #finDash .fd-forn{background:#f5f3ff;border-color:#ddd6fe;border-left-color:#7c3aed}
 html[data-theme="dark"] #finDash .fd-forn{background:#2f2a45;border-color:#4c4580;border-left-color:#8b5cf6}
 html[data-theme="dark"] #finDash .fd-s-red{color:#f87171}

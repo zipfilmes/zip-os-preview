@@ -488,6 +488,15 @@ html[data-theme="dark"] #recuperacaoSenhaScreen .zl-btn-sec:hover:not(:disabled)
 /* 1.3.0.1 · Refinos da Operação — só classes novas (hv*, ctSep, ctDemTitulo, fornNaoAplicaBtn); nenhuma regra existente foi alterada. */
 .fornNaoAplicaBtn{background:#fee2e2!important;color:#991b1b!important}
 .ctSep{border-top:1px solid var(--line);margin:14px 0 10px}
+/* 1.13.3 · Visual do Drive — linha da sugestão de pasta + botão compartilhado (Operação e Projetos Ativos). */
+[data-pa="pj-pasta-row"] + .ctExtras > .ctSep{border-top:0;margin:10px 0 0}
+button[data-pa="pj-pasta-copiar"]{font-size:11px;font-weight:700;line-height:1.4;padding:3px 8px;border-radius:4px;border:1px solid #9ec0ea;background:#edf4ff;color:#244d78;cursor:pointer;transition:background-color 150ms,border-color 150ms,color 150ms}
+html[data-theme="dark"] button[data-pa="pj-pasta-copiar"]{border:1px solid #4f6d92;background:#28374b;color:#deebff}
+button[data-pa="pj-pasta-copiar"]:hover{background:#d6e6fd;border-color:#6f9fd8;color:#17406b}
+button[data-pa="pj-pasta-copiar"]:focus-visible{outline:2px solid #3b7bd0;outline-offset:1px;background:#d6e6fd;border-color:#6f9fd8;color:#17406b}
+html[data-theme="dark"] button[data-pa="pj-pasta-copiar"]:hover{background:#355070;border-color:#7ba6dc;color:#fff}
+html[data-theme="dark"] button[data-pa="pj-pasta-copiar"]:focus-visible{outline:2px solid #8fb8ee;background:#355070;border-color:#7ba6dc;color:#fff}
+@media (prefers-reduced-motion:reduce){button[data-pa="pj-pasta-copiar"]{transition:none}}
 .ctDemTitulo{margin:0 0 6px}
 .hvEtapaIdent{margin-top:12px;font-size:13px;line-height:1.4}
 .hvEtapaIdent b{display:block;font-size:14px;color:var(--ink)}
@@ -1173,7 +1182,7 @@ html[data-theme="dark"] #agenda107 .ag-cel.fer .ag-cel-num b,html[data-theme="da
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.13.2 · Pasta da OS</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.13.3 · Visual do Drive</div>
 </aside>
 
 <main class="main">
@@ -44542,7 +44551,7 @@ function opCriarRenderizadores(projects, leads){
     lbl.style.cssText='font-size:13px;'+(ok?'text-decoration:line-through;color:var(--muted)':'');
     lbl.textContent=item[0];
     const pastaH=(tipo==='prod'&&item[0]==='Material no Drive'&&p.nomePasta)?pjPastaHtmlNome(p.nomePasta):'';
-    if(pastaH){row.style.alignItems='flex-start';const col=document.createElement('div');col.style.cssText='min-width:0;flex:1';col.appendChild(lbl);col.insertAdjacentHTML('beforeend',pastaH);row.appendChild(box);row.appendChild(col);}
+    if(pastaH){row.setAttribute('data-pa','pj-pasta-row');row.style.alignItems='flex-start';const col=document.createElement('div');col.style.cssText='min-width:0;flex:1';col.appendChild(lbl);col.insertAdjacentHTML('beforeend',pastaH);row.appendChild(box);row.appendChild(col);}
     else{row.appendChild(box);row.appendChild(lbl);}
     checkEl.appendChild(row);
    });
@@ -45369,7 +45378,7 @@ function pjPastaHtml(l, d){ return pjPastaHtmlNome(pjNomePasta(l, d)); }
 function pjPastaHtmlNome(nome){   // usado por Projetos Ativos (pjCardFase) e pela Operação (abrirOperacaoProntuarioLocal, nome vindo de opMontarUm)
   if(!nome) return '';
   return '<div data-pa="pj-pasta" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px"><span style="font-size:12px;color:var(--muted)">Sugestão de nome da pasta:</span><span data-pa="pj-pasta-nome" style="font-size:12px;font-weight:600;color:var(--ink);min-width:0;overflow-wrap:anywhere">' + pjEsc(nome) + '</span>'
-    + '<button type="button" class="btn btn2" data-pa="pj-pasta-copiar" style="font-size:11px;padding:3px 8px" onclick="pjCopiarNomePasta(this)">Copiar nome</button>'
+    + '<button type="button" data-pa="pj-pasta-copiar" onclick="pjCopiarNomePasta(this)">Copiar nome</button>'
     + '<span data-pa="pj-pasta-aviso" role="status" aria-live="polite" style="font-size:11px;color:var(--muted)"></span></div>';
 }
 // copia SÓ o texto exibido; não marca o item, não grava nada, não redesenha. Sem permissão/API: seleciona o nome para copiar à mão e avisa.
@@ -45395,7 +45404,7 @@ function pjCardFase(l, d, tipo){
   var done = itens.filter(function(x){ return x.concluido === true; }).length, allDone = done === itens.length;
   var linhas = itens.map(function(it){
     var okI = it.concluido === true, lib = pjItemLiberado(l, it, itens, tipo) && !ocupado, pasta = prod && it.titulo === 'Material no Drive' ? pjPastaHtml(l, d) : '';
-    return '<div style="display:flex;align-items:' + (pasta ? 'flex-start' : 'center') + ';gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><div data-pa="pj-item-' + it.id + '" ' + (lib ? 'onclick="pjToggleItem(\'' + l.id + '\',\'' + it.id + '\')" ' : 'title="Fechado" ')
+    return '<div' + (pasta ? ' data-pa="pj-pasta-row"' : '') + ' style="display:flex;align-items:' + (pasta ? 'flex-start' : 'center') + ';gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><div data-pa="pj-item-' + it.id + '" ' + (lib ? 'onclick="pjToggleItem(\'' + l.id + '\',\'' + it.id + '\')" ' : 'title="Fechado" ')
       + 'style="width:22px;height:22px;border-radius:6px;border:2px solid ' + (okI ? 'var(--green)' : 'var(--line)') + ';background:' + (okI ? 'var(--green)' : 'white') + ';cursor:' + (lib ? 'pointer' : 'default') + ';display:flex;align-items:center;justify-content:center;color:white;font-size:14px;flex-shrink:0">' + (okI ? '✓' : '') + '</div>'
       + (pasta ? '<div style="min-width:0;flex:1">' : '') + '<span style="font-size:13px;' + (okI ? 'text-decoration:line-through;color:var(--muted)' : '') + '">' + pjEsc(it.titulo) + '</span>' + pasta + (pasta ? '</div>' : '') + '</div>';
   }).join('');

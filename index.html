@@ -1173,7 +1173,7 @@ html[data-theme="dark"] #agenda107 .ag-cel.fer .ag-cel-num b,html[data-theme="da
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.13.1 · Termos de Prospecção</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.13.2 · Pasta da OS</div>
 </aside>
 
 <main class="main">
@@ -44541,7 +44541,9 @@ function opCriarRenderizadores(projects, leads){
     const lbl=document.createElement('span');
     lbl.style.cssText='font-size:13px;'+(ok?'text-decoration:line-through;color:var(--muted)':'');
     lbl.textContent=item[0];
-    row.appendChild(box);row.appendChild(lbl);
+    const pastaH=(tipo==='prod'&&item[0]==='Material no Drive'&&p.nomePasta)?pjPastaHtmlNome(p.nomePasta):'';
+    if(pastaH){row.style.alignItems='flex-start';const col=document.createElement('div');col.style.cssText='min-width:0;flex:1';col.appendChild(lbl);col.insertAdjacentHTML('beforeend',pastaH);row.appendChild(box);row.appendChild(col);}
+    else{row.appendChild(box);row.appendChild(lbl);}
     checkEl.appendChild(row);
    });
    try{ctOpInserir(checkEl,p,tipo);}catch(_e){}
@@ -45352,6 +45354,32 @@ function pjPodeAtivarFase(l, tipo){
   if(tipo === 'prod') return !l.prodFin && (l.status === 'SemAtribuicao' || l.status === 'Produção');
   return !l.edFin && (l.status === 'SemAtribuicao' || l.status === 'Produção' || l.status === 'Edição');
 }
+// V1.13.2: sugestão de nome da pasta do Drive da OS — CLIENTE OSNNNNNN MÊS ANO (maiúsculas, acentos mantidos). Mês/ano: primeira gravação válida; senão prazo; senão data de abertura. Falta dado (ou leitura de gravações incompleta) → '' (nada é inventado).
+var PJ_MESES_PASTA = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+function pjNomePasta(l, d){
+  if(!l || !d || !d.grav || d.grav.st !== 'ok') return '';
+  var cli = String(opxClienteNome(l) || '').replace(/[\\\/:*?"<>|\u0000-\u001f_]+/g, ' ').replace(/\s+/g, ' ').replace(/[. ]+$/, '').trim().toLocaleUpperCase('pt-BR');
+  var m = /^OS[-\s]?(\d+)((?:-[A-Za-z0-9]+)*)$/i.exec(String(l.os || '').trim()); if(!cli || !m) return '';   // OS260007 colado nos dígitos; sufixo estrutural de ciclo, se houver, mantém o hífen (OS260007-SUFIXO)
+  var datas = (d.grav.linhas || []).map(function(g){ return g && g.data; }).filter(function(x){ return typeof x === 'string' && rrDataValida(x); }).sort();
+  var ref = datas.length ? datas[0] : (l.prazo && rrDataValida(l.prazo) ? l.prazo : (l.criado && rrDataValida(l.criado) ? l.criado : ''));
+  var p = /^(\d{4})-(\d{2})-/.exec(ref); if(!p) return '';
+  return cli + ' OS' + m[1] + m[2].toUpperCase() + ' ' + PJ_MESES_PASTA[+p[2] - 1] + ' ' + p[1];
+}
+function pjPastaHtml(l, d){ return pjPastaHtmlNome(pjNomePasta(l, d)); }
+function pjPastaHtmlNome(nome){   // usado por Projetos Ativos (pjCardFase) e pela Operação (abrirOperacaoProntuarioLocal, nome vindo de opMontarUm)
+  if(!nome) return '';
+  return '<div data-pa="pj-pasta" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px"><span style="font-size:12px;color:var(--muted)">Sugestão de nome da pasta:</span><span data-pa="pj-pasta-nome" style="font-size:12px;font-weight:600;color:var(--ink);min-width:0;overflow-wrap:anywhere">' + pjEsc(nome) + '</span>'
+    + '<button type="button" class="btn btn2" data-pa="pj-pasta-copiar" style="font-size:11px;padding:3px 8px" onclick="pjCopiarNomePasta(this)">Copiar nome</button>'
+    + '<span data-pa="pj-pasta-aviso" role="status" aria-live="polite" style="font-size:11px;color:var(--muted)"></span></div>';
+}
+// copia SÓ o texto exibido; não marca o item, não grava nada, não redesenha. Sem permissão/API: seleciona o nome para copiar à mão e avisa.
+function pjCopiarNomePasta(btn){
+  var box = btn && btn.parentNode, nomeEl = box && box.querySelector('[data-pa="pj-pasta-nome"]'), aviso = box && box.querySelector('[data-pa="pj-pasta-aviso"]'); if(!nomeEl || !aviso) return;
+  var texto = nomeEl.textContent, dizer = function(t){ aviso.textContent = t; setTimeout(function(){ if(aviso.textContent === t) aviso.textContent = ''; }, 4000); };
+  var falhou = function(){ try { var r = document.createRange(); r.selectNodeContents(nomeEl); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch(_e){} dizer('Não foi possível copiar. O nome foi selecionado: use Ctrl+C.'); };
+  try { if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(texto).then(function(){ dizer('Nome copiado.'); }, falhou); return; } } catch(_e){}
+  falhou();
+}
 function pjCardFase(l, d, tipo){
   var prod = tipo === 'prod', fase = prod ? 'producao' : 'edicao', icon = prod ? '🎬' : '✂️', titulo = prod ? 'Status de Produção' : 'Status de Edição e Entrega';
   var c = pjCap(l), semFase = prod ? l.semProd : l.semEd, respId = prod ? l.prod : l.edic, itens = pjItensFase(d, fase), ocupado = !!estadoPJ.acao;
@@ -45366,10 +45394,10 @@ function pjCardFase(l, d, tipo){
   }
   var done = itens.filter(function(x){ return x.concluido === true; }).length, allDone = done === itens.length;
   var linhas = itens.map(function(it){
-    var okI = it.concluido === true, lib = pjItemLiberado(l, it, itens, tipo) && !ocupado;
-    return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><div data-pa="pj-item-' + it.id + '" ' + (lib ? 'onclick="pjToggleItem(\'' + l.id + '\',\'' + it.id + '\')" ' : 'title="Fechado" ')
+    var okI = it.concluido === true, lib = pjItemLiberado(l, it, itens, tipo) && !ocupado, pasta = prod && it.titulo === 'Material no Drive' ? pjPastaHtml(l, d) : '';
+    return '<div style="display:flex;align-items:' + (pasta ? 'flex-start' : 'center') + ';gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><div data-pa="pj-item-' + it.id + '" ' + (lib ? 'onclick="pjToggleItem(\'' + l.id + '\',\'' + it.id + '\')" ' : 'title="Fechado" ')
       + 'style="width:22px;height:22px;border-radius:6px;border:2px solid ' + (okI ? 'var(--green)' : 'var(--line)') + ';background:' + (okI ? 'var(--green)' : 'white') + ';cursor:' + (lib ? 'pointer' : 'default') + ';display:flex;align-items:center;justify-content:center;color:white;font-size:14px;flex-shrink:0">' + (okI ? '✓' : '') + '</div>'
-      + '<span style="font-size:13px;' + (okI ? 'text-decoration:line-through;color:var(--muted)' : '') + '">' + pjEsc(it.titulo) + '</span></div>';
+      + (pasta ? '<div style="min-width:0;flex:1">' : '') + '<span style="font-size:13px;' + (okI ? 'text-decoration:line-through;color:var(--muted)' : '') + '">' + pjEsc(it.titulo) + '</span>' + pasta + (pasta ? '</div>' : '') + '</div>';
   }).join('');
   var drive = '';
   if(!prod && !l.edFin && pjItensFase(d, 'producao').some(function(x){ return x.titulo === 'Material no Drive' && x.concluido === true; })) drive = '<div class="muted" style="font-size:12px;margin-bottom:8px" data-pa="pj-drive">📁 Material no Drive disponível: a produção concluiu essa etapa.</div>';
@@ -45822,6 +45850,7 @@ function opMontarUm(l){
   var hist = det ? det.hist.map(function(h){ return [opDataHora(h), h.descricao]; }) : [];
   var p = [l.os, l.cliente || l.titulo, l.agencia || 'Direto', l.titulo, l.tipo || l.titulo, opStatusLegado(l.status), l.prazo ? pjDataBR(l.prazo) : 'A definir', l.atend ? opNome(l.atend) : '-', opNome(l.prod), opNome(l.edic),
     '', '', '', '', '', 0, [], [info].concat(hist), [], [], por('producao'), por('edicao'), []];
+  p.nomePasta = o.status === 'ok' ? pjNomePasta(l, { grav: { st: 'ok', linhas: gr } }) : '';   // V1.13.2: mesma regra única de Projetos Ativos; sem leitura completa das gravações → sem sugestão
   p.prodFinalizada = l.prodFin; p.edFinalizada = l.edFin; p.entregaRealizada = l.entregue; p.semEdicao = l.semEd; p.__uuid = l.id;
   if(det && det.forn.length) p.fornecedores = det.forn.map(function(f){ var s = f.snapshot && typeof f.snapshot === 'object' && !Array.isArray(f.snapshot) ? f.snapshot : {};
     return { tipoVinculo: f.tipo_vinculo, fornecedorId: f.tipo_vinculo === 'cadastrado' ? f.id : null, snapshot: f.tipo_vinculo === 'manual' ? Object.assign({}, s, { manual: true, nome: f.nome_manual || s.nome }) : (f.tipo_vinculo === 'cadastrado' ? s : null), descricaoItem: f.item_descricao, quantidade: Number(f.quantidade) || 1 }; });

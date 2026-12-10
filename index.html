@@ -1173,7 +1173,7 @@ html[data-theme="dark"] #agenda107 .ag-cel.fer .ag-cel-num b,html[data-theme="da
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.12.2 · Ações do Dashboard</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.13.0 · Regras de Prospecção</div>
 </aside>
 
 <main class="main">
@@ -1498,6 +1498,72 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
       <div class="pcg-acoes">
         <button type="submit" class="btn" data-pcg-salvar>Salvar regra</button>
         <button type="button" class="btn" data-pcg-cancelar>Cancelar</button>
+      </div>
+    </form>
+  </section>
+</div>
+<div class="pch" data-pch>
+  <button type="button" class="btn pch-abrir" data-pch-abrir aria-expanded="false" aria-controls="pchPainel" hidden>Histórico de campanhas e serviços</button>
+
+  <section class="card pch-painel" id="pchPainel" data-pch-painel tabindex="-1" aria-labelledby="pchTitulo" hidden>
+    <header class="pch-topo">
+      <h3 id="pchTitulo">Histórico de campanhas e serviços</h3>
+      <div class="pch-acoes">
+        <button type="button" class="btn" data-pch-novo aria-expanded="false">Nova referência</button>
+        <button type="button" class="btn" data-pch-fechar>Fechar</button>
+      </div>
+    </header>
+
+    <form class="pch-filtros" data-pch-filtros role="search" novalidate>
+      <div class="pch-campo pch-busca">
+        <label for="pch-busca">Termos</label>
+        <input id="pch-busca" name="busca" type="search" maxlength="100" autocomplete="off" placeholder="Campanha, serviço ou palavra (3+ letras)">
+      </div>
+      <div class="pch-campo">
+        <label for="pch-categoria">Tipo</label>
+        <input id="pch-categoria" name="categoria" type="text" maxlength="60" autocomplete="off" list="pch-tipos" placeholder="Ex.: Black Friday">
+      </div>
+      <button type="submit" class="btn">Pesquisar</button>
+    </form>
+    <datalist id="pch-tipos" data-pch-tipos></datalist>
+
+    <p class="pch-estado" data-pch-estado role="status" aria-live="polite"></p>
+    <ul class="pch-lista" data-pch-lista aria-label="Resultados do histórico"></ul>
+
+    <form class="pch-form" data-pch-form novalidate hidden aria-labelledby="pchFormTitulo">
+      <h4 id="pchFormTitulo" data-pch-form-titulo>Nova referência</h4>
+      <p class="pch-nota">Registra ou corrige uma referência do histórico. Não altera OS e não envia nada ao cliente.</p>
+      <input type="hidden" name="id">
+      <div class="pch-grade">
+        <div class="pch-campo"><label for="pch-f-categoria">Tipo *</label><input id="pch-f-categoria" name="categoria" type="text" maxlength="60" autocomplete="off" list="pch-tipos" placeholder="Ex.: Dia das Mães"></div>
+        <div class="pch-campo"><label for="pch-f-cliente">Cliente *</label><input id="pch-f-cliente" name="cliente" type="text" maxlength="200" autocomplete="off"></div>
+        <div class="pch-campo"><label for="pch-f-campanha">Campanha ou serviço *</label><input id="pch-f-campanha" name="campanha" type="text" maxlength="200" autocomplete="off"></div>
+        <div class="pch-campo"><label for="pch-f-status">Situação *</label>
+          <select id="pch-f-status" name="status">
+            <option value="confirmado">Confirmado</option>
+            <option value="proposta">Proposta</option>
+            <option value="conferir">A conferir</option>
+          </select></div>
+        <div class="pch-campo"><label for="pch-f-recorrencia">Recorrência *</label>
+          <select id="pch-f-recorrencia" name="recorrencia">
+            <option value="avulso">Avulso</option>
+            <option value="evento">Evento</option>
+            <option value="pacote">Pacote</option>
+            <option value="aniversario">Aniversário</option>
+            <option value="anual">Anual</option>
+            <option value="ciclo">Ciclo</option>
+          </select></div>
+        <div class="pch-campo"><label for="pch-f-ano">Ano</label><input id="pch-f-ano" name="ano" type="number" min="1990" max="2100" step="1"></div>
+        <div class="pch-campo"><label for="pch-f-data-trabalho">Data do trabalho</label><input id="pch-f-data-trabalho" name="data_trabalho" type="date"></div>
+        <div class="pch-campo" data-pch-so="evento aniversario"><label for="pch-f-proximo">Próximo evento</label><input id="pch-f-proximo" name="proximo_evento" type="date"></div>
+        <div class="pch-campo" data-pch-so="pacote"><label for="pch-f-fim">Fim da vigência</label><input id="pch-f-fim" name="fim_vigencia" type="date"></div>
+        <div class="pch-campo"><label for="pch-f-idade">Idade (anos)</label><input id="pch-f-idade" name="idade_referencia" type="number" min="0" max="1000" step="1"></div>
+        <div class="pch-campo pch-largo"><label for="pch-f-ref">Referência (nota, OS ou link https)</label><input id="pch-f-ref" name="referencia" type="text" maxlength="1500" autocomplete="off" placeholder="https://"></div>
+      </div>
+      <p class="pch-erro" data-pch-erro role="alert"></p>
+      <div class="pch-acoes">
+        <button type="submit" class="btn" data-pch-salvar>Salvar referência</button>
+        <button type="button" class="btn" data-pch-cancelar>Cancelar</button>
       </div>
     </form>
   </section>
@@ -60282,6 +60348,7 @@ function montarCatalogoProspeccao({ raiz, identidade, api, buscarClientes }) {
 
   let gestaoExtra = null;
   let catalogo = null;
+  let historico = null;
   let inst = null;       // instância ativa de criarProspeccao
   let ctxAtual = null;   // contexto com que a instância foi criada
   let emNavegacao = false;
@@ -60328,8 +60395,8 @@ function montarCatalogoProspeccao({ raiz, identidade, api, buscarClientes }) {
   async function chamar(ctx, acao, dados) {
     if (!vigente(ctx)) throw erro('Contexto alterado.', 'contexto');
     const r = await comPrazo((async () => {
-      const resp = await supabaseClient.rpc(acao.startsWith('gestao:') ? 'prospeccao_gestao_extra' : acao.startsWith('catalogo:') ? 'prospeccao_catalogo' : 'prospeccao_operar', {
-        p_acao: acao.replace(/^(catalogo|gestao):/, ''),
+      const resp = await supabaseClient.rpc(acao.startsWith('gestao:') ? 'prospeccao_gestao_extra' : acao.startsWith('catalogo:') ? 'prospeccao_catalogo' : acao.startsWith('historico:') ? 'prospeccao_historico' : 'prospeccao_operar', {
+        p_acao: acao.replace(/^(catalogo|gestao|historico):/, ''),
         p_dados: dados ?? {},
         p_perfil: ctx.perfil
       });
@@ -60345,6 +60412,7 @@ function montarCatalogoProspeccao({ raiz, identidade, api, buscarClientes }) {
     const i = inst;
     gestaoExtra?.fechar();
     catalogo?.fechar();
+    historico?.fechar();
     ctxAtual = null;
     if (!i) return;
     try { i.fechar(); } catch (e) { console.error('[prospeccao] fechar', e); }
@@ -60371,6 +60439,9 @@ function montarCatalogoProspeccao({ raiz, identidade, api, buscarClientes }) {
         buscarClientes: gestaoExtra.buscarClientes,
         identidade: () => ctxAtual && ({uid:ctxAtual.uid, gestao:ctxAtual.perfil === 'socio'}),
         api: (acao, dados) => chamar(ctxAtual, 'catalogo:' + acao, dados)});
+      if (!historico) historico = montarHistoricoProspeccao({raiz,
+        identidade: () => ctxAtual && ({uid:ctxAtual.uid, gestao:ctxAtual.perfil === 'socio'}),
+        api: (acao, dados) => chamar(ctxAtual, 'historico:' + acao, dados)});
       window.dispatchEvent(new Event('focus'));
       if (ctx.perfil === 'socio') gestaoExtra.abrir();
       inst.abrir();
@@ -60699,6 +60770,43 @@ function instalarGanchosProspeccao() {
 }
 #prospeccao .pcg-resultados { display: flex; flex-wrap: wrap; gap: 6px; }
 #prospeccao .pcg-resultados:empty { display: none; }
+
+/* Histórico de campanhas e serviços (consulta) */
+#prospeccao .pch { margin-top: 12px; }
+#prospeccao .pch-painel { display: grid; gap: 12px; margin-top: 10px; min-width: 0; }
+#prospeccao .pch-painel:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
+#prospeccao .pch-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+#prospeccao .pch-topo h3 { margin: 0; }
+#prospeccao .pch-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+#prospeccao .pch-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+#prospeccao .pch-busca { flex: 1 1 220px; }
+#prospeccao .pch-campo { display: grid; gap: 4px; min-width: 0; font-size: 13px; color: var(--ink); }
+#prospeccao .pch-campo label { font-weight: 600; }
+#prospeccao .pch-campo input, #prospeccao .pch-campo select { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#prospeccao .pch-campo input:focus-visible, #prospeccao .pch-campo select:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 1px; }
+#prospeccao .pch-estado { margin: 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#prospeccao .pch-estado:empty { display: none; }
+#prospeccao .pch-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#prospeccao .pch-item { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); min-width: 0; overflow-wrap: anywhere; }
+#prospeccao .pch-item-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+#prospeccao .pch-item-cab strong { font-size: 14px; color: var(--ink); }
+#prospeccao .pch-ano { font-size: 12px; font-weight: 700; color: var(--muted); }
+#prospeccao .pch-tag { display: inline-block; padding: 2px 8px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--panel); }
+#prospeccao .pch-meta { margin: 0; font-size: 12.5px; color: var(--muted); }
+#prospeccao .pch-item a { color: var(--accent, #2563eb); font-weight: 600; text-decoration: underline; }
+#prospeccao .pch-item a:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
+#prospeccao .pch-mais { display: flex; justify-content: center; }
+#prospeccao .pch-mais [hidden] { display: none; }
+#prospeccao .pch-form { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+#prospeccao .pch-form h4 { margin: 0; }
+#prospeccao .pch-nota { margin: 0; font-size: 12.5px; color: var(--muted); }
+#prospeccao .pch-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+#prospeccao .pch-largo { grid-column: 1 / -1; }
+#prospeccao .pch-erro { margin: 0; font-size: 13px; font-weight: 600; color: #b42318; }
+#prospeccao .pch-erro:empty { display: none; }
+#prospeccao .pch-subs { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+#prospeccao .pch-sub { display: grid; gap: 3px; justify-items: start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; overflow-wrap: anywhere; }
+#prospeccao .pch-sub .btn { padding: 3px 10px; font-size: 12px; }
 </style>
 <script>
 function montarGestaoProspeccao({ raiz, identidade, api }) {
@@ -60857,6 +60965,311 @@ function montarGestaoProspeccao({ raiz, identidade, api }) {
   sincronizar();
 
   return { abrir, fechar, buscarClientes };
+}
+// Consulta "Histórico de campanhas e serviços" (Gestão). Contrato de public.prospeccao_historico
+// (unica-migracao.sql): 'pesquisar' {tipo?, termos?} → { clientes:[{cliente, cliente_id, anos, situacao, data_pendente, itens[]}] };
+// 'salvar' {id?, categoria, campanha, cliente_nome_fonte, status, recorrencia, ...}.
+function montarHistoricoProspeccao({ raiz, identidade, api }) {
+  if (typeof raiz === 'string') raiz = document.querySelector(raiz);
+  const base = raiz && raiz.querySelector('[data-pch]');
+  if (!base) return { abrir() {}, fechar() {} };
+
+  const q = (s) => base.querySelector(s);
+  const btn = q('[data-pch-abrir]'), painel = q('[data-pch-painel]');
+  const filtros = q('[data-pch-filtros]'), estado = q('[data-pch-estado]'), lista = q('[data-pch-lista]');
+  const btnNovo = q('[data-pch-novo]'), tiposLista = q('[data-pch-tipos]'), formTitulo = q('[data-pch-form-titulo]');
+  const form = q('[data-pch-form]'), erroEl = q('[data-pch-erro]'), btnSalvar = q('[data-pch-salvar]');
+
+  const STATUS = { confirmado: 'Confirmado', proposta: 'Proposta', conferir: 'A conferir', nao_contratado: 'Não contratado' };
+  const RECORR = { evento: 'Evento', pacote: 'Pacote', aniversario: 'Aniversário', anual: 'Anual', ciclo: 'Ciclo', avulso: 'Avulso' };
+  const SITUACAO = {
+    realizado_no_ciclo: 'Realizado no ciclo', proposta_em_aberto: 'Proposta em aberto', em_conferencia: 'Em conferência',
+    elegivel_proximo_ciclo: 'Elegível no próximo ciclo', sem_registro_valido: 'Sem registro válido'
+  };
+  const FONTES = { drive: 'Drive', equipe: 'Equipe', manual: 'Manual', os_sistema: 'OS do sistema' };
+  // Categorias reais do catálogo (valor enviado = rótulo humanizado, sem sublinhado).
+  const CATEGORIAS = ['black_friday', 'natal', 'dia_das_maes', 'dia_dos_pais', 'evento', 'pacote', 'aniversario', 'institucional', 'treinamento_integracao'];
+  const LIMITE = 1000;
+  const MSG_INICIAL = 'Informe um tipo (ex.: Black Friday) ou termos com 3+ letras e toque em Pesquisar.';
+  const humano = (c) => String(c == null ? '' : c).replace(/_/g, ' ').trim();
+  CATEGORIAS.forEach((c) => { const o = document.createElement('option'); o.value = humano(c); tiposLista.appendChild(o); });
+
+  let perfil = false, chave = '', geracao = 0, seq = 0;
+  let aberto = false, salvando = false, timer = null;
+
+  const el = (tag, cls, txt) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  };
+  const botao = (txt, fn) => {
+    const b = el('button', 'btn', txt);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const semAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const txt = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+  // Só https, sem credenciais embutidas.
+  function linkSeguro(v) {
+    const s = String(v == null ? '' : v).trim();
+    if (!s || s.length > 500) return null;
+    try {
+      const u = new URL(s);
+      if (u.protocol !== 'https:' || u.username || u.password || !u.hostname) return null;
+      return u.href;
+    } catch (e) { return null; }
+  }
+
+  // ---------- perfil ----------
+  function lerPerfil() {
+    try {
+      const i = identidade();
+      return { ok: !!(i && i.gestao), id: i && i.gestao ? String(i.id ?? i.uid ?? '') : '' };
+    } catch (e) { return { ok: false, id: '' }; }
+  }
+  function sincronizar() {
+    const p = lerPerfil();
+    if (p.ok !== perfil || p.id !== chave) {
+      perfil = p.ok; chave = p.id; geracao++; seq++;
+      limpar();
+      if (!p.ok && aberto) fechar();
+    }
+    btn.hidden = !p.ok;
+    return p.ok;
+  }
+  function limpar() {
+    lista.replaceChildren(); estado.replaceChildren(); erroEl.textContent = '';
+    salvando = false;
+    filtros.reset(); form.reset(); form.hidden = true; formTitulo.textContent = 'Nova referência';
+    btnNovo.setAttribute('aria-expanded', 'false'); btnSalvar.disabled = false;
+    estado.textContent = MSG_INICIAL;
+  }
+  function mostrarEstado(t, tentar) {
+    estado.replaceChildren();
+    if (!t) return;
+    estado.appendChild(document.createTextNode(t));
+    if (tentar) estado.appendChild(botao('Tentar de novo', tentar));
+  }
+
+  // ---------- resultados ----------
+  const dataBR = (v) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v == null ? '' : v));
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+  };
+
+  // Texto livre com links: só https vira âncora; o resto fica como texto.
+  function textoComLinks(p, rotulo, bruto, camp) {
+    const s = String(bruto == null ? '' : bruto).slice(0, 1500);
+    p.appendChild(document.createTextNode(rotulo));
+    const re = /https:\/\/[^\s<>"'\)\]]+/gi;
+    let pos = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > pos) p.appendChild(document.createTextNode(txt(s.slice(pos, m.index), 400)));
+      const href = linkSeguro(m[0]);
+      if (href) {
+        const a = el('a', '', 'Abrir link');
+        a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', 'Abrir link (nova aba)' + (camp ? ': ' + camp : ''));
+        p.appendChild(a);
+      } else p.appendChild(document.createTextNode('[link ignorado]'));
+      pos = m.index + m[0].length;
+    }
+    if (pos < s.length) p.appendChild(document.createTextNode(txt(s.slice(pos), 400)));
+  }
+
+  function referencia(r, cli) {
+    const li = el('li', 'pch-sub');
+    const cab = el('div', 'pch-item-cab');
+    const camp = txt(r.campanha, 200);
+    cab.appendChild(el('strong', '', camp || 'Sem campanha'));
+    const ano = txt(r.ano, 4);
+    if (ano) cab.appendChild(el('span', 'pch-ano', ano));
+    const st = String(r.status || '').toLowerCase();
+    if (st) cab.appendChild(el('span', 'pch-tag', STATUS[st] || txt(humano(st), 40)));
+    const cat = humano(r.categoria);
+    if (cat) cab.appendChild(el('span', 'pch-tag', txt(cat, 40)));
+    const rec = String(r.recorrencia || '').toLowerCase();
+    if (rec) cab.appendChild(el('span', 'pch-tag', RECORR[rec] || txt(rec, 40)));
+    li.appendChild(cab);
+    const datas = [];
+    if (r.data_trabalho) datas.push('Trabalho: ' + dataBR(r.data_trabalho));
+    if (r.proximo_evento) datas.push('Próximo evento: ' + dataBR(r.proximo_evento));
+    if (r.fim_vigencia) datas.push('Vigência até: ' + dataBR(r.fim_vigencia));
+    if (r.idade_referencia != null && r.idade_referencia !== '') datas.push('Idade: ' + txt(r.idade_referencia, 5));
+    if (datas.length) li.appendChild(el('p', 'pch-meta', datas.join(' · ')));
+    const fonte = FONTES[r.fonte] || txt(r.fonte, 60);
+    const p = el('p', 'pch-meta');
+    textoComLinks(p, 'Fonte: ' + (fonte || 'não informada') + (r.referencia ? ' · ' : ''), r.referencia, camp);
+    li.appendChild(p);
+    if (r.observacao) li.appendChild(el('p', 'pch-meta', txt(r.observacao, 400)));
+    if (r.origem === 'historico' && r.id) {
+      const b = botao('Editar', () => editar(r, cli));
+      b.setAttribute('aria-label', 'Editar referência' + (camp ? ': ' + camp : ''));
+      li.appendChild(b);
+    }
+    return li;
+  }
+
+  function grupo(c) {
+    const li = el('li', 'pch-item');
+    const cab = el('div', 'pch-item-cab');
+    cab.appendChild(el('strong', '', txt(c.cliente, 200) || 'Sem cliente'));
+    const anos = Array.isArray(c.anos) ? c.anos.map((a) => txt(a, 4)).filter(Boolean).join(', ') : '';
+    if (anos) cab.appendChild(el('span', 'pch-ano', anos));
+    if (c.situacao) cab.appendChild(el('span', 'pch-tag', SITUACAO[c.situacao] || txt(humano(c.situacao), 40)));
+    if (c.data_pendente) cab.appendChild(el('span', 'pch-tag', 'Data a confirmar'));
+    if (c.cliente_id == null) cab.appendChild(el('span', 'pch-tag', 'Sem ficha'));
+    li.appendChild(cab);
+    const itens = Array.isArray(c.itens) ? c.itens : [];
+    const ul = el('ul', 'pch-subs');
+    itens.forEach((x) => { if (x && typeof x === 'object') ul.appendChild(referencia(x, c)); });
+    li.appendChild(ul);
+    return li;
+  }
+
+  const letras = (s) => semAcento(s).replace(/[^a-z0-9]/g, '').length;
+
+  async function pesquisar() {
+    if (!sincronizar() || !aberto) return;
+    const tipo = txt(filtros.elements.categoria.value, 60);
+    const termos = txt(filtros.elements.busca.value, 100);
+    const g = geracao, c = ++seq;
+    lista.replaceChildren();
+    const dados = { limite: LIMITE };
+    if (letras(tipo) >= 3) dados.tipo = tipo;
+    if (letras(termos) >= 3) dados.termos = termos;
+    if (!dados.tipo && !dados.termos) { mostrarEstado(MSG_INICIAL); return; }
+    mostrarEstado('Pesquisando…');
+    try {
+      const r = await api('pesquisar', dados);
+      if (!sincronizar() || g !== geracao || c !== seq) return;
+      if (!r || typeof r !== 'object' || !Array.isArray(r.clientes)) throw new Error('resposta inválida');
+      r.clientes.forEach((x) => { if (x && typeof x === 'object') lista.appendChild(grupo(x)); });
+      const total = Number(r.total) || lista.querySelectorAll('.pch-sub').length;
+      mostrarEstado(lista.children.length
+        ? total + (total === 1 ? ' referência em ' : ' referências em ') + lista.children.length + (lista.children.length === 1 ? ' cliente.' : ' clientes.')
+          + (total >= LIMITE ? ' Exibindo até ' + LIMITE + '; refine a pesquisa para ver o restante.' : '')
+        : 'Nada encontrado no histórico para esta pesquisa.');
+    } catch (e) {
+      if (!sincronizar() || g !== geracao || c !== seq) return;
+      mostrarEstado(e && e.code === '22023' ? 'Informe um tipo ou termos com ao menos 3 letras.' : 'Não foi possível pesquisar o histórico.', () => pesquisar());
+    }
+  }
+
+  filtros.addEventListener('submit', (e) => { e.preventDefault(); pesquisar(); });
+
+  // ---------- cadastro de referência ----------
+  function ajustarCamposData() {
+    const rec = form.elements.recorrencia.value;
+    form.querySelectorAll('[data-pch-so]').forEach((n) => {
+      n.hidden = !n.getAttribute('data-pch-so').split(' ').includes(rec);
+    });
+  }
+  function alternarForm(mostrar, titulo) {
+    form.hidden = !mostrar;
+    btnNovo.setAttribute('aria-expanded', String(mostrar));
+    erroEl.textContent = '';
+    formTitulo.textContent = titulo || 'Nova referência';
+    ajustarCamposData();
+    if (mostrar) form.elements.cliente.focus();
+  }
+  form.elements.recorrencia.addEventListener('change', ajustarCamposData);
+  btnNovo.addEventListener('click', () => {
+    if (!sincronizar()) return;
+    if (form.hidden || form.elements.id.value) { form.reset(); alternarForm(true); } else alternarForm(false);
+  });
+  q('[data-pch-cancelar]').addEventListener('click', () => { form.reset(); alternarForm(false); btnNovo.focus(); });
+
+  // Edita só referências do histórico (origem 'historico'); OS do sistema nunca são alteradas aqui.
+  function editar(r, cli) {
+    if (!sincronizar() || !r || r.origem !== 'historico' || !r.id) return;
+    const f = form.elements;
+    form.reset();
+    f.id.value = String(r.id);
+    f.categoria.value = humano(r.categoria);
+    f.cliente.value = txt(cli && cli.cliente, 200);
+    f.campanha.value = txt(r.campanha, 200);
+    f.status.value = STATUS[r.status] && r.status !== 'nao_contratado' ? r.status : 'conferir';
+    f.recorrencia.value = RECORR[r.recorrencia] ? r.recorrencia : 'avulso';
+    f.ano.value = r.ano != null ? String(r.ano) : '';
+    f.data_trabalho.value = String(r.data_trabalho || '').slice(0, 10);
+    f.proximo_evento.value = String(r.proximo_evento || '').slice(0, 10);
+    f.fim_vigencia.value = String(r.fim_vigencia || '').slice(0, 10);
+    f.idade_referencia.value = r.idade_referencia != null ? String(r.idade_referencia) : '';
+    f.referencia.value = String(r.referencia || '').slice(0, 1500);
+    alternarForm(true, 'Editar referência');
+    form.scrollIntoView({ block: 'nearest' });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (salvando || !sincronizar()) return;
+    const f = form.elements;
+    const rec = f.recorrencia.value;
+    const d = {
+      categoria: txt(f.categoria.value, 60), cliente_nome_fonte: txt(f.cliente.value, 200),
+      campanha: txt(f.campanha.value, 200), status: f.status.value, recorrencia: rec,
+      ano: f.ano.value === '' ? '' : Number(f.ano.value),
+      data_trabalho: f.data_trabalho.value,
+      proximo_evento: rec === 'evento' || rec === 'aniversario' ? f.proximo_evento.value : '',
+      fim_vigencia: rec === 'pacote' ? f.fim_vigencia.value : '',
+      idade_referencia: f.idade_referencia.value === '' ? '' : Number(f.idade_referencia.value),
+      referencia: txt(f.referencia.value, 1500)
+    };
+    if (f.id.value) d.id = f.id.value;
+    if (!d.categoria) { erroEl.textContent = 'Informe o tipo.'; f.categoria.focus(); return; }
+    if (!STATUS[d.status] || d.status === 'nao_contratado' || !RECORR[rec]) { erroEl.textContent = 'Escolha a situação e a recorrência.'; return; }
+    if (!d.cliente_nome_fonte) { erroEl.textContent = 'Informe o cliente.'; f.cliente.focus(); return; }
+    if (!d.campanha) { erroEl.textContent = 'Informe a campanha ou o serviço.'; f.campanha.focus(); return; }
+    if (d.ano !== '' && (!Number.isInteger(d.ano) || d.ano < 1990 || d.ano > 2100)) { erroEl.textContent = 'Informe um ano entre 1990 e 2100.'; f.ano.focus(); return; }
+    if (d.idade_referencia !== '' && (!Number.isInteger(d.idade_referencia) || d.idade_referencia < 0 || d.idade_referencia > 1000)) { erroEl.textContent = 'Idade entre 0 e 1000.'; f.idade_referencia.focus(); return; }
+    if (/http:\/\//i.test(d.referencia)) { erroEl.textContent = 'Links precisam começar com https://.'; f.referencia.focus(); return; }
+    const g = geracao;
+    salvando = true; btnSalvar.disabled = true; erroEl.textContent = '';
+    try {
+      await api('salvar', d);
+      if (!sincronizar() || g !== geracao) return;
+      form.reset(); alternarForm(false);
+      mostrarEstado('Referência salva.');
+      btnNovo.focus();
+      pesquisar();
+    } catch (err) {
+      if (!sincronizar() || g !== geracao) return;
+      erroEl.textContent = 'Não foi possível salvar a referência.';
+    } finally {
+      if (g === geracao) { salvando = false; btnSalvar.disabled = false; }
+    }
+  });
+
+  // ---------- abrir / fechar ----------
+  function abrir() {
+    if (!sincronizar()) return;
+    aberto = true;
+    painel.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    if (!timer) timer = setInterval(sincronizar, 2000);
+    painel.focus();
+    pesquisar();
+  }
+  function fechar() {
+    aberto = false; geracao++; seq++;
+    painel.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    if (timer) { clearInterval(timer); timer = null; }
+    limpar();
+  }
+  btn.addEventListener('click', () => { if (aberto) { fechar(); btn.focus(); } else abrir(); });
+  q('[data-pch-fechar]').addEventListener('click', () => { fechar(); btn.focus(); });
+  painel.addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberto) { fechar(); btn.focus(); } });
+
+  window.addEventListener('focus', sincronizar);
+  document.addEventListener('visibilitychange', sincronizar);
+  sincronizar();
+
+  return { abrir, fechar, sincronizar };
 }
 </script>
 <style id="zipos-132-visual-prospeccao">

@@ -1202,7 +1202,7 @@ html[data-theme="dark"] #agenda107 .ag-cel.fer .ag-cel-num b,html[data-theme="da
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.13.4 · Navegação e Backup</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.14.0 · Parcelas e Recebimentos</div>
 </aside>
 
 <main class="main">
@@ -39754,6 +39754,7 @@ function foAbrirProntuario(os, opts){
   if(raw.cliente_id) passos.push(['cli', function(){ return supabaseClient.from('clientes').select('id,nome,razao_social,email_financeiro,endereco,cidade,telefone').eq('id', raw.cliente_id); }]);
   if(l.leadId){
     passos.push(['rec', function(){ return supabaseClient.rpc('projeto_recebimentos_ler', { p_lead_id: l.leadId }); }]);
+    passos.push(['aj', function(){ return supabaseClient.rpc('projeto_recebimento_ajuste_ler', { p_lead_id: l.leadId }); }]);   // 1.14.0: aprovado/retenção/líquido (leitura própria; falha = bloco não aparece)
     passos.push(['orc', function(){ return supabaseClient.rpc('orcamento_prontuario_ler', { p_lead_id: l.leadId }); }]);
   }
   var cadeia = passos.reduce(function(prom, par){
@@ -39783,9 +39784,10 @@ function foAbrirProntuario(os, opts){
     if(!proj){ p.status = R.proj && R.proj.st === 'ok' ? 'ausente' : 'erro'; p.d = null; foRenderProntuario(); return; }
     var lista = function(k){ var r = R[k]; return !r ? { st: 'indisponivel', linhas: [] } : r.st !== 'ok' || !Array.isArray(r.data) ? { st: r.st === 'sem_permissao' ? 'sem_permissao' : 'erro', linhas: [] } : r.data.length > FO_LIMITE_LISTA ? { st: 'limite', linhas: [] } : { st: 'ok', linhas: r.data }; };
     var rec = R.rec && R.rec.st === 'ok' && _objetoProntReal(R.rec.data) && R.rec.data.status === 'ok' && R.rec.data.modulo === 'REC-1' && Array.isArray(R.rec.data.parcelas) && String(R.rec.data.projeto_id) === String(pid) ? R.rec.data : null;
+    var aj = R.aj && R.aj.st === 'ok' && _objetoProntReal(R.aj.data) && R.aj.data.status === 'ok' && R.aj.data.modulo === 'AJ-1' && String(R.aj.data.projeto_id) === String(pid) ? R.aj.data : null;
     var orc = R.orc && R.orc.st === 'ok' && _objetoProntReal(R.orc.data) && R.orc.data.status === 'ok' && _objetoProntReal(R.orc.data.orcamento) && Array.isArray(R.orc.data.itens) ? R.orc.data : null;
     var pagMap = {}; if(R.pag && R.pag.st === 'ok' && Array.isArray(R.pag.data)) R.pag.data.forEach(function(x){ pagMap[x.projeto_fornecedor_id] = x; });
-    p.d = { proj: proj, chk: lista('chk'), notas: lista('notas'), hist: lista('hist'), forn: lista('forn'), fin: um('fin'), finSt: R.fin ? R.fin.st : 'indisponivel', cli: um('cli'), rec: rec, recSt: l.leadId ? (rec ? 'ok' : 'indisponivel') : 'sem_atendimento', orc: orc, ver: foVerContratada(proj, um('ver')), verSt: !proj.orcamento_versao_id ? 'nao_registrada' : (R.ver ? R.ver.st : 'indisponivel'), pagMap: pagMap, cad: R.cad || { st: 'nada', porLinha: {}, mapa: {} }, tok: R.tok || { st: 'nada', porLinha: {} }, lido: new Date().toISOString() };
+    p.d = { proj: proj, chk: lista('chk'), notas: lista('notas'), hist: lista('hist'), forn: lista('forn'), fin: um('fin'), finSt: R.fin ? R.fin.st : 'indisponivel', cli: um('cli'), rec: rec, aj: aj, recSt: l.leadId ? (rec ? 'ok' : 'indisponivel') : 'sem_atendimento', orc: orc, ver: foVerContratada(proj, um('ver')), verSt: !proj.orcamento_versao_id ? 'nao_registrada' : (R.ver ? R.ver.st : 'indisponivel'), pagMap: pagMap, cad: R.cad || { st: 'nada', porLinha: {}, mapa: {} }, tok: R.tok || { st: 'nada', porLinha: {} }, lido: new Date().toISOString() };
     p.status = 'ok'; foRenderProntuario();
   }, function(){ if(ok()){ p.status = 'erro'; p.d = null; foRenderProntuario(); } });
 }
@@ -40015,7 +40017,7 @@ function foRecebimentosHtml(d, l){
       + '</div>' + formVenc + form + '</div>';
   }).join('');
   var nota = !parcelas ? '<p class="muted" style="font-size:12px;margin-top:8px">' + (d.recSt === 'sem_atendimento' ? 'Projeto sem atendimento vinculado: o registro de recebimento por esta tela exige o atendimento (somente leitura).' : 'Registro de recebimento indisponível agora (somente leitura).') + '</p>' : '';
-  return cab + '<p class="muted" style="font-size:12px;margin-bottom:6px">A data prevista alimenta os alertas de cobrança do Dashboard. Cada pagamento registrado também lança uma entrada no Fluxo de caixa (Receita de serviços); a NF é opcional.</p>' + linhas + fo97EventosHtml(d, trava, enc) + nota + '</div>';
+  return cab + foAjusteHtml(d, trava, enc) + '<p class="muted" style="font-size:12px;margin-bottom:6px">A data prevista alimenta os alertas de cobrança do Dashboard. Cada pagamento registrado também lança uma entrada no Fluxo de caixa (Receita de serviços); a NF é opcional.</p>' + linhas + fo97EventosHtml(d, trava, enc) + nota + '</div>';
 }
 function foNotasHtml(d){
   var p = estadoFinPront, trava = !!p.acao, enc = d.proj.status === 'Encerrado';
@@ -40305,6 +40307,105 @@ function foRecebimentoResumoHost(d, l){
 // ---- recebimento (RPC REC-1, incremental, com chave idempotente) ----
 function foRecebimentoAbrir(i){ var p = estadoFinPront; if(p.acao || p.status !== 'ok') return; var x = foParcelasAtuais()[i]; if(!x) return; delete p.form.venc_aberto; p.form.rec_aberto = x.id; p.msg = null; foRenderProntuario(); }
 function foRecebimentoFechar(){ var p = estadoFinPront; if(p.acao) return; delete p.form.rec_aberto; foRenderProntuario(); }
+// ---- 1.14.0 · Ajuste/retenção do recebimento: Valor aprovado · Ajuste/retenção · Líquido · Saldo (dentro do bloco "Recebimento do cliente") ----
+// Leitura, prévia e gravação passam SÓ pelas RPCs projeto_recebimento_ajuste_ler / projeto_recebimento_ajustar (mesmo planner; prévia = p_confirmar false; gravação com token do retrato + chave idempotente).
+// O ajuste muda só o saldo em aberto das parcelas; orçamento, imposto estimado, NF, caixa e valores recebidos não mudam. Falha na leitura = o bloco simplesmente não aparece.
+var FO142_MOTIVO_EX = 'Imposto retido na fonte';
+function foAjusteDados(d){ var a = d && d.aj; return _objetoProntReal(a) && a.status === 'ok' ? a : null; }
+function foAjusteStatusMsg(x){
+  var s = _objetoProntReal(x) && typeof x.status === 'string' ? x.status : '';
+  switch(s){
+    case 'retencao_invalida': return 'Informe um valor líquido positivo que não ultrapasse o valor aprovado.';
+    case 'inconsistente': return 'A soma das parcelas não confere com o valor aprovado menos a retenção registrada. O ajuste foi bloqueado para não gravar sobre uma base incoerente; nada foi alterado.';
+    case 'abaixo_do_recebido': return 'O líquido não pode ficar abaixo do que o cliente já pagou' + (isFinite(foNum(x.recebido)) ? ' (' + crBRL(foNum(x.recebido)) + ')' : '') + '. Nada foi alterado.';
+    case 'sem_alteracao': return 'A retenção informada é a mesma já registrada. Nada a ajustar.';
+    case 'sem_parcela_aberta': return 'Não há parcela com saldo em aberto para receber o ajuste. Nada foi alterado.';
+    case 'irrepresentavel': return 'Com os pagamentos já registrados, este líquido não cabe nas parcelas em aberto (cada uma precisa de pelo menos R$ 0,01). Nada foi alterado.';
+    case 'projeto_perda': return 'Projeto registrado como perda: o recebimento não pode ser ajustado. Nada foi alterado.';
+    case 'projeto_encerrado': return 'Projeto encerrado: o recebimento não pode mais ser ajustado. Nada foi alterado.';
+    case 'conflito': return FO_MSG.conflito;
+    case 'ausente': case 'sem_projeto': case 'projeto_ambiguo': case 'projeto_diferente': case 'sem_financeiro': return 'O banco não aceitou o ajuste para este projeto. Nada foi alterado.';
+  }
+  return '';
+}
+function foAjusteHtml(d, trava, enc){
+  var a = foAjusteDados(d); if(!a || !d.rec) return '';
+  var p = estadoFinPront, f = p.form.ajuste || null, ap = foNum(a.aprovado), ret = foNum(a.retencao), liq = foNum(a.liquido), sal = foNum(a.saldo);
+  if(!isFinite(ap) || !isFinite(ret) || !isFinite(liq) || !isFinite(sal)) return '';
+  var pode = a.consistente === true && a.perda !== true && a.projeto_status !== 'Arquivado' && !enc && !trava && typeof a.token === 'string' && a.token.length === 32;
+  var cel = function(r, v, cor){ return '<div><div class="muted" style="font-size:11px">' + r + '</div><div style="font-weight:700;font-size:13px' + (cor ? ';color:' + cor : '') + '">' + v + '</div></div>'; };
+  var u = _objetoProntReal(a.ultimo) ? a.ultimo : null;
+  var h = '<div data-pa="fin-aj-bloco" style="margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end">'
+    + cel('Valor aprovado', crBRL(ap)) + cel('Ajuste/retenção', ret > 0 ? '− ' + crBRL(ret) : crBRL(0), ret > 0 ? 'var(--red)' : '') + cel('Líquido a receber', crBRL(liq), 'var(--accent)') + cel('Saldo em aberto', crBRL(sal))
+    + (!f && !enc && a.perda !== true && a.projeto_status !== 'Arquivado' ? '<button class="btn btn2" data-pa="fin-aj-abrir" ' + (pode ? '' : 'disabled ') + 'style="font-size:12px;padding:6px 12px;margin-left:auto" onclick="foAjusteAbrir()">Ajustar valor a receber</button>' : '') + '</div>';
+  if(u) h += '<div class="muted" style="font-size:11px;margin-top:4px">Último ajuste: ' + foEsc(u.motivo) + (u.por ? ' — ' + foEsc(u.por) : '') + (u.em ? ' em ' + foEsc(crDataBR(String(u.em).slice(0, 10))) : '') + '</div>';
+  if(a.consistente !== true) h += '<div class="muted" style="font-size:11px;margin-top:4px" data-pa="fin-aj-inconsistente">As parcelas não conferem com o valor aprovado menos a retenção; ajuste indisponível.</div>';
+  if(f){
+    h += '<div data-pa="fin-aj-form" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'
+      + '<label style="font-size:12px;font-weight:700">Valor líquido a receber (R$)<br><input id="finAjLiquido" type="text" inputmode="decimal" placeholder="0,00" value="' + foEsc(f.liquido || '') + '" ' + (trava || f.carregando ? 'disabled ' : '') + 'oninput="foAjusteEditou()" style="width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:8px"></label>'
+      + '<label style="font-size:12px;font-weight:700;flex:1;min-width:200px">Motivo (obrigatório)<br><input id="finAjMot" type="text" maxlength="300" placeholder="' + foEsc(FO142_MOTIVO_EX) + '" value="' + foEsc(f.motivo || '') + '" ' + (trava || f.carregando ? 'disabled ' : '') + 'oninput="foAjusteEditou()" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px"></label>'
+      + '<button class="btn btn2" data-pa="fin-aj-previa" ' + (trava || f.carregando ? 'disabled ' : '') + 'onclick="foAjustePrevia()">' + (f.carregando ? 'Calculando…' : 'Ver prévia') + '</button><button class="btn btn2" data-pa="fin-aj-cancelar" onclick="foAjusteFechar()">Cancelar</button></div>';
+    if(f.erro) h += '<div role="alert" data-pa="fin-aj-erro" style="margin-top:6px;font-size:12px;color:var(--red)">' + foEsc(f.erro) + '</div>';
+    if(f.previa){
+      var pv = f.previa, linhas = pv.parcelas.filter(_objetoProntReal).map(function(x){
+        var antes = foNum(x.previsto_antes), novo = foNum(x.previsto), alt = x.alterada === true;
+        return '<div style="font-size:12px;padding:2px 0">Parcela ' + foEsc(x.parcela) + (x.descricao ? ' — ' + foEsc(x.descricao) : '') + ': ' + (alt ? crBRL(antes) + ' → <b>' + crBRL(novo) + '</b>' : crBRL(novo) + ' <span class="muted">(mantida)</span>')
+          + ' <span class="muted">• ' + (x.status === 'pendente' ? (x.data_vencimento ? 'vence ' + foEsc(crDataBR(x.data_vencimento)) : 'sem data prevista') : x.status === 'recebido' ? 'recebida' : x.status === 'parcial' ? 'parcial' : 'não aplicável') + '</span></div>';
+      }).join('');
+      h += '<div id="finAjPrevia" data-pa="fin-aj-previa-box" style="margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)"><div style="font-size:12px;font-weight:700;margin-bottom:4px">Como ficam as parcelas</div>' + linhas
+        + '<div style="font-size:12px;margin-top:6px">Aprovado ' + crBRL(foNum(pv.aprovado)) + ' − retenção ' + crBRL(foNum(pv.retencaoNum)) + ' = <b>líquido ' + crBRL(foNum(pv.liquido)) + '</b> • saldo ' + crBRL(foNum(pv.saldo)) + '</div>'
+        + '<div class="muted" style="font-size:11px;margin-top:4px">O ajuste redistribui o saldo em aberto. Os pagamentos registrados são preservados.</div>'
+        + '<button class="btn" data-pa="fin-aj-confirmar" ' + (trava ? 'disabled ' : '') + 'style="margin-top:8px" onclick="foAjusteSalvar()">Confirmar ajuste</button></div>';
+    }
+  }
+  return h + '</div>';
+}
+function foAjusteAbrir(){ var p = estadoFinPront; var a = foAjusteDados(p.d); if(p.acao || p.status !== 'ok' || !a) return; delete p.form.rec_aberto; delete p.form.venc_aberto; p.form.ajuste = { liquido: (foNum(a.liquido) / 100).toFixed(2).replace('.', ','), motivo: '', previa: null, erro: '', carregando: false }; p.msg = null; foRenderProntuario(); }
+function foAjusteFechar(){ var p = estadoFinPront; if(p.acao) return; delete p.form.ajuste; foRenderProntuario(); }
+function foAjusteLerCampos(){ var f = estadoFinPront.form.ajuste; if(!f) return; var r = foDom('finAjLiquido'), m = foDom('finAjMot'); if(r) f.liquido = String(r.value || ''); if(m) f.motivo = String(m.value || ''); }
+function foAjusteEditou(){ var f = estadoFinPront.form.ajuste; if(!f) return; foAjusteLerCampos(); if(f.previa){ f.previa = null; var e = foDom('finAjPrevia'); if(e && e.parentNode) e.parentNode.removeChild(e); } }   // mudou o que foi simulado: a prévia deixa de valer
+function foAjustePrevia(){
+  var p = estadoFinPront, a = foAjusteDados(p.d), f = p.form.ajuste;
+  if(p.acao || p.status !== 'ok' || !a || !f || f.carregando) return;
+  foAjusteLerCampos(); f.erro = ''; f.previa = null;
+  var novo = cxParseValor(f.liquido), aprovado = foNum(a.aprovado), mot = String(f.motivo || '').trim();
+  if(novo.erro || !isFinite(aprovado) || novo.centavos > aprovado){ f.erro = novo.erro || 'O líquido não pode ultrapassar o valor aprovado.'; foRenderProntuario(); return; }
+  if(mot.length < 5 || mot.length > 300){ f.erro = 'Informe o motivo do ajuste (de 5 a 300 caracteres), por exemplo: ' + FO142_MOTIVO_EX + '.'; foRenderProntuario(); return; }
+  if(typeof a.token !== 'string' || a.token.length !== 32 || a.consistente !== true || a.perda === true){ f.erro = FO_MSG.generica; foRenderProntuario(); return; }
+  var ctx = foPCtx(), pid = String(a.projeto_id), tok = a.token, chave = cxUuid(), retNum = (aprovado - novo.centavos) / 100;
+  f.carregando = true; foRenderProntuario();
+  var q; try { q = supabaseClient.rpc('projeto_recebimento_ajustar', { p_lead_id: p.leadId, p_chave: chave, p_projeto_id: pid, p_retencao: retNum, p_motivo: mot, p_token_esperado: tok, p_confirmar: false }); }
+  catch(_e){ f.carregando = false; f.erro = FO_MSG.generica; foRenderProntuario(); return; }
+  crComTempo(q).then(function(r){
+    if(!foPVivo(ctx) || p.form.ajuste !== f) return;
+    f.carregando = false;
+    if(!r || r.error){ f.erro = r && r.error ? foErroTexto(r.error) : FO_MSG.generica; foRenderProntuario(); return; }
+    var x = r.data;
+    if(_objetoProntReal(x) && x.status === 'previa' && String(x.projeto_id) === pid && Array.isArray(x.parcelas) && typeof x.token === 'string' && x.token.length === 32){
+      f.previa = { chave: chave, token: x.token, retencaoNum: retNum, motivo: mot, parcelas: x.parcelas, aprovado: x.aprovado, liquido: x.liquido, saldo: x.saldo };
+    } else if(_objetoProntReal(x) && x.status === 'conflito'){
+      delete p.form.ajuste; foPMsg('aviso', FO_MSG.conflito); foAbrirProntuario(p.os, { manter: true }); return;   // o retrato mudou: relê tudo, nada gravado
+    } else f.erro = foAjusteStatusMsg(x) || FO_MSG.generica;
+    foRenderProntuario();
+  }, function(){ if(!foPVivo(ctx) || p.form.ajuste !== f) return; f.carregando = false; f.erro = 'Não foi possível calcular a prévia agora. Nada foi alterado.'; foRenderProntuario(); });
+}
+function foAjusteSalvar(){
+  var p = estadoFinPront, a = foAjusteDados(p.d), f = p.form.ajuste;
+  if(p.acao || p.status !== 'ok' || !a || !f || !f.previa) return;
+  var pv = f.previa, pid = String(a.projeto_id);
+  var args = { p_lead_id: p.leadId, p_chave: pv.chave, p_projeto_id: pid, p_retencao: pv.retencaoNum, p_motivo: pv.motivo, p_token_esperado: pv.token, p_confirmar: true };   // mesma chave se repetir após resposta perdida
+  delete p.form.ajuste;
+  foPAcao({ kind: 'ajuste', reenviar: true, executar: function(){ return supabaseClient.rpc('projeto_recebimento_ajustar', args); },
+    interpretar: function(r){
+      if(r.error) return { ok: false, texto: foErroTexto(r.error) };
+      var x = r.data; if(!_objetoProntReal(x) || typeof x.status !== 'string') return { incerto: true };
+      if(x.status === 'aplicado' || x.status === 'repetido'){
+        if(String(x.projeto_id) !== pid) return { incerto: true };
+        return { ok: true, texto: 'Ajuste registrado: retenção ' + crBRL(foNum(x.retencao)) + ', líquido ' + crBRL(foNum(x.liquido)) + '. O histórico foi gravado pelo banco.' };   // o banco já grava o histórico: sem linha extra aqui
+      }
+      var m = foAjusteStatusMsg(x); return m ? { ok: false, tipo: 'aviso', texto: m } : { incerto: true };
+    } });
+}
 function foRegistrarRecebimento(i){
   var p = estadoFinPront; if(p.acao || p.status !== 'ok' || !p.d.rec) return;
   var rec = p.d.rec, x = foParcelasAtuais()[i], M = MSG_REC_PRONT_REAL;

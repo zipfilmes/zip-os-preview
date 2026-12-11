@@ -39988,6 +39988,12 @@ function foFornecedoresHtml(d){
   return '<div style="margin-top:12px"><div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">💸 Fornecedores a pagar</div>' + linhas
     + '<div style="font-size:12px;color:var(--muted);text-align:right;margin-top:4px">Total previsto: <b>' + crBRL(total) + '</b> <span style="opacity:.7">(informativo — já incluso no custo)</span></div></div>';
 }
+function foRecebimentoTitulo(numero, descricao){
+  var base = 'Parcela ' + numero, detalhe = String(descricao || '').trim();
+  if(!detalhe || detalhe === base) return base;
+  if(detalhe.indexOf(base + ' de ') === 0 || detalhe.indexOf(base + ' (') === 0) return detalhe;
+  return base + ' — ' + detalhe;
+}
 function foRecebimentosHtml(d, l){
   var p = estadoFinPront, trava = !!p.acao, hoje = crHojeSP(), enc = d.proj.status === 'Encerrado' || d.proj.status === 'Perda';
   var parcelas = d.rec ? d.rec.parcelas.filter(_objetoProntReal) : null;
@@ -40009,7 +40015,7 @@ function foRecebimentosHtml(d, l){
       + fo97NfSelectHtml(d.rec)
       + '<button class="btn" data-pa="fin-rec-confirmar" ' + (trava ? 'disabled ' : '') + 'onclick="foRegistrarRecebimento(' + i + ')">💰 Registrar recebimento</button><button class="btn btn2" onclick="foRecebimentoFechar()">Cancelar</button></div>' : '';
     var btn = 'font-size:12px;padding:7px 12px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;white-space:nowrap;font-weight:600';
-    return '<div id="finParc-' + foEsc(x.id) + '" style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:140px;font-size:13px">Parcela ' + foEsc(x.n) + (x.desc ? ' — ' + foEsc(x.desc) : '')
+    return '<div id="finParc-' + foEsc(x.id) + '" style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:140px;font-size:13px">' + foEsc(foRecebimentoTitulo(x.n, x.desc))
       + '<span class="muted" style="font-size:11px;display:block">Previsto ' + crBRL(x.prev) + ' • Recebido ' + crBRL(x.rec) + ' • Saldo ' + crBRL(x.saldo) + '</span>'
       + '<span class="muted" style="font-size:11px;display:block" data-pa="fin-venc-texto-' + i + '">' + (x.venc ? 'Data prevista: ' + crDataBR(x.venc) : 'Sem data prevista') + '</span></span>' + sel
       + (podeData ? '<button data-pa="fin-venc-abrir-' + i + '" style="' + btn + '" onclick="foVencimentoAbrir(' + i + ')">📅 Definir data prevista</button>' : '')
@@ -40349,7 +40355,7 @@ function foAjusteHtml(d, trava, enc){
     if(f.previa){
       var pv = f.previa, linhas = pv.parcelas.filter(_objetoProntReal).map(function(x){
         var antes = foNum(x.previsto_antes), novo = foNum(x.previsto), alt = x.alterada === true;
-        return '<div style="font-size:12px;padding:2px 0">Parcela ' + foEsc(x.parcela) + (x.descricao ? ' — ' + foEsc(x.descricao) : '') + ': ' + (alt ? crBRL(antes) + ' → <b>' + crBRL(novo) + '</b>' : crBRL(novo) + ' <span class="muted">(mantida)</span>')
+        return '<div style="font-size:12px;padding:2px 0">' + foEsc(foRecebimentoTitulo(x.parcela, x.descricao)) + ': ' + (alt ? crBRL(antes) + ' → <b>' + crBRL(novo) + '</b>' : crBRL(novo) + ' <span class="muted">(mantida)</span>')
           + ' <span class="muted">• ' + (x.status === 'pendente' ? (x.data_vencimento ? 'vence ' + foEsc(crDataBR(x.data_vencimento)) : 'sem data prevista') : x.status === 'recebido' ? 'recebida' : x.status === 'parcial' ? 'parcial' : 'não aplicável') + '</span></div>';
       }).join('');
       h += '<div id="finAjPrevia" data-pa="fin-aj-previa-box" style="margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)"><div style="font-size:12px;font-weight:700;margin-bottom:4px">Como ficam as parcelas</div>' + linhas

@@ -1179,6 +1179,7 @@ html[data-theme="dark"] #agenda107 .ag-cel.fer .ag-cel-num b,html[data-theme="da
 <button data-role="socio financeiro atendimento admin" onclick="show('clientes',this)">🤝 Clientes</button>
 <button data-role="socio financeiro atendimento admin" onclick="show('fornecedores',this)">👥 Fornecedores</button>
 <button data-role="all" onclick="show('projetos',this)">🔥 Projetos Ativos</button>
+<button id="rec143Nav" data-role="all" onclick="show('recorrentes143',this)">🔁 Projetos Recorrentes</button>
 <button data-role="admin" onclick="show('operacao',this)">🎬 Operação</button>
 <button data-role="socio financeiro admin" onclick="show('financeiro',this)">💰 Financeiro</button>
 <button data-role="socio financeiro atendimento" onclick="show('inadimplencia',this)"><span aria-hidden="true">⚠️</span> Inadimplência</button>
@@ -1202,7 +1203,7 @@ html[data-theme="dark"] #agenda107 .ag-cel.fer .ag-cel-num b,html[data-theme="da
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.14.0 · Parcelas e Recebimentos</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.15.0 · Projetos Recorrentes</div>
 </aside>
 
 <main class="main">
@@ -1817,6 +1818,16 @@ html[data-theme="dark"] #agenda107 .ag-sel-lista li[aria-selected="true"]{backgr
 
 </section>
 
+
+<section id="recorrentes143" class="section">
+<!-- 1.15.0 · Projetos Recorrentes (logo após Projetos Ativos; sem card decorativo) -->
+<div id="rec143Secao" data-pa="rec143-secao" style="margin:24px 0 8px">
+ <div class="rec143-top"><h2 style="margin:0">🔁 Projetos Recorrentes</h2><div style="display:flex;gap:8px;align-items:center"><span id="rec143Cont" class="muted" style="font-size:13px"></span><button type="button" class="btn btn2" data-r143="lista-recarregar" style="font-size:12px;padding:6px 12px">↻ Atualizar</button></div></div>
+ <div id="rec143Lista" aria-live="polite"></div>
+ <div id="rec143Detalhe"></div>
+</div>
+
+</section>
 
 <section id="operacao" class="section">
 <div class="top">
@@ -4491,7 +4502,7 @@ renderProjects();
  renderOperacao();
  renderSuppliers();
 }
-function show(id,btn){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));if(id==='comercial'){try{prepararComercialRealAntesDeExibir();}catch(_e){}}if(id==='clientes'){try{prepararClientesRealAntesDeExibir();}catch(_e){}}if(id==='fornecedores'){try{prepararFornecedoresRealAntesDeExibir();}catch(_e){}}document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');window.scrollTo(0,0);if(id==='operacao')renderOperacao();if(id==='financeiro')renderFinanceiro();if(id==='arquivos')renderArquivos();if(id==='config'){renderUsersTable();renderTemplatesContrato();renderPresetsDireitoImagemConfig();renderListasComercialConfig();try{aoEntrarConfigFiscalReal();}catch(_e){}}if(id==='dashboard'){try{aoEntrarVisaoGeralReal();}catch(_e){}}if(id==='comercial'){try{finalizarEntradaComercialReal();}catch(_e){}}else{try{aoSairDoComercialReal();}catch(_e){}}if(id==='clientes'){try{finalizarEntradaClientesReal();}catch(_e){}}else{try{aoSairDosClientesReal();}catch(_e){}}if(id==='fornecedores'){try{finalizarEntradaFornecedoresReal();}catch(_e){}}else{try{aoSairDosFornecedoresReal();}catch(_e){}}}
+function show(id,btn){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));if(id==='comercial'){try{prepararComercialRealAntesDeExibir();}catch(_e){}}if(id==='clientes'){try{prepararClientesRealAntesDeExibir();}catch(_e){}}if(id==='fornecedores'){try{prepararFornecedoresRealAntesDeExibir();}catch(_e){}}document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');window.scrollTo(0,0);if(id==='recorrentes143')window.rec143.carregar();if(id==='operacao')renderOperacao();if(id==='financeiro')renderFinanceiro();if(id==='arquivos')renderArquivos();if(id==='config'){renderUsersTable();renderTemplatesContrato();renderPresetsDireitoImagemConfig();renderListasComercialConfig();try{aoEntrarConfigFiscalReal();}catch(_e){}}if(id==='dashboard'){try{aoEntrarVisaoGeralReal();}catch(_e){}}if(id==='comercial'){try{finalizarEntradaComercialReal();}catch(_e){}}else{try{aoSairDoComercialReal();}catch(_e){}}if(id==='clientes'){try{finalizarEntradaClientesReal();}catch(_e){}}else{try{aoSairDosClientesReal();}catch(_e){}}if(id==='fornecedores'){try{finalizarEntradaFornecedoresReal();}catch(_e){}}else{try{aoSairDosFornecedoresReal();}catch(_e){}}}
 // showFin() completa está definida mais abaixo, junto às funções do Financeiro
 function openModal(id){document.getElementById(id).classList.add('open')}function closeModals(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))}
 // ---- Comercial ----
@@ -19523,10 +19534,13 @@ function _confirmarRev3ProntReal(ctx){
   var f = s.form || {}, erros;
   if(s.painel === 'orcamento'){
     erros = validarOrcamentoProntReal(f, !!(s.formDados.fornecedores && s.formDados.fornecedores.status === 'ok'));
+    try { erros = erros.concat(rec143.errosOrc()); } catch(_e){ erros.push('Não foi possível conferir o tipo de contratação (serviço avulso / contrato recorrente). Nada foi gravado.'); }   // 1.15.0
     if(erros.length){ _mensagemProntReal('erro', erros.join(' ')); return true; }
     var chave = _novoUuidAtendimentoReal();
     if(!chave){ _mensagemProntReal('erro', MSG_PRONT_ATEND.generica); return true; }
-    _iniciarAcaoRev3ProntReal(ctx, 'orcamento', { args:montarArgsOrcamentoProntReal(ctx.leadId, chave, f) }, 'Salvando o orçamento…', _enviarOrcamentoProntReal);
+    var recCfg143 = null;   // 1.15.0: fotografia da configuração de recorrência no instante da confirmação
+    try { recCfg143 = rec143.cfgParaSalvar(); } catch(_e){ _mensagemProntReal('erro', 'Não foi possível ler a configuração de recorrência. Nada foi gravado.'); return true; }
+    _iniciarAcaoRev3ProntReal(ctx, 'orcamento', { args:montarArgsOrcamentoProntReal(ctx.leadId, chave, f), rec143:recCfg143 }, 'Salvando o orçamento…', _enviarOrcamentoProntReal);
     return true;
   }
   if(s.painel === 'custoExtra'){
@@ -19664,7 +19678,7 @@ function _mensagemBancoProntReal(m){
 // ---- Orçamento: envio, resposta e nova tentativa com a MESMA chave -------------------------------------
 function _enviarOrcamentoProntReal(ctx){
   var s = estadoProntuarioAtendReal, args = s.acao.args;
-  _chamarRev3ProntReal(ctx, function(){ return supabaseClient.rpc(RPC_ORC_SALVAR_PRONT_REAL, args); }, function(tipo, res){
+  _chamarRev3ProntReal(ctx, function(){ var rec = s.acao.rec143; return rec && rec.salvar ? supabaseClient.rpc('rec143_salvar_orcamento', { p_args:args, p_config:rec.config }) : supabaseClient.rpc(RPC_ORC_SALVAR_PRONT_REAL, args); }, function(tipo, res){
     _aoRespostaOrcamentoProntReal(ctx, tipo, res);
   });
 }
@@ -19689,7 +19703,9 @@ function _aoRespostaOrcamentoProntReal(ctx, tipo, res){
   var c = tipo === 'resposta' ? classificarRespostaOrcamentoProntReal(res) : { tipo:'incerto' };
   if(!_ctxAcaoProntValido(ctx)) return;
   if(c.tipo === 'aplicado'){
-    _concluirRev3ProntReal(c.repetido ? MSG_PRONT_REV3.orcRepetido : (c.avancou ? MSG_PRONT_REV3.orcCriadoAvancou : ((c.nova ? MSG_PRONT_REV3.orcSalvoNova : MSG_PRONT_REV3.orcSalvoMesma) + c.versao + '.')), 'orcamento');
+    var txtOrc = c.repetido ? MSG_PRONT_REV3.orcRepetido : (c.avancou ? MSG_PRONT_REV3.orcCriadoAvancou : ((c.nova ? MSG_PRONT_REV3.orcSalvoNova : MSG_PRONT_REV3.orcSalvoMesma) + c.versao + '.'));
+    if(res && res.data && res.data.rec143_config_gravada) rec143.limparConfig();
+    _concluirRev3ProntReal(txtOrc, 'orcamento');
     if(c.avancou) _lerLeadProntReal();   // a etapa mudou na mesma transação: relê o atendimento (e o Kanban acompanha)
     return;
   }
@@ -19949,9 +19965,14 @@ function _enviarProjetoProntReal(ctx){
       _carregarEquipeProjetoProntReal(ctx);
       return;
     }
-    _chamarRev3ProntReal(ctx, function(){ return supabaseClient.rpc(RPC_INICIAR_PROJETO_PRONT_REAL, args); }, function(tipo2, res2){
-      _aoRespostaProjetoProntReal(ctx, tipo2, res2);
-    });
+    // 1.15.0: lê a configuração da versão contratada; recorrente ⇒ rec143_iniciar({p_args}) (retorno uuid, igual); avulso ⇒ iniciar_projeto de sempre; falha ⇒ bloqueia (nunca cai em avulso por engano)
+    try {
+      rec143.projetoEnviar(ctx, args, RPC_INICIAR_PROJETO_PRONT_REAL, function(fabricar){
+        _chamarRev3ProntReal(ctx, fabricar, function(tipo2, res2){
+          _aoRespostaProjetoProntReal(ctx, tipo2, res2);
+        });
+      });
+    } catch(_e){ _encerrarAcaoProntReal('erro', 'Não foi possível conferir se este orçamento é um contrato recorrente. O projeto NÃO foi iniciado.', true); }
   }, TEMPO_LIMITE_LEITURA_PRONT_MS);
 }
 var RE_UUID_PRONT_REAL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -20642,6 +20663,7 @@ function _renderPainelProjetoProntReal(card, f, x, h){
   fm.appendChild(_elProntReal('b', 'font-size:13px', '🎞️ Formato de entrega *'));
   FORMATOS_PROJ_PRONT_REAL.forEach(function(p){ fm.appendChild(h.marca(p[1], 'prj_fmt_' + p[0], f, 'fmt_' + p[0])); });
   card.appendChild(fm);
+  try { var rs143 = rec143.resumoProjeto(versao); if(rs143) card.insertBefore(rs143, card.children[1] || null); } catch(_e){}   // 1.15.0: tipo de contratação da versão contratada (só leitura)
 }
 // ============================================================================
 // rev9 — ACABAMENTO VISUAL do Comercial real (Kanban, Histórico, posição do detalhe)
@@ -36808,6 +36830,7 @@ function coOrcAbrirJanela(){
   renderOrcItens();
   calcOrc();
   coOrcAtualizarEstado();
+  try { rec143.abrirOrc(); } catch(_e){}   // 1.15.0: bloco "Tipo de contratação" (só lê; nada é gravado ao abrir)
   openModal('modalOrcamento');
 }
 // Esvazia o DOM da janela (dados de uma conta não podem sobreviver escondidos para a próxima).
@@ -36824,6 +36847,7 @@ function coOrcFecharJanela(){
   var g = coEl('modalGerenciarItens'); if(g) g.classList.remove('open');
   itensPadraoEditando = [];
   coOrcLimparDom();
+  try { rec143.fecharOrc(); } catch(_e){}
 }
 function coOrcAlterado(){
   if(!coOrc.aberta || !coOrc.form) return false;
@@ -39753,8 +39777,9 @@ function foAbrirProntuario(os, opts){
   ];
   if(raw.cliente_id) passos.push(['cli', function(){ return supabaseClient.from('clientes').select('id,nome,razao_social,email_financeiro,endereco,cidade,telefone').eq('id', raw.cliente_id); }]);
   if(l.leadId){
-    passos.push(['rec', function(){ return supabaseClient.rpc('projeto_recebimentos_ler', { p_lead_id: l.leadId }); }]);
-    passos.push(['aj', function(){ return supabaseClient.rpc('projeto_recebimento_ajuste_ler', { p_lead_id: l.leadId }); }]);   // 1.14.0: aprovado/retenção/líquido (leitura própria; falha = bloco não aparece)
+    // 1.15.0: filha de contrato recorrente ⇒ overload de DUAS chaves (p_lead_id + p_projeto_id); avulso/mãe mantêm a chamada antiga, idêntica
+    passos.push(['rec', function(){ return supabaseClient.rpc('projeto_recebimentos_ler', rec143.argsLead({ p_lead_id: l.leadId }, raw, pid)); }]);
+    if(!raw.contrato_pai_id) passos.push(['aj', function(){ return supabaseClient.rpc('projeto_recebimento_ajuste_ler', { p_lead_id:l.leadId }); }]);   // 1.14.0: aprovado/retenção/líquido (leitura própria; falha = bloco não aparece)
     passos.push(['orc', function(){ return supabaseClient.rpc('orcamento_prontuario_ler', { p_lead_id: l.leadId }); }]);
   }
   var cadeia = passos.reduce(function(prom, par){
@@ -39895,6 +39920,10 @@ function foOrcamentoDoContrato(d){   // o orçamento do atendimento só vale par
   return { revisado: true };   // versão registrada e NÃO comprovada: nunca mostrar itens de outra versão
 }
 function foResumoHtml(d, l){
+  if(d.rec && d.rec.filha_recorrente){
+    return '<div class="card" style="margin-bottom:16px"><h3>Contrato recorrente</h3><p class="muted">' + foEsc(d.proj.titulo || '')
+      + '</p>' + foLinhaValor('Valor do ciclo', '<b>' + (d.fin ? foBRLn(d.fin.valor_vendido) : '—') + '</b>') + '</div>';
+  }
   var oc = foOrcamentoDoContrato(d), revisado = !!(oc && oc.revisado), o = oc && !revisado ? oc.orcamento : null, f = d.fin, itensHtml = '', comp = '', cond = '';
   if(o){
     itensHtml = oc.itens.map(function(it){
@@ -39928,7 +39957,7 @@ function foResumoHtml(d, l){
     + '<div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Composição financeira</div>' + comp + '</div></div></div>';
 }
 function foClienteHtml(d, l){
-  var c = d.cli || {}, p = d.proj, ag = foStr(p.agencia).trim(), oc = foOrcamentoDoContrato(d), oo = oc && !oc.revisado ? oc.orcamento : null, valor = oo ? foBRLn(oo.valor_total) : (d.fin ? foBRLn(d.fin.valor_vendido) : '—');
+  var c = d.cli || {}, p = d.proj, ag = foStr(p.agencia).trim(), oc = foOrcamentoDoContrato(d), oo = oc && !oc.revisado ? oc.orcamento : null, valor = oo && !(d.rec && d.rec.filha_recorrente) ? foBRLn(oo.valor_total) : (d.fin ? foBRLn(d.fin.valor_vendido) : '—');
   var cel = function(r, v, extra){ return '<div><div class="muted" style="font-size:11px">' + r + '</div><div style="font-weight:600' + (extra || '') + '">' + v + '</div></div>'; };
   return '<div class="card" style="margin:0"><h3 style="margin-bottom:12px">👤 Informações do cliente</h3><div class="grid2" style="gap:10px">'
     + cel('Cliente', foEsc(l.cliente || '—')) + cel('Agência', foEsc(ag && ag !== 'Direto' ? ag : '—')) + cel('Atendimento', foEsc(foNomeAtendimento(l)))
@@ -40083,7 +40112,7 @@ function foRenderProntuarioBase(){
   var topo = '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:18px"><div><div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px">' + foEsc(p.os) + '</div>';
   var d = p.d, l = foLinhaCr(p.os) || { os: p.os, cliente: '', parcelas: [], atendimentoId: d.proj.atendimento_id || '', situacao: '' }, enc = d.proj.status === 'Encerrado';
   var ag = foStr(d.proj.agencia).trim();
-  el.innerHTML = '<div class="card" style="margin:0">' + topo + '<h2 style="margin:0;font-size:20px">' + foEsc(l.cliente || '(cliente não legível)') + '</h2><div class="muted" style="font-size:13px;margin-top:4px">' + foEsc(d.proj.tipo_servico || d.proj.titulo || '') + (ag && ag !== 'Direto' ? ' • via ' + foEsc(ag) : '') + (d.proj.status !== 'Financeiro' ? ' • ' + foEsc(d.proj.status) : '') + '</div></div>'
+  el.innerHTML = '<div class="card" style="margin:0">' + topo + '<h2 style="margin:0;font-size:20px">' + foEsc(l.cliente || '(cliente não legível)') + '</h2><div class="muted" style="font-size:13px;margin-top:4px">' + foEsc(d.rec && d.rec.filha_recorrente ? d.proj.titulo : (d.proj.tipo_servico || d.proj.titulo || '')) + (ag && ag !== 'Direto' ? ' • via ' + foEsc(ag) : '') + (d.proj.status !== 'Financeiro' ? ' • ' + foEsc(d.proj.status) : '') + '</div></div>'
     + '<button class="btn btn2" style="font-size:13px" onclick="foFecharProntuario()">✕ Fechar</button></div>' + foMsgPront()
     + '<div style="display:flex;align-items:flex-start;margin-bottom:20px;background:#f9fafb;border-radius:14px;padding:14px">' + foTrilhoHtml(foEtapasFeitas(d, l), enc) + '</div>'
     + foResumoHtml(d, l)
@@ -40428,7 +40457,7 @@ function foRegistrarRecebimento(i){
   if(obs.length > 300) return recusar('A observação aceita até 300 caracteres.');
   var args = { p_lead_id: p.leadId, p_chave: cxUuid(), p_projeto_id: String(rec.projeto_id), p_parcela_id: String(x.id), p_token_esperado: String(x.token), p_valor: v, p_data: dt, p_observacao: obs || null, p_nf_id: nf97.nfId };
   delete p.form.rec_aberto;
-  foPAcao({ kind: 'recebimento', reenviar: true, executar: function(){ return supabaseClient.rpc('projeto_recebimento_registrar_nf', args); },
+  foPAcao({ kind: 'recebimento', reenviar: true, executar: function(){ return supabaseClient.rpc(foProjetoCr(p.projId)?.contrato_pai_id ? 'rec143_recebimento_registrar' : 'projeto_recebimento_registrar_nf', args); },
     interpretar: function(r){
       if(r.error) return { ok: false, texto: foErroTexto(r.error) };
       var d = r.data, st = _objetoProntReal(d) ? d.status : '';
@@ -42957,7 +42986,7 @@ function fo97ModEstornar(id){
   var args = { p_lead_id: p.leadId, p_chave: cxUuid(), p_projeto_id: String(rec.projeto_id), p_evento_id: k, p_token_esperado: String(par.token), p_motivo: mot };
   delete p.form.rec_est_aberto;
   // mesmo desenho do registro: a chave fica nos args (fixos); "Repetir com a mesma chave" reenvia exatamente isto e o banco responde "repetido" sem estornar duas vezes
-  foPAcao({ kind: 'rec_estorno', reenviar: true, executar: function(){ return supabaseClient.rpc(FO97_RPC.estornar, args); },
+  foPAcao({ kind: 'rec_estorno', reenviar: true, executar: function(){ return supabaseClient.rpc(foProjetoCr(p.projId)?.contrato_pai_id ? 'rec143_recebimento_estornar' : FO97_RPC.estornar, args); },
     interpretar: function(r){
       if(r.error) return { ok: false, texto: foErroTexto(r.error) };
       var d = r.data, st = _objetoProntReal(d) ? d.status : '';
@@ -45050,6 +45079,7 @@ function pjLimparSensivel(){
   ['histProjResp', 'histProjAno'].forEach(function(id){ var el = pjDom(id); if(el) el.innerHTML = '<option value="">' + (id === 'histProjResp' ? 'Responsável' : 'Ano') + '</option>'; });
   try { closeModals(); } catch(_e){}
   try { if(typeof opLimparDom === 'function') opLimparDom(); } catch(_e){}
+  try { rec143.limpar(); } catch(_e){}   // 1.15.0: lista/pacote de recorrentes não sobrevivem a outra conta/perfil
 }
 function pjCarregar(){
   var e = estadoPJ;
@@ -45614,7 +45644,7 @@ function pjRenderProntuario(){
   }
   var l = det.l, d = det.d, c = pjCap(l);
   var banner = (l.status === 'Arquivado' || l.arqMotivo) ? '<div style="background:#fee2e2;border:2px solid #fca5a5;border-radius:12px;padding:14px 18px;margin-bottom:16px"><div style="font-weight:700;color:#991b1b;font-size:14px;margin-bottom:4px">📦 Projeto arquivado</div><div style="font-size:13px;color:#7f1d1d">' + pjEsc(l.arqMotivo || '—') + '</div><div style="font-size:11px;color:#b91c1c;margin-top:4px">' + pjEsc(l.arqEm ? pjDataBR(l.arqEm) : '') + '</div></div>' : '';
-  var aviso = l.ehPai ? '<div class="notice" style="font-size:13px;padding:8px 10px;margin-bottom:16px" data-pa="pj-pai">Contrato recorrente: a operação acontece nos ciclos mensais; este registro é só consulta.</div>' : '';
+  var aviso = l.ehPai ? '<div class="notice" style="font-size:13px;padding:8px 10px;margin-bottom:16px" data-pa="pj-pai">Contrato recorrente: a operação acontece nas OS filhas. Abra o pacote para acompanhar a execução.</div>' : '';
   cont.innerHTML = pjCabecalhoHtml(l) + msg + banner + aviso
     + '<div style="display:flex;align-items:flex-start;margin-bottom:24px;background:#f9fafb;border-radius:14px;padding:16px">' + pjTrilhoHtml(l) + '</div>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">' + pjFichaHtml(l, d) + pjStatusFinHtml(l, d) + '</div>'
@@ -45626,6 +45656,7 @@ function pjRenderProntuario(){
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div class="card" style="margin:0"><h3 style="margin-bottom:12px">💳 Histórico financeiro</h3><div style="max-height:200px;overflow-y:auto">'
     + (c.finVer ? '<div style="max-height:180px;overflow-y:auto">' + pjHistLista(d.hfi, 'Sem registros financeiros.', 'Histórico financeiro indisponível agora.', 'Sem registros financeiros.', 140) + '</div>' : '<p class="muted" style="font-size:13px">Restrito ao Financeiro.</p>') + '</div></div><div></div></div>';
   box.style.display = 'block';
+  try { rec143.filhaApos(l, cont); } catch(_e){}   // 1.15.0: vínculo/competência/saldo/demandas (filha) ou atalho do pacote (mãe)
 }
 function pjRefazerMsgPront(){ try { if(estadoPJ.abertoId) pjRenderProntuario(); } catch(_e){} }
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -46126,12 +46157,12 @@ abrirOperacaoProntuario = function(os, tipo){
   var l = pjAcha(os); if(!l) return;
   o.abertoOs = String(os); o.abertoTipo = tipo;
   var box = pjDom('operacaoProntuario'), cont = pjDom('operacaoProntuarioConteudo');
-  if(o.det[l.id]){ opRenderizadores().abrirOperacaoProntuario(os, tipo); opNotaMemoria(); return; }
+  if(o.det[l.id]){ opRenderizadores().abrirOperacaoProntuario(os, tipo); window.rec143.filhaApos(l, cont); opNotaMemoria(); return; }
   if(box && cont){ cont.innerHTML = '<p class="muted" style="font-size:13px" data-pa="op-pront-lendo">Lendo o prontuário…</p>'; box.style.display = 'block'; }
   opLerDetalhe(l).then(function(okLeitura){
     if(estadoPJ.op !== o || o.abertoOs !== String(os) || !crSessao()) return;
     if(!okLeitura){ if(cont) cont.innerHTML = '<p class="muted" style="font-size:13px" data-pa="op-pront-erro">Não foi possível ler este prontuário agora. Use Atualizar.</p>'; return; }
-    opRenderizadores().abrirOperacaoProntuario(os, tipo); opNotaMemoria();
+    opRenderizadores().abrirOperacaoProntuario(os, tipo); window.rec143.filhaApos(l, cont); opNotaMemoria();
   });
 };
 var _opFecharPront = fecharOperacaoProntuario;
@@ -61615,6 +61646,774 @@ html body #prospeccao#prospeccao#prospeccao .pr-vitrine .pr-card-acoes .btn:not(
     var topo = Math.max(0, Math.round(el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0)));
     try { window.scrollTo({ top: topo, behavior: mq('(prefers-reduced-motion: reduce)') ? 'auto' : 'smooth' }); } catch(_e){ window.scrollTo(0, topo); }
   });
+})();
+</script>
+<style id="rec143Css">
+/* 1.15.0 · Projetos Recorrentes — só variáveis do tema (Claro/Escuro) e as classes .notice/.btn já existentes */
+.rec143-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.rec143-scroll{overflow-x:auto}
+.rec143-tab{width:100%;border-collapse:collapse;font-size:13px}
+.rec143-tab th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rec143-tab td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rec143-tab tbody tr:last-child td{border-bottom:0}
+.rec143-tab tr[data-r143="abrir"]{cursor:pointer}
+.rec143-tab tr[data-r143="abrir"]:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.rec143-pain{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px;background:var(--panel);color:var(--ink)}
+.rec143-pain h3{margin:0 0 8px;font-size:15px}
+.rec143-sub{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.rec143-pain .rec143-sub:first-of-type{border-top:0;padding-top:0}
+.rec143-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.rec143-l{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:700}
+.rec143-in{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px}
+.rec143-in:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rec143-it{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px}
+.rec143-chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink);font-weight:400}
+.rec143-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rec143-btn{font-size:12px;padding:6px 12px}
+.rec143-num{text-align:right;white-space:nowrap}
+.rec143-selo{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--ink)}
+@media (max-width:560px){.rec143-g{grid-template-columns:1fr 1fr}.rec143-pain{padding:10px}}
+</style>
+<script id="rec143">
+// ZIP OS V1.15.0 · Projetos Recorrentes (front). Contrato com o banco: CONTRATO_TECNICO.md (rec143_*). Nada é gravado ao abrir uma tela; toda gravação é um clique explícito.
+// Cada bloco é independente: se uma RPC rec143_* ainda não existir no banco, o bloco mostra o estado honestamente e o resto do sistema segue como era (avulso).
+(function(){
+'use strict';
+var RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var LIM = { itens:30, nome:80, unidade:30, qtdMax:100000, mesesMax:120, titulo:120, motivo:300, serie:600, previa:12 };
+var REC = { pend:{}, cfg:{}, lista:{ st:'idle', itens:[], seq:0, key:'' }, det:{ id:'', st:'idle', d:null, seq:0, msg:null, ad:null, key:'' }, filha:{} };
+var ORC = null;
+
+// ---------------------------------------------------------------- utilidades
+function esc(t){ return (typeof voEsc === 'function') ? voEsc(t) : String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function $(id){ return document.getElementById(id); }
+function arr(x){ return Array.isArray(x) ? x : []; }
+function obj(x){ return x && typeof x === 'object' && !Array.isArray(x) ? x : null; }
+function idOk(v){ return typeof v === 'string' && RE_UUID.test(v); }
+function p2(n){ return n < 10 ? '0' + n : String(n); }
+function chaveSessao(){ try { return (crSessao() ? String(currentUser.id) : '') + '|' + crEpoch(); } catch(_e){ return ''; } }
+function temSessao(){ var k = chaveSessao(); return !!k && k.charAt(0) !== '|'; }
+function uuid(){ try { if(typeof cxUuid === 'function'){ var u = cxUuid(); if(u) return u; } } catch(_e){} try { return _novoUuidAtendimentoReal() || ''; } catch(_e2){ return ''; } }
+function rpc(nome, args){ return crComTempo(supabaseClient.rpc(nome, args)); }
+// Configuração ainda não gravada fica presa à sessão que a criou (outra conta/época nunca a enxerga)
+function pendDe(orc){ var p = orc ? REC.pend[orc] : null; if(!p) return null; if(p.sk !== chaveSessao()){ delete REC.pend[orc]; return null; } return p; }
+function ausente(err){ var c = String((err && err.code) || ''); return c === 'PGRST202' || c === '42883'; }
+function limpaMsg(m){ var t = String(m == null ? '' : m).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '…').replace(/\s+/g, ' ').trim(); if(!t || /violates|constraint|PGRST|SQLSTATE|jwt|row-level|does not exist/i.test(t)) return ''; return t.length > 240 ? t.slice(0, 240) + '…' : t; }
+function msgErro(err){
+  if(!err) return 'Sem resposta do banco. Nada foi confirmado; confira antes de repetir.';
+  var c = String(err.code || '');
+  if(ausente(err)) return 'Esta função ainda não está instalada no banco. Nada foi gravado.';
+  if(c === '42501') return 'Sem permissão para esta operação. Nada foi gravado.';
+  if(c === 'P0001'){ var t = limpaMsg(err.message); if(t) return t + ' Nada foi gravado.'; }
+  return 'Não foi possível concluir agora. Confira antes de repetir.';
+}
+var MSG_STATUS = { sem_saldo:'Saldo insuficiente. Reduza a quantidade ou solicite um extra.', extra_sem_aprovacao:'Aprove o extra antes de concluir.', periodo_encerrado:'Abra a OS da competência atual para reservar.', cobranca_futura:'A cobrança ainda está planejada para uma data futura.', sem_permissao:'Sem permissão para esta operação.', ausente:'Registro não encontrado.', saldo_insuficiente:'Saldo insuficiente no pacote para esta quantidade.', conflito:'O pacote mudou enquanto você trabalhava; releia e tente de novo.',
+  ja_existe:'Esta operação já tinha sido registrada.', invalido:'Dados inválidos para esta operação.', encerrado:'Este contrato/ciclo já está encerrado.', iniciado:'A versão já foi ativada e não pode mais mudar.' };
+function msgStatus(d){ var s = d && typeof d.status === 'string' ? d.status : ''; if(MSG_STATUS[s]) return MSG_STATUS[s]; var t = limpaMsg(d && (d.mensagem || d.message)); return t || 'A operação foi recusada pelo banco. Nada foi gravado.'; }
+function round2(n){ var c = Math.round(parseFloat((Math.abs(n) * 100).toPrecision(12))); return (n < 0 ? -c : c) / 100; }
+function brl(n){ n = Number(n); if(!isFinite(n)) return '—'; try { return (typeof _brlProntReal === 'function') ? _brlProntReal(n) : 'R$ ' + n.toFixed(2).replace('.', ','); } catch(_e){ return 'R$ ' + n.toFixed(2).replace('.', ','); } }
+function num(v){ var t = String(v == null ? '' : v).trim(); if(!t) return NaN; if(typeof _numeroProntReal === 'function') return _numeroProntReal(t); var x = Number(t.replace(',', '.')); return isFinite(x) ? x : NaN; }
+function inteiro(v){ var t = String(v == null ? '' : v).trim(); return /^\d{1,7}$/.test(t) ? Number(t) : NaN; }
+function dataBR(s){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : '—'; }
+function dataHoraBR(s){ var d = new Date(s); if(!s || isNaN(d.getTime())) return dataBR(s); try { return d.toLocaleString('pt-BR', { timeZone:'America/Sao_Paulo', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }); } catch(_e){ return dataBR(s); } }
+
+// ---------------------------------------------------------------- datas e séries (puras)
+function pd(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s == null ? '' : s)); if(!m) return null;
+  var y = +m[1], mo = +m[2], d = +m[3], dt = new Date(Date.UTC(y, mo - 1, d));
+  if(dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  return { y:y, m:mo, d:d };
+}
+function iso(y, m, d){ return y + '-' + p2(m) + '-' + p2(d); }
+function diasNoMes(y, m){ return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+function addMeses(s, n, dia){ var o = pd(s), t = o.y * 12 + (o.m - 1) + n, y = Math.floor(t / 12), m = t % 12 + 1; return iso(y, m, Math.min(dia || o.d, diasNoMes(y, m))); }
+function addDias(s, n){ var o = pd(s), dt = new Date(Date.UTC(o.y, o.m - 1, o.d + n)); return iso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()); }
+function fimPorMeses(inicio, n){ return addDias(addMeses(inicio, n, pd(inicio).d), -1); }   // fim INCLUSIVO
+// Datas-âncora a partir do início: mensal mantém o dia original (ajustado ao mês curto, sem "deriva"); semanal = 7 dias.
+function serie(inicio, fim, freq, max){
+  var o = pd(inicio), out = [], i, d; if(!o) return out;
+  for(i = 0; i < max; i++){ d = freq === 'mensal' ? addMeses(inicio, i, o.d) : addDias(inicio, 7 * i); if(fim && d > fim) break; out.push(d); }
+  return out;
+}
+function partirCentavos(total, n){ var c = Math.round(parseFloat((total * 100).toPrecision(12))), b = Math.floor(c / n), r = c - b * n, out = [], i; for(i = 0; i < n; i++) out.push((b + (i < r ? 1 : 0)) / 100); return out; }
+
+// ---------------------------------------------------------------- configuração (formulário ⇄ config do contrato)
+function itemVazio(){ return { nome:'', fase:'edicao', unidade:'vídeo', quantidade:'1', regra:'periodo', acumula:false, padrao:'0' }; }
+function formVazio(){ return { inicio:'', durModo:'meses', meses:'12', fim:'', freqOs:'mensal', freqCob:'mensal', modo:'total', valor:'', itens:[itemVazio()], prev:'' }; }
+function formDeConfig(c){
+  var F = formVazio(); c = obj(c) || {};
+  F.inicio = String(c.inicio || ''); F.durModo = c.fim ? 'data' : 'indef'; F.fim = c.fim ? String(c.fim) : '';
+  F.freqOs = c.frequencia_os === 'semanal' ? 'semanal' : 'mensal'; F.freqCob = c.frequencia_cobranca === 'semanal' ? 'semanal' : 'mensal';
+  F.modo = ['total', 'fixo', 'variavel'].indexOf(c.modo_cobranca) >= 0 ? c.modo_cobranca : 'total';
+  F.valor = (c.valor === null || c.valor === undefined) ? '' : String(c.valor).replace('.', ',');
+  F.itens = arr(c.itens).map(function(i){ i = obj(i) || {}; return { nome:String(i.nome || ''), fase:i.fase === 'producao' ? 'producao' : 'edicao', unidade:String(i.unidade || ''), quantidade:String(i.quantidade == null ? '' : i.quantidade),
+    regra:i.regra === 'contrato' ? 'contrato' : 'periodo', acumula:i.acumula === true, padrao:String(i.padrao == null ? 0 : i.padrao) }; });
+  if(!F.itens.length) F.itens = [itemVazio()];
+  return F;
+}
+function assinatura(F){ return JSON.stringify([F.inicio, F.durModo, F.durModo === 'meses' ? F.meses : '', F.durModo === 'data' ? F.fim : '', F.freqOs, F.freqCob, F.modo, F.valor, F.itens]); }
+// Valida e monta o config {inicio, fim, frequencia_os, frequencia_cobranca, modo_cobranca, valor, itens[]}; valorOrc = valor do orçamento (para o modo "total")
+function montar(F, valorOrc){
+  var e = [], fim = null, ini = pd(F.inicio), valor = num(F.valor), n, nOs = [], nCob = [];
+  if(!ini || ini.y < 2020 || ini.y > 2100) e.push('Informe a data de início do contrato.');
+  if(F.durModo === 'meses'){ n = inteiro(F.meses); if(!(n >= 1 && n <= LIM.mesesMax)) e.push('Duração em meses: de 1 a ' + LIM.mesesMax + '.'); else if(ini) fim = fimPorMeses(F.inicio, n); }
+  else if(F.durModo === 'data'){ if(!pd(F.fim)) e.push('Informe a data final do contrato.'); else if(ini && F.fim < F.inicio) e.push('A data final não pode ser anterior ao início.'); else fim = F.fim; }
+  else if(F.durModo !== 'indef') e.push('Escolha a duração do contrato.');
+  if(['semanal', 'mensal'].indexOf(F.freqOs) < 0) e.push('Escolha a frequência das OS.');
+  if(['semanal', 'mensal'].indexOf(F.freqCob) < 0) e.push('Escolha a frequência da cobrança.');
+  if(ini && !e.length){
+    nOs = serie(F.inicio, fim, F.freqOs, LIM.serie + 1); nCob = serie(F.inicio, fim, F.freqCob, LIM.serie + 1);
+    if(fim && (nOs.length > LIM.serie || nCob.length > LIM.serie)) e.push('Período longo demais para esta frequência (máximo de ' + LIM.serie + ' ciclos).');
+  }
+  if(F.modo === 'total'){
+    if(fim === null && F.durModo === 'indef') e.push('Valor total exige duração ou data final (não pode ser indefinido).');
+    if(!(valor > 0)) e.push('Informe o valor total do contrato.');
+    else if(valorOrc === null || valorOrc === undefined || !isFinite(valorOrc)) e.push('Não foi possível conferir o valor do orçamento; confira os itens do orçamento.');
+    else if(Math.abs(round2(valor) - round2(valorOrc)) >= 0.005) e.push('O valor total do contrato (' + brl(valor) + ') deve ser igual ao valor do orçamento (' + brl(valorOrc) + ').');
+  } else if(F.modo === 'fixo'){ if(!(valor > 0)) e.push('Informe o valor de cada cobrança (por período de cobrança).'); }
+  else if(F.modo === 'variavel'){ if(String(F.valor || '').trim() && !(valor >= 0)) e.push('Valor base por período inválido.'); }
+  else e.push('Escolha como o contrato é cobrado.');
+  var itens = [], nomes = {};
+  if(!F.itens.length) e.push('Inclua pelo menos um item no pacote.');
+  if(F.itens.length > LIM.itens) e.push('No máximo ' + LIM.itens + ' itens no pacote.');
+  F.itens.forEach(function(it, i){
+    var r = 'Item ' + (i + 1) + ': ', nome = String(it.nome || '').trim(), un = String(it.unidade || '').trim(), q = inteiro(it.quantidade), p = inteiro(it.padrao === '' ? '0' : it.padrao), antes = e.length;
+    if(!nome) e.push(r + 'informe o nome.'); else if(nome.length > LIM.nome) e.push(r + 'nome com no máximo ' + LIM.nome + ' caracteres.');
+    if(!un) e.push(r + 'informe a unidade (ex.: vídeo, diária).'); else if(un.length > LIM.unidade) e.push(r + 'unidade com no máximo ' + LIM.unidade + ' caracteres.');
+    if(['edicao', 'producao'].indexOf(it.fase) < 0) e.push(r + 'escolha a fase.');
+    if(['contrato', 'periodo'].indexOf(it.regra) < 0) e.push(r + 'escolha a regra da cota.');
+    if(!(q >= 1 && q <= LIM.qtdMax)) e.push(r + 'quantidade inteira de 1 a ' + LIM.qtdMax + '.');
+    if(!(p >= 0)) e.push(r + 'padrão inteiro (0 ou mais).'); else if(q >= 1 && p > q) e.push(r + 'o padrão por período não pode passar da quantidade.');
+    var k = it.fase + '|' + nome.toLowerCase(); if(nome && nomes[k]) e.push(r + 'nome repetido na mesma fase.'); nomes[k] = true;
+    if(e.length === antes) itens.push({ nome:nome, fase:it.fase, unidade:un, quantidade:q, regra:it.regra, acumula:it.regra === 'periodo' && it.acumula === true, padrao:p });
+  });
+  var cfg = null;
+  if(!e.length) cfg = { inicio:F.inicio, fim:fim, frequencia_os:F.freqOs, frequencia_cobranca:F.freqCob, modo_cobranca:F.modo,
+    valor:(F.modo === 'variavel' && !String(F.valor || '').trim()) ? null : round2(valor), itens:itens };
+  return { erros:e, cfg:cfg, fim:fim, os:nOs, cob:nCob, valor:valor };
+}
+function valorOrcamento(){
+  try {
+    var f = coOrcColetar(), x = _situacaoRev3ProntReal(), ler = x.orcLer || {}, cpv = obj(ler.custos_pos) ? Number(ler.custos_pos.total) : 0;
+    var pv = previaOrcamentoProntReal(f, ler.aliquota_vigente, cpv); return pv && isFinite(pv.valor_cliente) ? pv.valor_cliente : null;
+  } catch(_e){ return null; }
+}
+function resumoCfg(c){
+  c = obj(c) || {}; var q = arr(c.itens).length;
+  var modo = c.modo_cobranca === 'total' ? 'valor total ' + brl(c.valor) : c.modo_cobranca === 'fixo' ? 'cobrança fixa ' + brl(c.valor) + ' por período' : 'cobrança variável' + (c.valor != null ? ' (base ' + brl(c.valor) + ')' : '');
+  return 'Vigência ' + dataBR(c.inicio) + ' a ' + (c.fim ? dataBR(c.fim) : 'sem data final') + ' · OS ' + (c.frequencia_os === 'semanal' ? 'semanais' : 'mensais') + ' · cobrança ' + (c.frequencia_cobranca === 'semanal' ? 'semanal' : 'mensal') + ' · ' + modo + ' · ' + q + ' ite' + (q === 1 ? 'm' : 'ns') + ' no pacote';
+}
+function previaHtml(r, F){
+  var h = '', i, ini = r.os, os = '';
+  var lim = LIM.previa;
+  h += '<div class="rec143-sub" style="margin-top:6px">Ciclos de OS (' + (r.fim ? r.os.length + ' no total' : 'sem data final: primeiros ' + lim) + ')</div>';
+  for(i = 0; i < Math.min(ini.length, lim); i++){ var f = i + 1 < ini.length ? addDias(ini[i + 1], -1) : (r.fim || null); os += '<li>Ciclo ' + (i + 1) + ': ' + dataBR(ini[i]) + (f ? ' a ' + dataBR(f) : ' em diante') + '</li>'; }
+  h += '<ol style="margin:0;padding-left:20px;font-size:13px">' + os + '</ol>' + (r.fim && ini.length > lim ? '<div class="muted" style="font-size:12px">… e mais ' + (ini.length - lim) + ' ciclo(s).</div>' : '');
+  var cob = r.cob, vals = [], soma = 0;
+  if(F.modo === 'total' && r.fim && cob.length) vals = partirCentavos(r.valor, cob.length);
+  h += '<div class="rec143-sub">Cobranças (' + (r.fim ? cob.length + ' no total' : 'sem data final: primeiras ' + lim) + ')</div>';
+  var li = '';
+  for(i = 0; i < Math.min(cob.length, lim); i++) li += '<li>' + dataBR(cob[i]) + ' — ' + (F.modo === 'total' ? brl(vals[i]) : F.modo === 'fixo' ? brl(r.valor) : 'valor a confirmar no período' + (isFinite(r.valor) && String(F.valor).trim() ? ' (base ' + brl(r.valor) + ')' : '')) + '</li>';
+  h += '<ol style="margin:0;padding-left:20px;font-size:13px">' + li + '</ol>' + (r.fim && cob.length > lim ? '<div class="muted" style="font-size:12px">… e mais ' + (cob.length - lim) + ' cobrança(s).</div>' : '');
+  if(F.modo === 'total' && vals.length){ vals.forEach(function(v){ soma += v; }); h += '<div style="font-size:12px;margin-top:4px">Soma das cobranças: <b>' + brl(round2(soma)) + '</b> (centavos distribuídos exatamente).</div>'; }
+  if(F.modo === 'variavel') h += '<div class="muted" style="font-size:12px;margin-top:4px">Cobrança variável: nenhuma cobrança nasce sozinha; cada período só vira cobrança depois da sua confirmação.</div>';
+  if(F.modo === 'fixo' && !r.fim) h += '<div class="muted" style="font-size:12px;margin-top:4px">Sem data final: o valor fixo vale para cada período de cobrança enquanto o contrato durar.</div>';
+  if(F.freqOs !== F.freqCob) h += '<div class="muted" style="font-size:12px;margin-top:4px">Frequências diferentes: cada cobrança fica no ciclo de OS que cobre a data dela; o total não é duplicado.</div>';
+  return h;
+}
+
+// ---------------------------------------------------------------- bloco "Tipo de contratação" na janela do orçamento
+function coRevAtivo(){ try { return typeof coRev !== 'undefined' && !!coRev.ativo; } catch(_e){ return false; } }
+function somenteLeitura(){ try { return typeof coRO !== 'undefined' && !!coRO.aberta; } catch(_e){ return false; } }
+function vivoOrc(tok){ return !!ORC && ORC.tok === tok; }
+function caixaOrc(){
+  var b = $('rec143OrcBox'); if(b) return b;
+  var av = $('coOrcAviso'), m = $('modalOrcamento'); if(!m) return null;
+  b = document.createElement('div'); b.id = 'rec143OrcBox'; b.setAttribute('data-pa', 'rec143-orc'); b.style.cssText = 'margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px';
+  if(av && av.parentNode) av.parentNode.insertBefore(b, av); else { var mb = m.querySelector('.modalbox'); if(!mb) return null; mb.appendChild(b); }
+  return b;
+}
+function abrirOrc(){
+  var b = caixaOrc(); if(!b) return;
+  if(coRevAtivo()){ ORC = null; b.style.display = 'none'; b.textContent = ''; return; }   // revisão de projeto em andamento: fora do escopo
+  b.style.display = '';
+  var s = coS(), x = _situacaoRev3ProntReal(), o = (x.orcLer && x.orcLer.orcamento) || null, tok = (typeof coOrc !== 'undefined' ? coOrc.token : 0);
+  ORC = { tok:tok, orcId:o && o.id ? String(o.id) : '', versaoId:o && o.versao_id ? String(o.versao_id) : '', st:'ok', tipo:'avulso', F:formVazio(), had:false, msg:null, pendente:false, prevHtml:'', errosPrev:[] };
+  if(ORC.orcId){
+    var pe = pendDe(ORC.orcId);
+    if(!ORC.versaoId){ ORC.st = 'erro'; }
+    else { ORC.st = 'carregando'; carregarCfgOrc(tok, pe); }
+    if(pe && !ORC.versaoId) aplicarPend(pe);
+  }
+  pintarOrc();
+}
+function aplicarPend(pe){ ORC.pendente = true; if(pe.config){ ORC.tipo = 'recorrente'; ORC.F = formDeConfig(pe.config); ORC.F.prev = assinatura(ORC.F); } else { ORC.tipo = 'avulso'; } }
+function carregarCfgOrc(tok, pe){
+  rpc('rec143_ler_config', { p_orcamento_id:ORC.orcId, p_versao_id:ORC.versaoId }).then(function(r){
+    if(!vivoOrc(tok)) return;
+    if(r && r.error){ ORC.st = ausente(r.error) ? 'indisponivel' : 'erro'; }
+    else if(r && obj(r.data) && r.data.status === 'ok'){
+      ORC.st = 'ok'; var c = obj(r.data.config);
+      ORC.had = !!c;
+      if(c){ ORC.tipo = 'recorrente'; ORC.F = formDeConfig(c); ORC.F.prev = assinatura(ORC.F); }
+    } else ORC.st = 'erro';
+    if(ORC.st === 'ok' && pe) aplicarPend(pe);
+    pintarOrc();
+  }, function(){ if(vivoOrc(tok)){ ORC.st = 'erro'; pintarOrc(); } });
+}
+function fecharOrc(){ ORC = null; var b = $('rec143OrcBox'); if(b) b.textContent = ''; }
+function campo(rot, ctl){ return '<label class="rec143-l"><span>' + rot + '</span>' + ctl + '</label>'; }
+function selHtml(f, valor, ops, dis){ return '<select class="rec143-in" data-f="' + f + '"' + dis + '>' + ops.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(valor) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
+function inHtml(f, valor, tipo, dis, extra){ return '<input class="rec143-in" data-f="' + f + '" type="' + (tipo || 'text') + '" value="' + esc(valor) + '" autocomplete="off"' + (extra || '') + dis + '>'; }
+function htmlOrc(){
+  var o = ORC, F = o.F, dis = (coS().acao || somenteLeitura()) ? ' disabled' : '', rec = o.tipo === 'recorrente', h = '';
+  var bloq = o.st === 'carregando' || o.st === 'erro';
+  h += '<div style="font-weight:700;font-size:13px;margin-bottom:6px">Tipo de contratação</div>';
+  h += '<div role="radiogroup" aria-label="Tipo de contratação" style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:6px">'
+    + '<label class="rec143-chk"><input type="radio" name="rec143Tipo" data-f="orc:tipo" value="avulso"' + (rec ? '' : ' checked') + (dis || (bloq ? ' disabled' : '')) + '> Serviço avulso</label>'
+    + '<label class="rec143-chk"><input type="radio" name="rec143Tipo" data-f="orc:tipo" value="recorrente"' + (rec ? ' checked' : '') + (dis || (bloq || o.st === 'indisponivel' ? ' disabled' : '')) + '> Contrato recorrente</label></div>';
+  if(o.st === 'carregando') h += '<div class="muted" style="font-size:12px" data-pa="rec143-orc-carregando">Lendo a configuração de recorrência deste orçamento…</div>';
+  if(o.st === 'erro') h += '<div class="notice yellow" style="font-size:12px;padding:8px 10px" data-pa="rec143-orc-erro">Não foi possível ler a configuração de recorrência deste orçamento. Salvar fica bloqueado até a leitura funcionar. <button type="button" class="btn btn2 rec143-btn" data-r143="orc-recarregar">Tentar de novo</button></div>';
+  if(o.st === 'indisponivel') h += '<div class="muted" style="font-size:12px" data-pa="rec143-orc-indisp">Contrato recorrente ainda não está instalado neste banco; o orçamento segue como serviço avulso.</div>';
+  if(o.pendente){
+    var pe = pendDe(o.orcId);
+    h += '<div class="notice yellow" style="font-size:12px;padding:8px 10px" data-pa="rec143-orc-pend">A configuração de recorrência deste orçamento ainda NÃO foi gravada no banco (o orçamento já foi salvo). '
+      + (pe ? '<button type="button" class="btn rec143-btn" data-r143="orc-gravar-pend"' + dis + '>Gravar a configuração agora</button>' : '') + '</div>';
+  }
+  if(o.msg) h += '<div class="notice' + (o.msg.tipo === 'erro' ? ' red' : o.msg.tipo === 'ok' ? ' blue' : ' yellow') + '" style="font-size:12px;padding:8px 10px" role="status" data-pa="rec143-orc-msg">' + esc(o.msg.texto) + '</div>';
+  if(rec){
+    var r = montar(F, valorOrcamento()), nota = '';
+    h += '<div class="rec143-g" style="margin-top:6px">';
+    h += campo('Início da vigência *', inHtml('orc:inicio', F.inicio, 'date', dis));
+    h += campo('Duração', selHtml('orc:durModo', F.durModo, [['meses', 'Em meses'], ['data', 'Até uma data'], ['indef', 'Indefinida']], dis));
+    if(F.durModo === 'meses') h += campo('Meses (3, 4, 6, 12…)', inHtml('orc:meses', F.meses, 'number', dis, ' min="1" max="' + LIM.mesesMax + '" step="1" list="rec143Meses"'));
+    if(F.durModo === 'data') h += campo('Data final (inclusive)', inHtml('orc:fim', F.fim, 'date', dis));
+    h += '<div class="rec143-l"><span>Fim (inclusivo)</span><div id="rec143OrcFim" style="font-size:13px;font-weight:700;color:var(--ink);padding:8px 0">' + esc(fimTexto(F, r)) + '</div></div>';
+    h += '</div><datalist id="rec143Meses"><option value="3"><option value="4"><option value="6"><option value="12"></datalist>';
+    h += '<div class="rec143-g" style="margin-top:6px">';
+    h += campo('Frequência das OS', selHtml('orc:freqOs', F.freqOs, [['mensal', 'Mensal'], ['semanal', 'Semanal']], dis));
+    h += campo('Frequência da cobrança', selHtml('orc:freqCob', F.freqCob, [['mensal', 'Mensal'], ['semanal', 'Semanal']], dis));
+    h += campo('Como cobrar', selHtml('orc:modo', F.modo, [['total', 'Valor total (dividido em cobranças)'], ['fixo', 'Valor fixo por período'], ['variavel', 'Valor variável (confirmado a cada período)']], dis));
+    var rotV = F.modo === 'total' ? 'Valor total do contrato (R$) *' : F.modo === 'fixo' ? 'Valor de cada cobrança (R$) *' : 'Valor base por período (R$, opcional)';
+    h += campo(rotV, inHtml('orc:valor', F.valor, 'text', dis, ' inputmode="decimal"'));
+    h += '</div>';
+    if(F.modo === 'total'){ var vo = valorOrcamento(); nota = 'Valor atual do orçamento: ' + (vo === null ? '—' : brl(vo)) + '. O total do contrato precisa ser igual a ele.'; }
+    else if(F.modo === 'fixo') nota = 'O valor fixo vale para CADA ' + (F.freqCob === 'semanal' ? 'semana' : 'mês') + ' de cobrança.';
+    else nota = 'Variável: nenhuma cobrança nasce sozinha; cada ' + (F.freqCob === 'semanal' ? 'semana' : 'mês') + ' só vira cobrança depois da confirmação do Financeiro.';
+    h += '<div class="muted" style="font-size:12px;margin-top:4px" id="rec143OrcNota">' + esc(nota) + '</div>';
+    h += '<div class="rec143-sub">Itens do pacote</div>';
+    F.itens.forEach(function(it, i){
+      var fp = 'orc:it:' + i + ':';
+      h += '<div class="rec143-it" data-pa="rec143-item-' + i + '"><div class="rec143-g">'
+        + campo('Nome *', inHtml(fp + 'nome', it.nome, 'text', dis, ' maxlength="' + LIM.nome + '"'))
+        + campo('Fase', selHtml(fp + 'fase', it.fase, [['edicao', 'Edição'], ['producao', 'Produção']], dis))
+        + campo('Unidade *', inHtml(fp + 'unidade', it.unidade, 'text', dis, ' maxlength="' + LIM.unidade + '"'))
+        + campo(it.regra === 'contrato' ? 'Quantidade no contrato *' : 'Quantidade por período *', inHtml(fp + 'quantidade', it.quantidade, 'number', dis, ' min="1" step="1"'))
+        + campo('Regra da cota', selHtml(fp + 'regra', it.regra, [['periodo', 'Cota por período'], ['contrato', 'Cota do contrato (total compartilhado)']], dis))
+        + campo('Padrão por período', inHtml(fp + 'padrao', it.padrao, 'number', dis, ' min="0" step="1"'))
+        + '</div><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px">'
+        + (it.regra === 'periodo' ? '<label class="rec143-chk"><input type="checkbox" data-f="' + fp + 'acumula"' + (it.acumula ? ' checked' : '') + dis + '> Acumula o que sobrar para o período seguinte (só dentro da vigência)</label>' : '<span class="muted" style="font-size:12px">Cota do contrato: o total é compartilhado por todos os períodos.</span>')
+        + '<button type="button" class="btn btn2 rec143-btn" data-r143="orc-rem" data-i="' + i + '"' + dis + '>Remover item</button></div></div>';
+    });
+    h += '<div class="rec143-btns"><button type="button" class="btn btn2 rec143-btn" data-r143="orc-add"' + (dis || (F.itens.length >= LIM.itens ? ' disabled' : '')) + '>+ Item do pacote</button>'
+      + '<button type="button" class="btn btn2 rec143-btn" data-r143="orc-previa"' + dis + '>Ver prévia das datas</button></div>';
+    h += '<div id="rec143OrcPrevEstado" class="muted" style="font-size:12px;margin-top:6px">' + esc(estadoPrevia(F)) + '</div>';
+    if(o.errosPrev.length) h += '<div class="notice red" style="font-size:12px;padding:8px 10px;margin-top:6px" data-pa="rec143-orc-erros">' + o.errosPrev.map(esc).join('<br>') + '</div>';
+    h += '<div id="rec143OrcPrev" data-pa="rec143-orc-previa">' + (F.prev && F.prev === assinatura(F) && o.prevHtml ? o.prevHtml : '') + '</div>';
+    h += '<div class="muted" style="font-size:11px;margin-top:6px">Nada é gravado até clicar em 💾 Salvar. A versão aprovada não muda depois que o projeto é iniciado.</div>';
+  } else {
+    h += '<div class="muted" style="font-size:12px">Serviço avulso: um projeto, sem pacote nem ciclos. Escolha “Contrato recorrente” para configurar vigência, ciclos, cobrança e pacote.</div>';
+  }
+  return h;
+}
+function fimTexto(F, r){ if(F.durModo === 'indef') return 'sem data final'; return r.fim ? dataBR(r.fim) : '—'; }
+function estadoPrevia(F){ if(!F.inicio) return 'Informe o início para gerar a prévia.'; return F.prev && F.prev === assinatura(F) ? '✔ Prévia conferida. Alterar qualquer dado exige conferir de novo.' : 'A prévia das datas é obrigatória antes de salvar.'; }
+function pintarOrc(){ var b = $('rec143OrcBox'); if(!b || !ORC) return; b.innerHTML = htmlOrc(); }
+// Atualização leve (sem recriar os campos) enquanto se digita
+function leveOrc(){
+  if(!ORC || ORC.tipo !== 'recorrente') return;
+  var F = ORC.F, r = montar(F, valorOrcamento()), a = $('rec143OrcFim'), b = $('rec143OrcPrevEstado'), p = $('rec143OrcPrev');
+  if(a) a.textContent = fimTexto(F, r); if(b) b.textContent = estadoPrevia(F); if(p && !(F.prev && F.prev === assinatura(F))) p.textContent = '';
+}
+function setarOrc(partes, valor, el){
+  var o = ORC; if(!o) return false;
+  if(partes[0] === 'tipo'){ if(valor === 'recorrente' && (o.st === 'indisponivel' || o.st === 'carregando' || o.st === 'erro')) return true; o.tipo = valor === 'recorrente' ? 'recorrente' : 'avulso'; o.msg = null; o.errosPrev = []; return true; }
+  var F = o.F;
+  if(partes[0] === 'it'){
+    var it = F.itens[Number(partes[1])]; if(!it) return false; var k = partes[2];
+    it[k] = k === 'acumula' ? !!(el && el.checked) : valor;
+    if(k === 'regra' && valor === 'contrato') it.acumula = false;
+    F.prev = ''; return k === 'regra';
+  }
+  F[partes[0]] = valor; F.prev = '';
+  return ['durModo', 'modo', 'freqOs', 'freqCob'].indexOf(partes[0]) >= 0;
+}
+// ---- validação e fotografia no clique de Salvar
+function errosOrc(){
+  var o = ORC; if(!o) return [];
+  if(o.st === 'carregando') return ['Aguarde: ainda lendo a configuração de recorrência deste orçamento.'];
+  if(o.st === 'erro') return ['Não foi possível ler a configuração de recorrência deste orçamento; use “Tentar de novo” no bloco Tipo de contratação antes de salvar. Nada foi gravado.'];
+  if(o.tipo !== 'recorrente') return [];
+  var r = montar(o.F, valorOrcamento()), e = r.erros.slice();
+  if(!e.length && o.F.prev !== assinatura(o.F)) e.push('Confira a prévia das datas do contrato recorrente (botão “Ver prévia das datas”) antes de salvar.');
+  if(e.length){ o.errosPrev = e.slice(); pintarOrc(); return e.map(function(x){ return 'Contrato recorrente: ' + x; }); }
+  return [];
+}
+function cfgParaSalvar(){
+  var o = ORC; if(!o || o.st === 'indisponivel') return { salvar:false };
+  if(o.tipo === 'recorrente'){ var r = montar(o.F, valorOrcamento()); if(!r.cfg) throw new Error('config'); return { salvar:true, config:r.cfg }; }
+  if(o.had || pendDe(o.orcId)) return { salvar:true, config:null };   // voltou para avulso: limpa a opção da versão (ainda não ativada)
+  return { salvar:false };
+}
+// ---- depois de salvar_orcamento: resolve o id da versão salva e grava a configuração nela (versão nova NÃO herda a antiga sozinha)
+function aposOrcamento(ctx, c, dados, rp, txt, depois){
+  var s = coS(), orcId = obj(dados) && dados.orcamento_id ? String(dados.orcamento_id) : '';
+  if(!idOk(orcId)) throw new Error('orc');
+  s.mensagem = { tipo:'info', texto:'Orçamento salvo. Gravando a configuração de recorrência…' }; _renderProntuarioAtendReal('tudo');
+  _chamarRev3ProntReal(ctx, function(){ return supabaseClient.from('orcamento_versoes').select('id,versao').eq('orcamento_id', orcId).eq('versao', c.versao); }, function(tipo, res){
+    if(!_ctxAcaoProntValido(ctx)) return;
+    var linhas = (tipo === 'resposta' && res && !res.error && Array.isArray(res.data)) ? res.data : null;
+    if(!linhas || linhas.length !== 1 || !idOk(String(linhas[0].id))){ falhaPos(rp, txt, depois, { orcId:orcId, versao:c.versao, versaoId:'' }); return; }
+    var versaoId = String(linhas[0].id);
+    _chamarRev3ProntReal(ctx, function(){ return supabaseClient.rpc('rec143_salvar_config', { p_orcamento_id:orcId, p_versao_id:versaoId, p_config:rp.config }); }, function(t2, r2){
+      if(!_ctxAcaoProntValido(ctx)) return;
+      var ok = t2 === 'resposta' && r2 && !r2.error && obj(r2.data) && r2.data.status === 'ok';
+      if(!ok){ falhaPos(rp, txt, depois, { orcId:orcId, versao:c.versao, versaoId:versaoId, motivo:(t2 === 'resposta' && r2 && r2.error) ? msgErro(r2.error) : (t2 === 'resposta' && r2 && obj(r2.data) ? msgStatus(r2.data) : '') }); return; }
+      delete REC.pend[orcId]; REC.cfg = {};
+      _concluirRev3ProntReal(txt + (rp.config ? ' Contrato recorrente configurado nesta versão.' : ''), 'orcamento');
+      if(depois) depois();
+    });
+  });
+}
+function falhaPos(rp, txt, depois, info){
+  info = info || {};
+  if(info.orcId) REC.pend[info.orcId] = { orcId:info.orcId, versaoId:info.versaoId || '', versao:info.versao, config:rp.config, sk:chaveSessao() };
+  var aviso = ' ATENÇÃO: a configuração de recorrência NÃO foi gravada' + (info.motivo ? ' (' + info.motivo.replace(/\s*Nada foi gravado\.?$/, '') + ')' : '') + '. Reabra o orçamento e use “Gravar a configuração agora” (ou salve de novo). O projeto não poderá ser iniciado antes disso.';
+  _concluirRev3ProntReal(txt + aviso, 'orcamento', 'aviso');
+  if(depois) depois();
+}
+function gravarPend(){
+  var o = ORC; if(!o || !o.orcId || o.busy) return; var pe = pendDe(o.orcId); if(!pe) return;
+  if(!idOk(pe.versaoId)){ o.msg = { tipo:'erro', texto:'Não consegui identificar a versão salva; salve o orçamento de novo.' }; pintarOrc(); return; }
+  o.busy = true; o.msg = { tipo:'info', texto:'Gravando a configuração…' }; pintarOrc(); var tok = o.tok;
+  rpc('rec143_salvar_config', { p_orcamento_id:pe.orcId, p_versao_id:pe.versaoId, p_config:pe.config }).then(function(r){
+    if(!vivoOrc(tok)) return; ORC.busy = false;
+    if(r && !r.error && obj(r.data) && r.data.status === 'ok'){ delete REC.pend[pe.orcId]; REC.cfg = {}; ORC.pendente = false; ORC.had = !!pe.config; ORC.msg = { tipo:'ok', texto:'Configuração de recorrência gravada.' }; }
+    else ORC.msg = { tipo:'erro', texto:(r && r.error) ? msgErro(r.error) : msgStatus(r && r.data) };
+    pintarOrc();
+  }, function(){ if(vivoOrc(tok)){ ORC.busy = false; ORC.msg = { tipo:'erro', texto:'Sem resposta do banco. Tente de novo.' }; pintarOrc(); } });
+}
+function previaOrc(){
+  var o = ORC; if(!o || o.tipo !== 'recorrente') return;
+  var r = montar(o.F, valorOrcamento());
+  o.errosPrev = r.erros.slice(); o.F.prev = ''; o.prevHtml = '';
+  if(!r.erros.length){ o.F.prev = assinatura(o.F); o.prevHtml = previaHtml(r, o.F); }
+  pintarOrc();
+}
+
+// ---------------------------------------------------------------- iniciar projeto
+function erroProjeto(texto){ _encerrarAcaoProntReal('erro', texto, true); }
+function projetoEnviar(ctx, args, rpcAvulso, enviar){
+  var orc = String(args.p_orcamento_id || ''), ver = String(args.p_orcamento_versao_id || '');
+  if(pendDe(orc)){ erroProjeto('A configuração de recorrência deste orçamento não foi gravada. Reabra o orçamento, confira o tipo de contratação e salve. O projeto NÃO foi iniciado.'); return; }
+  if(!idOk(orc) || !idOk(ver)){ erroProjeto('Não foi possível identificar a versão contratada do orçamento. O projeto NÃO foi iniciado.'); return; }
+  _chamarRev3ProntReal(ctx, function(){ return supabaseClient.rpc('rec143_ler_config', { p_orcamento_id:orc, p_versao_id:ver }); }, function(tipo, res){
+    if(!_ctxAcaoProntValido(ctx)) return;
+    if(tipo === 'resposta' && res && res.error && ausente(res.error)){   // módulo não instalado: não existe contrato recorrente a respeitar
+      enviar(function(){ return supabaseClient.rpc(rpcAvulso, args); }); return;
+    }
+    if(tipo === 'resposta' && res && !res.error && obj(res.data) && res.data.status === 'ok'){
+      var cfg = res.data.config;
+      if(cfg === null || obj(cfg)){ enviar(function(){ return supabaseClient.rpc('rec143_iniciar', { p_args:args }); }); return; }
+    }
+    erroProjeto('Não foi possível conferir se este orçamento é um contrato recorrente. O projeto NÃO foi iniciado; tente de novo.');
+  }, (typeof TEMPO_LIMITE_LEITURA_PRONT_MS !== 'undefined') ? TEMPO_LIMITE_LEITURA_PRONT_MS : 15000);
+}
+function resumoProjeto(versao){
+  if(!versao || !idOk(versao.versao_id) || !idOk(versao.orcamento_id)) return null;
+  var k = versao.versao_id, c = REC.cfg[k], d = document.createElement('div'); d.setAttribute('data-pa', 'rec143-prj-tipo'); d.style.cssText = 'font-size:13px;margin:4px 0 8px';
+  if(pendDe(versao.orcamento_id)){ d.className = 'notice yellow'; d.textContent = 'A configuração de recorrência deste orçamento não foi gravada; iniciar o projeto fica bloqueado até regravar (reabra o orçamento).'; return d; }
+  if(!c){
+    REC.cfg[k] = { st:'carregando' };
+    var tok = chaveSessao();
+    rpc('rec143_ler_config', { p_orcamento_id:versao.orcamento_id, p_versao_id:k }).then(function(r){
+      if(chaveSessao() !== tok) return;
+      if(r && r.error) REC.cfg[k] = { st:ausente(r.error) ? 'indisponivel' : 'erro' };
+      else if(r && obj(r.data) && r.data.status === 'ok') REC.cfg[k] = { st:'ok', cfg:obj(r.data.config) };
+      else REC.cfg[k] = { st:'erro' };
+      try { if(coS().painel === 'projeto') _renderProntuarioAtendReal('painel'); } catch(_e){}
+    }, function(){ REC.cfg[k] = { st:'erro' }; try { if(coS().painel === 'projeto') _renderProntuarioAtendReal('painel'); } catch(_e){} });
+    d.className = 'muted'; d.textContent = 'Conferindo o tipo de contratação do orçamento…'; return d;
+  }
+  if(c.st === 'carregando'){ d.className = 'muted'; d.textContent = 'Conferindo o tipo de contratação do orçamento…'; return d; }
+  if(c.st === 'erro'){ d.className = 'notice yellow'; d.textContent = 'Não foi possível conferir se este orçamento é contrato recorrente. Iniciar o projeto vai conferir de novo e só segue com certeza.'; return d; }
+  if(c.st === 'indisponivel'){ d.className = 'muted'; d.textContent = 'Tipo de contratação: serviço avulso.'; return d; }
+  if(c.cfg){ d.className = 'notice blue'; d.textContent = 'Será iniciado como CONTRATO RECORRENTE (nasce o contrato-mãe com a OS original; sem cobranças na mãe). ' + resumoCfg(c.cfg); return d; }
+  d.className = 'muted'; d.textContent = 'Tipo de contratação: serviço avulso.'; return d;
+}
+function argsLead(args, raw, pid){ if(raw && raw.contrato_pai_id && idOk(String(pid))) args.p_projeto_id = String(pid); return args; }
+
+// ---------------------------------------------------------------- Projetos Recorrentes: lista + pacote da mãe
+function limpar(){
+  REC.lista = { st:'idle', itens:[], seq:REC.lista.seq + 1, key:'' }; REC.det = { id:'', st:'idle', d:null, seq:REC.det.seq + 1, msg:null, ad:null, key:'' }; REC.filha = {}; REC.cfg = {};
+  ['rec143Lista', 'rec143Detalhe'].forEach(function(id){ var e = $(id); if(e) e.textContent = ''; }); var c = $('rec143Cont'); if(c) c.textContent = '';
+}
+function carregar(){
+  if(!temSessao()){ limpar(); return; }
+  var L = REC.lista, key = chaveSessao(); if(L.key && L.key !== key) limpar(); L = REC.lista; L.key = key; L.st = 'carregando'; L.seq++; var seq = L.seq;
+  pintarLista();
+  rpc('rec143_listar', {}).then(function(r){
+    if(seq !== REC.lista.seq || chaveSessao() !== key) return;
+    if(r && r.error){ L.st = ausente(r.error) ? 'indisponivel' : 'erro'; L.itens = []; }
+    else if(r && Array.isArray(r.data)){ L.st = 'ok'; L.itens = r.data.filter(function(x){ return obj(x) && idOk(String(x.id)) && typeof x.os === 'string'; }); }
+    else { L.st = 'erro'; L.itens = []; }
+    pintarLista();
+  }, function(){ if(seq === REC.lista.seq){ L.st = 'erro'; L.itens = []; pintarLista(); } });
+}
+function pintarLista(){
+  var L = REC.lista, el = $('rec143Lista'), c = $('rec143Cont'); if(!el) return; var h = '';
+  if(c) c.textContent = L.st === 'ok' ? (L.itens.length + ' contrato' + (L.itens.length === 1 ? '' : 's')) : '';
+  if(L.st === 'carregando' || L.st === 'idle') h = '<div class="muted" style="font-size:13px" data-pa="rec143-lista-carregando">Lendo os contratos recorrentes…</div>';
+  else if(L.st === 'erro') h = '<div class="notice yellow" style="font-size:13px;padding:8px 10px" data-pa="rec143-lista-erro">Não foi possível ler os contratos recorrentes agora. Toque em ↻ Atualizar.</div>';
+  else if(L.st === 'indisponivel') h = '<div class="notice" style="font-size:13px;padding:8px 10px" data-pa="rec143-lista-indisp">O módulo de contratos recorrentes ainda não está instalado neste banco.</div>';
+  else if(!L.itens.length) h = '<div class="muted" style="font-size:13px" data-pa="rec143-lista-vazia">Nenhum contrato recorrente iniciado.</div>';
+  else {
+    h = '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-tabela"><thead><tr><th>OS</th><th>Cliente</th><th>Título</th><th>Vigência</th><th>OS / cobrança</th><th>Próxima OS</th><th>Situação</th><th></th></tr></thead><tbody>';
+    L.itens.forEach(function(x){
+      h += '<tr data-r143="abrir" data-id="' + esc(x.id) + '" data-pa="rec143-lin-' + esc(x.os) + '"><td><b>' + esc(x.os) + '</b></td><td>' + esc(x.cliente || '—') + '</td><td>' + esc(x.titulo || '—') + '</td>'
+        + '<td>' + dataBR(x.inicio) + ' a ' + (x.fim ? dataBR(x.fim) : 'indefinido') + '</td><td>' + esc(x.frequencia_os === 'semanal' ? 'Semanal' : 'Mensal') + ' / ' + esc(x.frequencia_cobranca === 'semanal' ? 'semanal' : 'mensal') + '</td>'
+        + '<td>' + (x.proxima_os ? dataBR(x.proxima_os) : '—') + '</td><td>' + (x.ativa === false ? 'Encerrado' : 'Ativo') + '</td><td><button type="button" class="btn btn2 rec143-btn" data-r143="abrir" data-id="' + esc(x.id) + '">Abrir</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  el.innerHTML = h;
+}
+function abrir(id){
+  if(!idOk(id)) return; var D = REC.det, key = chaveSessao();
+  D.id = id; D.st = 'carregando'; D.d = null; D.msg = null; D.key = key; D.seq++; D.ad = { item:'', qtd:'', motivo:'', etapa:0, busy:false }; var seq = D.seq;
+  pintarDet();
+  var e = $('rec143Detalhe'); if(e && typeof e.scrollIntoView === 'function') setTimeout(function(){ try { e.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(_e){} }, 50);
+  lerDet(id, seq, key, false);
+}
+function lerDet(id, seq, key, silencioso){
+  rpc('rec143_detalhe', { p_projeto_id:id }).then(function(r){
+    if(seq !== REC.det.seq || chaveSessao() !== key) return; var D = REC.det;
+    if(r && r.error){ D.st = ausente(r.error) ? 'indisponivel' : 'erro'; if(!silencioso) D.d = null; }
+    else if(r && r.data === null){ D.st = 'avulso'; D.d = null; }
+    else if(r && obj(r.data) && obj(r.data.mae)){ D.st = 'ok'; D.d = r.data; }
+    else { D.st = 'erro'; if(!silencioso) D.d = null; }
+    pintarDet();
+  }, function(){ if(seq === REC.det.seq){ if(!silencioso){ REC.det.st = 'erro'; REC.det.d = null; } pintarDet(); } });
+}
+function fecharDet(){ var D = REC.det; D.seq++; D.id = ''; D.st = 'idle'; D.d = null; D.ad = null; var e = $('rec143Detalhe'); if(e) e.textContent = ''; }
+function tabelaItens(itens, extras){
+  var h = '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-itens"><thead><tr><th>Item</th><th>Regra</th><th class="rec143-num">Padrão</th><th class="rec143-num">Contratado</th><th class="rec143-num">Em andamento</th><th class="rec143-num">Utilizado</th><th class="rec143-num">Disponível</th>' + (extras ? '<th class="rec143-num">Extras</th>' : '') + '</tr></thead><tbody>';
+  itens.forEach(function(i){
+    h += '<tr><td><b>' + esc(i.nome) + '</b><div class="muted" style="font-size:11px">' + esc(i.fase === 'producao' ? 'Produção' : 'Edição') + ' · ' + esc(i.unidade || '') + '</div></td>'
+      + '<td>' + esc(i.regra === 'contrato' ? 'Total do contrato' : 'Por período') + (i.acumula ? ' <span class="rec143-selo">acumula</span>' : '') + '</td>'
+      + '<td class="rec143-num">' + esc(i.padrao == null ? '—' : i.padrao) + '</td><td class="rec143-num">' + esc(i.contratado == null ? '—' : i.contratado) + '</td><td class="rec143-num">' + esc(i.reservado == null ? '—' : i.reservado) + '</td>'
+      + '<td class="rec143-num">' + esc(i.utilizado == null ? '—' : i.utilizado) + '</td><td class="rec143-num"><b>' + esc(i.disponivel == null ? '—' : i.disponivel) + '</b></td>' + (extras ? '<td class="rec143-num">' + esc(extras[i.id] || 0) + '</td>' : '') + '</tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function btnFin(os, projId){
+  var pode = false; try { pode = typeof vgBotaoNav === 'function' && !!vgBotaoNav('financeiro'); } catch(_e){}
+  return pode && idOk(String(projId)) ? '<button type="button" class="btn btn2 rec143-btn" data-r143="fin" data-id="' + esc(projId) + '" data-os="' + esc(os) + '">Financeiro</button>' : '';
+}
+function pintarDet(){
+  var D = REC.det, el = $('rec143Detalhe'); if(!el) return; if(!D.id || D.st === 'idle'){ el.textContent = ''; return; }
+  var h = '<div class="rec143-pain" data-pa="rec143-detalhe" id="rec143Pain">';
+  if(D.st === 'carregando') h += '<div class="muted" style="font-size:13px">Lendo o pacote…</div>';
+  else if(D.st === 'erro') h += '<div class="notice yellow" style="font-size:13px;padding:8px 10px">Não foi possível ler este contrato agora. <button type="button" class="btn btn2 rec143-btn" data-r143="abrir" data-id="' + esc(D.id) + '">Tentar de novo</button></div>';
+  else if(D.st === 'indisponivel') h += '<div class="notice" style="font-size:13px;padding:8px 10px">O módulo de contratos recorrentes ainda não está instalado neste banco.</div>';
+  else if(D.st === 'avulso') h += '<div class="notice" style="font-size:13px;padding:8px 10px">Este projeto não é um contrato recorrente.</div>';
+  else h += htmlMae(D.d, D);
+  h += '<div class="rec143-btns"><button type="button" class="btn btn2 rec143-btn" data-r143="det-fechar">✕ Fechar</button></div></div>';
+  el.innerHTML = h;
+}
+function htmlMae(d, D){
+  var m = d.mae, itens = arr(d.itens), filhas = arr(d.filhas), cobs = arr(d.cobrancas), movs = arr(d.movimentos), hist = arr(d.historico), h = '';
+  h += '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><div class="muted" style="font-size:12px;font-weight:700">' + esc(m.os) + ' · contrato recorrente ' + (m.ativa === false ? '(encerrado)' : '(ativo)') + '</div>'
+    + '<h3 style="margin:2px 0 0;font-size:18px">' + esc(m.cliente || m.titulo || '') + '</h3><div class="muted" style="font-size:13px">' + esc(m.titulo || '') + '</div></div>'
+    + '<button type="button" class="btn btn2 rec143-btn" data-r143="prontuario" data-id="' + esc(m.id) + '">Prontuário</button></div>';
+  h += '<div style="font-size:13px;margin-top:8px">Vigência ' + dataBR(m.inicio) + ' a ' + (m.fim ? dataBR(m.fim) : 'sem data final') + ' · OS ' + (m.frequencia_os === 'semanal' ? 'semanais' : 'mensais') + ' · cobrança ' + (m.frequencia_cobranca === 'semanal' ? 'semanal' : 'mensal')
+    + ' · ' + (m.modo_cobranca === 'total' ? 'valor total ' + brl(m.valor) : m.modo_cobranca === 'fixo' ? 'valor fixo ' + brl(m.valor) + ' por período' : 'cobrança variável' + (m.valor != null ? ' (base ' + brl(m.valor) + ')' : '')) + '</div>';
+  if(D.msg) h += '<div class="notice' + (D.msg.tipo === 'erro' ? ' red' : D.msg.tipo === 'ok' ? ' blue' : ' yellow') + '" style="font-size:13px;padding:8px 10px;margin-top:8px" role="status" data-pa="rec143-det-msg">' + esc(D.msg.texto) + '</div>';
+  h += '<div class="rec143-sub">Pacote</div>' + (itens.length ? tabelaItens(itens, null) : '<div class="muted" style="font-size:13px">Sem itens no pacote.</div>');
+  if(d.pode_editar === true && itens.length){
+    var A = D.ad || (D.ad = { item:'', qtd:'', motivo:'', etapa:0, busy:false }), dis = A.busy ? ' disabled' : '';
+    h += '<div class="rec143-sub">Aditivo ao pacote</div><div class="rec143-g" data-pa="rec143-aditivo">'
+      + campo('Item', selHtml('det:ad:item', A.item, [['', '— escolha —']].concat(itens.map(function(i){ return [i.id, i.nome]; })), dis + (A.etapa ? ' disabled' : '')))
+      + campo('Quantidade a acrescentar', inHtml('det:ad:qtd', A.qtd, 'number', dis + (A.etapa ? ' disabled' : ''), ' min="1" step="1"'))
+      + campo('Justificativa *', inHtml('det:ad:motivo', A.motivo, 'text', dis + (A.etapa ? ' disabled' : ''), ' maxlength="' + LIM.motivo + '"')) + '</div>';
+    if(A.etapa === 1){
+      var it = itens.filter(function(x){ return String(x.id) === String(A.item); })[0];
+      h += '<div class="notice yellow" style="font-size:13px;padding:8px 10px;margin-top:8px" data-pa="rec143-aditivo-conf">Confirmar aditivo de <b>+' + esc(A.qtd) + '</b> em <b>' + esc(it ? it.nome : '') + '</b>? Justificativa: ' + esc(A.motivo) + '. O pacote original é preservado e o aditivo fica registrado na trilha.</div>'
+        + '<div class="rec143-btns"><button type="button" class="btn rec143-btn" data-r143="ad-confirmar"' + dis + '>' + (A.busy ? 'Registrando…' : 'Confirmar aditivo') + '</button><button type="button" class="btn btn2 rec143-btn" data-r143="ad-voltar"' + dis + '>Voltar</button></div>';
+    } else h += '<div class="rec143-btns"><button type="button" class="btn rec143-btn" data-r143="ad-revisar">Registrar aditivo…</button></div>';
+  }
+  h += '<div class="rec143-sub">Ciclos de OS — ' + filhas.length + '</div>';
+  if(!filhas.length) h += '<div class="muted" style="font-size:13px">Nenhum ciclo gerado ainda.</div>';
+  else {
+    h += '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-filhas"><thead><tr><th>Ciclo</th><th>OS</th><th>Período</th><th></th></tr></thead><tbody>';
+    filhas.forEach(function(f){ h += '<tr><td>' + esc(f.numero) + (f.total != null ? ' de ' + esc(f.total) : '') + '</td><td><b>' + esc(f.os) + '</b></td><td>' + dataBR(f.periodo_inicio) + ' a ' + dataBR(f.periodo_fim) + '</td>'
+      + '<td><button type="button" class="btn btn2 rec143-btn" data-r143="prontuario" data-id="' + esc(f.id) + '">Abrir projeto</button></td></tr>'; });
+    h += '</tbody></table></div>';
+  }
+  h += '<div class="rec143-sub">Cobranças — ' + cobs.length + '</div>';
+  if(!cobs.length) h += '<div class="muted" style="font-size:13px">' + (m.modo_cobranca === 'variavel' ? 'Cobrança variável: cada período só vira cobrança depois da confirmação.' : 'Nenhuma cobrança gerada ainda.') + '</div>';
+  else {
+    h += '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-cobrancas"><thead><tr><th>Data</th><th>OS</th><th class="rec143-num">Valor</th><th>Situação</th><th class="rec143-num">Recebido</th><th></th></tr></thead><tbody>';
+    cobs.forEach(function(c){ h += '<tr><td>' + dataBR(c.data) + '</td><td>' + esc(c.os || '—') + '</td><td class="rec143-num">' + brl(c.valor) + '</td><td>' + esc(c.status || '—') + '</td><td class="rec143-num">' + brl(c.recebido) + '</td><td>' + btnFin(c.os, c.projeto_id) + '</td></tr>'; });
+    h += '</tbody></table></div>';
+  }
+  if(movs.length){
+    h += '<div class="rec143-sub">Demandas do pacote — ' + movs.length + '</div><div class="rec143-scroll"><table class="rec143-tab"><thead><tr><th>OS</th><th>Item</th><th>Demanda</th><th class="rec143-num">Qtd</th><th>Situação</th></tr></thead><tbody>';
+    movs.forEach(function(x){ h += '<tr><td>' + esc(x.os || '—') + '</td><td>' + esc(x.nome || '') + '</td><td>' + esc(x.titulo || '') + '</td><td class="rec143-num">' + esc(x.quantidade) + '</td><td>' + esc(x.status || '') + '</td></tr>'; });
+    h += '</tbody></table></div>';
+  }
+  h += '<div class="rec143-sub">Trilha</div>';
+  if(!hist.length) h += '<div class="muted" style="font-size:13px">Sem registros.</div>';
+  else h += '<ul style="margin:0;padding-left:18px;font-size:13px;max-height:220px;overflow-y:auto" data-pa="rec143-trilha">' + hist.map(function(x){ return '<li>' + esc(x.descricao || '') + ' <span class="muted">— ' + esc(dataHoraBR(x.criado_em)) + '</span></li>'; }).join('') + '</ul>';
+  return h;
+}
+function revisarAd(){
+  var D = REC.det, A = D.ad, d = D.d; if(!A || !d || A.busy) return; var itens = arr(d.itens), q = inteiro(A.qtd), mot = String(A.motivo || '').trim();
+  var ok = itens.some(function(i){ return String(i.id) === String(A.item); });
+  if(!ok) D.msg = { tipo:'erro', texto:'Escolha o item do aditivo.' };
+  else if(!(q >= 1 && q <= LIM.qtdMax)) D.msg = { tipo:'erro', texto:'Quantidade: número inteiro de 1 a ' + LIM.qtdMax + '.' };
+  else if(mot.length < 5) D.msg = { tipo:'erro', texto:'Escreva a justificativa do aditivo (mínimo de 5 caracteres).' };
+  else { D.msg = null; A.etapa = 1; A.motivo = mot; A.chave = ''; }
+  pintarDet();
+}
+function confirmarAd(){
+  var D = REC.det, A = D.ad, d = D.d; if(!A || !d || A.busy || A.etapa !== 1) return; var seq = D.seq, key = chaveSessao(), id = D.id;
+  A.busy = true; D.msg = { tipo:'info', texto:'Registrando o aditivo…' }; pintarDet();
+  rpc('rec143_aditivo', { p_mae_id:String(d.mae.id), p_item_id:String(A.item), p_quantidade:inteiro(A.qtd), p_motivo:A.motivo }).then(function(r){
+    if(seq !== REC.det.seq || chaveSessao() !== key) return; A.busy = false;
+    if(r && !r.error && obj(r.data) && r.data.status === 'ok'){ D.msg = { tipo:'ok', texto:'Aditivo registrado.' }; D.ad = { item:'', qtd:'', motivo:'', etapa:0, busy:false }; carregar(); lerDet(id, seq, key, true); }
+    else { D.msg = { tipo:'erro', texto:(r && r.error) ? msgErro(r.error) : msgStatus(r && r.data) }; A.etapa = 1; }
+    pintarDet();
+  }, function(){   // sem resposta: o banco pode ter gravado; não repete sozinho (não há chave de repetição neste contrato) — relê a trilha
+    if(seq !== REC.det.seq) return; A.busy = false; A.etapa = 0; D.msg = { tipo:'aviso', texto:'Sem resposta do banco. Confira a trilha abaixo antes de registrar de novo: o aditivo pode ter sido gravado.' }; pintarDet(); lerDet(id, seq, key, true);
+  });
+}
+function irProntuario(id){ if(idOk(id)) voAbrirProjeto(id); }
+function irFin(os, id){ try { if(typeof foIrReceber === 'function') foIrReceber(String(os), { id:String(id) }); } catch(_e){} }
+function abrirPacote(id){ var nav = $('rec143Nav'); if(nav) show('recorrentes143', nav); abrir(id); }
+
+// ---------------------------------------------------------------- painel da FILHA (dentro do prontuário de Projetos Ativos)
+function catSit(st){
+  var t = String(st || '').toLowerCase(); try { t = t.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch(_e){}
+  if(/cancel/.test(t)) return 'cancelada'; if(/conclu|utiliz|entreg/.test(t)) return 'concluida';
+  if(/extra/.test(t)) return /aprov|autoriz/.test(t) ? 'extra_ok' : 'extra';
+  if(/reserv|proposta|andamento|aberta|pendente|padrao/.test(t)) return 'ativa';
+  return 'outra';
+}
+function estF(id){ return REC.filha[id] || (REC.filha[id] = { st:'idle', d:null, t:0, seq:0, msg:null, form:{ item:'', titulo:'', qtd:'1', acao:'reservar', chk:'' }, chk:{ st:'idle', lista:[] }, conf:'', busy:false, chaves:{} }); }
+function filhaApos(l, cont){
+  if(!l || !cont) return; var antigo = cont.querySelector('[data-rec143-projeto]'); if(antigo) antigo.remove();
+  if(!l.paiId && !l.ehPai) return;
+  var box = document.createElement('div'); box.dataset.rec143Projeto = l.id; box.setAttribute('data-pa', 'rec143-filha'); box.className = 'rec143-pain'; box.style.marginTop = '0'; box.style.marginBottom = '16px';
+  var alvo = cont.querySelector(':scope > div[style*="margin-bottom:24px"]'); if(alvo) cont.insertBefore(box, alvo); else cont.appendChild(box);
+  if(l.ehPai && !l.paiId){ box.innerHTML = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px"><span>Contrato recorrente (mãe).</span><button type="button" class="btn btn2 rec143-btn" data-r143="pacote" data-id="' + esc(l.id) + '">Abrir pacote</button></div>'; return; }
+  var F = estF(l.id), velho = !F.t || (Date.now() - F.t) > 8000;
+  if(F.st === 'idle' || (velho && !F.busy)) lerFilha(l.id, F.st === 'idle');
+  box.innerHTML = htmlFilha(l, F);
+}
+function lerFilha(id, primeira){
+  var F = estF(id), seq = ++F.seq, key = chaveSessao(); F.t = Date.now(); if(primeira) F.st = 'carregando';
+  rpc('rec143_detalhe', { p_projeto_id:id }).then(function(r){
+    if(seq !== F.seq || chaveSessao() !== key) return;
+    if(r && r.error){ F.st = ausente(r.error) ? 'indisponivel' : 'erro'; }
+    else if(r && r.data === null){ F.st = 'avulso'; F.d = null; }
+    else if(r && obj(r.data) && obj(r.data.filha) && obj(r.data.mae)){ F.st = 'ok'; F.d = r.data; }
+    else { F.st = 'erro'; }
+    repintarFilha(id);
+  }, function(){ if(seq === F.seq){ F.st = F.d ? 'ok' : 'erro'; repintarFilha(id); } });
+}
+function repintarFilha(id){
+  var l = idOk(id) && pjAcha(id);
+  if(!l) return;
+  document.querySelectorAll('[data-rec143-projeto="' + id + '"]').forEach(function(box){
+    box.innerHTML = htmlFilha(l, estF(id));
+  });
+}
+function competencia(d){
+  var f = d.filha, m = d.mae, rot = m && m.frequencia_os === 'semanal' ? 'Semana' : 'Mês';
+  return f && f.numero != null ? rot + ' ' + f.numero + (f.total != null ? ' de ' + f.total : '') : 'Ciclo';
+}
+function htmlFilha(l, F){
+  var h = '<div style="font-weight:700;font-size:14px;margin-bottom:6px">🔁 Contrato recorrente</div>';
+  if(F.st === 'carregando' || F.st === 'idle') return h + '<div class="muted" style="font-size:13px">Lendo o vínculo e o saldo do pacote…</div>';
+  if(F.st === 'erro') return h + '<div class="notice yellow" style="font-size:13px;padding:8px 10px">Não foi possível ler o pacote deste ciclo agora. <button type="button" class="btn btn2 rec143-btn" data-r143="filha-reler" data-id="' + esc(l.id) + '">Tentar de novo</button></div>';
+  if(F.st === 'indisponivel') return h + '<div class="muted" style="font-size:13px">O módulo de contratos recorrentes ainda não está instalado neste banco.</div>';
+  if(F.st === 'avulso' || !F.d) return h + '<div class="muted" style="font-size:13px">Este projeto não é um ciclo de contrato recorrente.</div>';
+  var d = F.d, f = d.filha, m = d.mae, itens = arr(d.itens), cobs = arr(d.cobrancas).filter(function(c){ return String(c.projeto_id) === String(l.id); }), movs = arr(d.movimentos).filter(function(x){ return String(x.projeto_id) === String(l.id); });
+  var pode = d.pode_operar === true, extras = {};
+  movs.forEach(function(x){ var c = catSit(x.status); if(c === 'extra' || c === 'extra_ok') extras[x.item_id] = (extras[x.item_id] || 0) + (Number(x.quantidade) || 0); });
+  h = '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><div style="font-weight:700;font-size:14px">🔁 Contrato recorrente · <span data-pa="rec143-competencia">' + esc(competencia(d)) + '</span></div>'
+    + '<button type="button" class="btn btn2 rec143-btn" data-r143="pacote" data-id="' + esc(m.id) + '">Abrir pacote</button></div>';
+  h += '<div class="muted" style="font-size:13px">Contrato <b>' + esc(m.os) + '</b> · ' + esc(m.cliente || m.titulo || '') + (f ? ' · período ' + dataBR(f.periodo_inicio) + ' a ' + dataBR(f.periodo_fim) : '') + '</div>';
+  if(F.msg) h += '<div class="notice' + (F.msg.tipo === 'erro' ? ' red' : F.msg.tipo === 'ok' ? ' blue' : ' yellow') + '" style="font-size:13px;padding:8px 10px;margin-top:8px" role="status" data-pa="rec143-filha-msg">' + esc(F.msg.texto) + '</div>';
+  h += '<div class="rec143-sub">Saldo do pacote</div>' + (itens.length ? tabelaItens(itens, extras) : '<div class="muted" style="font-size:13px">Sem itens no pacote.</div>');
+  h += '<div class="rec143-sub">Demandas deste ciclo — ' + movs.length + '</div>';
+  if(!movs.length) h += '<div class="muted" style="font-size:13px">Nenhuma demanda do pacote neste ciclo.</div>';
+  else {
+    h += '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-demandas"><thead><tr><th>Demanda</th><th>Item</th><th class="rec143-num">Qtd</th><th>Situação</th><th></th></tr></thead><tbody>';
+    movs.forEach(function(x){
+      var c = x.tipo === 'extra' && !['cancelada','concluida'].includes(x.status) ? (x.extra_aprovado ? 'extra_ok' : 'extra') : catSit(x.status), acs = [];
+      if(pode && idOk(String(x.id))){
+        if(c === 'ativa') acs = (x.status === 'proposta' ? [['reservar', 'Reservar']] : []).concat([['concluir', 'Concluir'], ['cancelar', 'Cancelar']]); else if(c === 'concluida') acs = [['reabrir', 'Reabrir']];
+        else if(c === 'extra') acs = [['aprovar_extra', 'Aprovar extra'], ['cancelar', 'Cancelar']]; else if(c === 'extra_ok') acs = [['concluir', 'Concluir'], ['cancelar', 'Cancelar']];
+      }
+      var bt = acs.map(function(a){
+        var chave = x.id + '|' + a[0], confirmando = F.conf === chave, ocupado = F.busy ? ' disabled' : '';
+        return confirmando ? '<button type="button" class="btn rec143-btn" data-r143="dem-ok" data-dem="' + esc(x.id) + '" data-acao="' + esc(a[0]) + '"' + ocupado + '>Confirmar ' + esc(a[1].toLowerCase()) + '</button> <button type="button" class="btn btn2 rec143-btn" data-r143="dem-nao"' + ocupado + '>Voltar</button>'
+          : '<button type="button" class="btn btn2 rec143-btn" data-r143="dem-pedir" data-dem="' + esc(x.id) + '" data-acao="' + esc(a[0]) + '"' + ocupado + '>' + esc(a[1]) + '</button>';
+      }).join(' ');
+      h += '<tr><td>' + esc(x.titulo || '') + '</td><td>' + esc(x.nome || '') + '</td><td class="rec143-num">' + esc(x.quantidade) + '</td><td>' + esc(x.status || '') + '</td><td>' + bt + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  if(pode && itens.length) h += formDemanda(l, F, itens);
+  else if(!pode) h += '<div class="muted" style="font-size:12px;margin-top:8px">Somente consulta.</div>';
+  if(cobs.length){
+    h += '<div class="rec143-sub">Cobranças deste ciclo</div><div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-filha-cobrancas"><tbody>'
+      + cobs.map(function(c){ return '<tr><td>' + dataBR(c.data) + '</td><td class="rec143-num">' + brl(c.valor) + '</td><td>' + esc(c.status || '—') + '</td><td class="rec143-num">' + brl(c.recebido) + '</td><td>' + btnFin(l.os, l.id) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    if(m.modo_cobranca !== 'total') h += cobVariavel(cobs, F);
+  }
+  return h;
+}
+function cobVariavel(cobs, F){
+  var h = '', pend = cobs.filter(function(c){ return c && idOk(String(c.id)) && c.ajustavel; });
+  if(!pend.length) return '';
+  var c = pend[0], dis = F.busy ? ' disabled' : '', cf = F.cobConf || { id:'', valor:'', motivo:'', etapa:0 };
+  if(cf.id !== c.id) cf = F.cobConf = { id:c.id, valor:String(c.valor_base == null ? c.valor : c.valor_base).replace('.', ','), motivo:'', etapa:0 };
+  h += '<div class="rec143-sub">Definir ou ajustar valor da cobrança</div><div class="rec143-g" data-pa="rec143-cob-variavel">'
+    + campo('Valor do período (R$)', inHtml('fil:cob:valor', cf.valor, 'text', dis + (cf.etapa ? ' disabled' : ''), ' inputmode="decimal"')) + campo('Motivo / observação *', inHtml('fil:cob:motivo', cf.motivo, 'text', dis + (cf.etapa ? ' disabled' : ''), ' maxlength="' + LIM.motivo + '"')) + '</div>';
+  if(cf.etapa === 1) h += '<div class="notice yellow" style="font-size:13px;padding:8px 10px;margin-top:8px">Confirmar a cobrança de <b>' + brl(num(cf.valor)) + '</b> para este período? Isso cria a cobrança; o recebimento continua sendo registrado no Financeiro.</div>'
+    + '<div class="rec143-btns"><button type="button" class="btn rec143-btn" data-r143="cob-ok"' + dis + '>Confirmar cobrança</button><button type="button" class="btn btn2 rec143-btn" data-r143="cob-voltar"' + dis + '>Voltar</button></div>';
+  else h += '<div class="rec143-btns"><button type="button" class="btn rec143-btn" data-r143="cob-rever"' + dis + '>Confirmar cobrança…</button></div>';
+  return h;
+}
+function formDemanda(l, F, itens){
+  var f = F.form, dis = F.busy ? ' disabled' : '', it = itens.filter(function(i){ return String(i.id) === String(f.item); })[0];
+  var h = '<div class="rec143-sub">Nova demanda do pacote</div><div class="rec143-g" data-pa="rec143-nova-demanda">'
+    + campo('Item', selHtml('fil:item', f.item, [['', '— escolha —']].concat(itens.map(function(i){ return [i.id, i.nome + (i.disponivel != null ? ' (disp. ' + i.disponivel + ')' : '')]; })), dis))
+    + campo('Título *', inHtml('fil:titulo', f.titulo, 'text', dis, ' maxlength="' + LIM.titulo + '"'))
+    + campo('Quantidade', inHtml('fil:qtd', f.qtd, 'number', dis, ' min="1" step="1"'))
+    + campo('Tipo', selHtml('fil:acao', f.acao, [['reservar', 'Dentro do pacote (reserva saldo)'], ['extra', 'Extra (fora do pacote; não desconta)']], dis)) + '</div>';
+  if(f.acao === 'reservar'){
+    var ops = [['', '— não vincular —']]; if(F.chk.st === 'carregando') ops = [['', 'Carregando checklist…']];
+    arr(F.chk.lista).filter(function(c){ return c.concluido !== true && (!it || !it.fase || c.fase === it.fase); }).forEach(function(c){ ops.push([c.id, c.titulo]); });
+    h += '<div class="rec143-g" style="margin-top:6px">' + campo('Vincular a um item da checklist desta OS (opcional)', selHtml('fil:chk', f.chk, ops, dis)) + '</div>'
+      + '<div class="muted" style="font-size:11px">Vinculado: concluir/reabrir a demanda ou o item da checklist mantém os dois em sincronia (feito pelo banco, na mesma transação).</div>';
+  }
+  return h + '<div class="rec143-btns"><button type="button" class="btn rec143-btn" data-r143="dem-nova"' + dis + '>' + (F.busy ? 'Registrando…' : 'Registrar demanda') + '</button></div>';
+}
+function carregarChk(id){
+  var F = estF(id); if(F.chk.st === 'carregando' || F.chk.st === 'ok') return; F.chk.st = 'carregando'; var key = chaveSessao();
+  crComTempo(supabaseClient.from('checklist_itens').select('id,titulo,fase,concluido').eq('projeto_id', id).order('ordem', { ascending:true }).limit(200)).then(function(r){
+    if(chaveSessao() !== key) return;
+    F.chk.lista = (r && !r.error && Array.isArray(r.data)) ? r.data.filter(function(c){ return obj(c) && idOk(String(c.id)) && typeof c.titulo === 'string'; }) : []; F.chk.st = (r && !r.error) ? 'ok' : 'erro'; repintarFilha(id);
+  }, function(){ F.chk.st = 'erro'; repintarFilha(id); });
+}
+function fimDemanda(id, F, texto, tipo, ok){
+  F.busy = false; F.msg = { tipo:tipo, texto:texto }; F.conf = '';
+  if(ok){ F.chaves = {}; F.t = 0; F.form.titulo = ''; F.form.qtd = '1'; F.form.chk = ''; lerFilha(id, false); try { if(typeof pjAbrir === 'function' && estadoPJ.abertoId === id) pjAbrir(id, { semRolar:true, silencioso:true, manterMsg:true }); } catch(_e){} }
+  repintarFilha(id);
+}
+function chamarDemanda(id, F, args, chaveRef, textoOk){
+  if(F.busy) return; var d = F.d; if(!d || d.pode_operar !== true) return;
+  var chave = F.chaves[chaveRef] || (F.chaves[chaveRef] = uuid()); if(!chave){ F.msg = { tipo:'erro', texto:'Não foi possível gerar a chave desta operação. Nada foi gravado.' }; repintarFilha(id); return; }
+  args.p_chave = chave; F.busy = true; F.msg = { tipo:'info', texto:'Registrando…' }; repintarFilha(id); var key = chaveSessao();
+  rpc('rec143_demanda', args).then(function(r){
+    if(chaveSessao() !== key) return;
+    if(r && !r.error && obj(r.data) && ['ok','repetido'].includes(r.data.status)) fimDemanda(id, F, textoOk, 'ok', true);
+    else fimDemanda(id, F, (r && r.error) ? msgErro(r.error) : msgStatus(r && r.data), 'erro', false);
+  }, function(){ fimDemanda(id, F, 'Sem resposta do banco. Ao repetir, a MESMA chave é usada (não duplica); confira o ciclo antes.', 'aviso', false); });
+}
+function novaDemanda(id){
+  var F = estF(id), f = F.form, d = F.d; if(!d || F.busy) return; var itens = arr(d.itens), it = itens.filter(function(i){ return String(i.id) === String(f.item); })[0], q = inteiro(f.qtd), t = String(f.titulo || '').trim();
+  var erro = !it ? 'Escolha o item.' : !t ? 'Escreva o título da demanda.' : t.length > LIM.titulo ? 'Título com no máximo ' + LIM.titulo + ' caracteres.' : !(q >= 1 && q <= LIM.qtdMax) ? 'Quantidade: número inteiro de 1 a ' + LIM.qtdMax + '.' : '';
+  if(!erro && f.acao === 'reservar' && it.disponivel != null && q > Number(it.disponivel)) erro = 'A quantidade passa do saldo disponível (' + it.disponivel + '). Reduza ou registre como extra.';
+  if(erro){ F.msg = { tipo:'erro', texto:erro }; repintarFilha(id); return; }
+  var ref = ['nova', f.acao, f.item, t, q, f.chk].join('|');
+  chamarDemanda(id, F, { p_projeto_id:id, p_item_id:String(f.item), p_titulo:t, p_quantidade:q, p_acao:f.acao === 'extra' ? 'extra' : 'reservar', p_demanda_id:(f.acao === 'reservar' && idOk(f.chk)) ? f.chk : null },
+    ref, f.acao === 'extra' ? 'Extra registrado (não desconta do contrato).' : 'Demanda reservada no pacote.');
+}
+function acaoDemanda(id, dem, acao){
+  var F = estF(id), d = F.d; if(!d) return; var x = arr(d.movimentos).filter(function(m){ return String(m.id) === String(dem); })[0]; if(!x || ['reservar', 'concluir', 'cancelar', 'reabrir', 'aprovar_extra'].indexOf(acao) < 0) return;
+  chamarDemanda(id, F, { p_projeto_id:id, p_item_id:String(x.item_id), p_titulo:String(x.titulo || ''), p_quantidade:Number(x.quantidade) || 1, p_acao:acao, p_demanda_id:String(dem) }, acao + '|' + dem,
+    { reservar:'Demanda reservada.', concluir:'Demanda concluída.', cancelar:'Demanda cancelada; o saldo foi liberado.', reabrir:'Demanda reaberta.', aprovar_extra:'Extra aprovado.' }[acao]);
+}
+function cobVar(id, passo){
+  var F = estF(id), cf = F.cobConf, d = F.d; if(!cf || !d || F.busy) return;
+  if(passo === 'voltar'){ cf.etapa = 0; repintarFilha(id); return; }
+  var v = num(cf.valor), mot = String(cf.motivo || '').trim();
+  if(passo === 'rever'){
+    if(!(v >= 0) || !isFinite(v)) F.msg = { tipo:'erro', texto:'Informe o valor do período.' }; else if(mot.length < 3) F.msg = { tipo:'erro', texto:'Escreva o motivo/observação.' }; else { F.msg = null; cf.etapa = 1; }
+    repintarFilha(id); return;
+  }
+  if(cf.etapa !== 1) return; F.busy = true; F.msg = { tipo:'info', texto:'Confirmando a cobrança…' }; repintarFilha(id); var key = chaveSessao();
+  rpc('rec143_cobranca_confirmar', { p_cobranca_id:String(cf.id), p_valor:round2(v), p_motivo:mot }).then(function(r){
+    if(chaveSessao() !== key) return;
+    if(r && !r.error && obj(r.data) && r.data.status === 'ok'){ F.cobConf = null; fimDemanda(id, F, 'Cobrança confirmada. O recebimento continua sendo registrado no Financeiro.', 'ok', true); }
+    else { F.cobConf.etapa = 1; fimDemanda(id, F, (r && r.error) ? msgErro(r.error) : msgStatus(r && r.data), 'erro', false); }
+  }, function(){ fimDemanda(id, F, 'Sem resposta do banco. Confira as cobranças deste ciclo antes de repetir.', 'aviso', false); });
+}
+
+// ---------------------------------------------------------------- eventos (delegação; nenhum onclick inline)
+function aoCampo(ev, mudou){
+  var el = ev.target, f = el && el.getAttribute ? el.getAttribute('data-f') : null; if(!f) return;
+  var p = f.split(':'), v = el.type === 'checkbox' ? el.checked : el.value;
+  if(p[0] === 'orc'){ if(!ORC) return; var est = setarOrc(p.slice(1), v, el); if(mudou && (est || p[1] === 'tipo' || (p[1] === 'it' && p[3] === 'regra'))) pintarOrc(); else leveOrc(); return; }
+  if(p[0] === 'det'){ var D = REC.det; if(!D.ad) return; D.ad[p[2]] = v; return; }
+  if(p[0] === 'fil'){
+    var cont = el.closest('[data-rec143-projeto]'), id = cont && cont.dataset.rec143Projeto; if(!cont || !idOk(id)) return; var F = estF(id);
+    if(p[1] === 'cob'){ if(F.cobConf) F.cobConf[p[2]] = v; return; }
+    F.form[p[1]] = v;
+    if(mudou && (p[1] === 'acao' || p[1] === 'item')){ if(F.form.acao === 'reservar') carregarChk(id); repintarFilha(id); }
+  }
+}
+function aoClick(ev){
+  var t = ev.target && ev.target.closest ? ev.target.closest('[data-r143]') : null; if(!t || t.disabled) return;
+  var a = t.getAttribute('data-r143'), id = t.getAttribute('data-id') || '';
+  var painel = t.closest('[data-rec143-projeto]'), pj = painel ? painel.dataset.rec143Projeto : '';
+  switch(a){
+    case 'lista-recarregar': carregar(); break;
+    case 'abrir': abrir(id); break;
+    case 'det-fechar': fecharDet(); break;
+    case 'prontuario': irProntuario(id); break;
+    case 'fin': irFin(t.getAttribute('data-os'), id); break;
+    case 'pacote': abrirPacote(id); break;
+    case 'ad-revisar': revisarAd(); break;
+    case 'ad-confirmar': confirmarAd(); break;
+    case 'ad-voltar': if(REC.det.ad && !REC.det.ad.busy){ REC.det.ad.etapa = 0; pintarDet(); } break;
+    case 'orc-add': if(ORC && ORC.F.itens.length < LIM.itens){ ORC.F.itens.push(itemVazio()); ORC.F.prev = ''; pintarOrc(); } break;
+    case 'orc-rem': if(ORC){ var i = Number(t.getAttribute('data-i')); if(ORC.F.itens[i]){ ORC.F.itens.splice(i, 1); if(!ORC.F.itens.length) ORC.F.itens.push(itemVazio()); ORC.F.prev = ''; pintarOrc(); } } break;
+    case 'orc-previa': previaOrc(); break;
+    case 'orc-gravar-pend': gravarPend(); break;
+    case 'orc-recarregar': if(ORC && ORC.orcId && ORC.versaoId){ ORC.st = 'carregando'; pintarOrc(); carregarCfgOrc(ORC.tok, pendDe(ORC.orcId)); } break;
+    case 'filha-reler': if(idOk(id)) lerFilha(id, true); break;
+    case 'dem-nova': if(idOk(pj)) novaDemanda(pj); break;
+    case 'dem-pedir': if(idOk(pj)){ estF(pj).conf = t.getAttribute('data-dem') + '|' + t.getAttribute('data-acao'); repintarFilha(pj); } break;
+    case 'dem-nao': if(idOk(pj)){ estF(pj).conf = ''; repintarFilha(pj); } break;
+    case 'dem-ok': if(idOk(pj)) acaoDemanda(pj, t.getAttribute('data-dem'), t.getAttribute('data-acao')); break;
+    case 'cob-rever': if(idOk(pj)) cobVar(pj, 'rever'); break;
+    case 'cob-voltar': if(idOk(pj)) cobVar(pj, 'voltar'); break;
+    case 'cob-ok': if(idOk(pj)) cobVar(pj, 'ok'); break;
+  }
+}
+document.addEventListener('click', aoClick);
+document.addEventListener('input', function(ev){ aoCampo(ev, false); });
+document.addEventListener('change', function(ev){ aoCampo(ev, true); });
+
+window.rec143 = { abrirOrc:abrirOrc, fecharOrc:fecharOrc, errosOrc:errosOrc, cfgParaSalvar:cfgParaSalvar, aposOrcamento:aposOrcamento, falhaPos:falhaPos, projetoEnviar:projetoEnviar, resumoProjeto:resumoProjeto,
+  argsLead:argsLead, carregar:carregar, limpar:limpar, limparConfig:function(){ REC.cfg = {}; }, filhaApos:filhaApos,
+  _t:{ pd:pd, addMeses:addMeses, addDias:addDias, fimPorMeses:fimPorMeses, serie:serie, partirCentavos:partirCentavos, montar:montar, formVazio:formVazio, formDeConfig:formDeConfig, assinatura:assinatura, catSit:catSit,
+    previaHtml:previaHtml, resumoCfg:resumoCfg, competencia:competencia, htmlMae:htmlMae, htmlFilha:htmlFilha, htmlOrc:htmlOrc, getREC:function(){ return REC; }, setORC:function(o){ ORC = o; }, getORC:function(){ return ORC; }, itemVazio:itemVazio } };
 })();
 </script>
 </body>

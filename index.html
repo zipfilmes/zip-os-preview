@@ -1203,7 +1203,7 @@ html[data-theme="dark"] #agenda107 .ag-cel.fer .ag-cel-num b,html[data-theme="da
  <span id="screenSwitcherLabel" style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:none;margin-bottom:2px">Selecione a tela</span>
  <div id="screenSwitcherButtons" style="display:flex;flex-direction:column;gap:6px"></div>
 </div>
-<div id="zosVersaoSidebar" class="zos-sb-versao">V1.15.0 · Projetos Recorrentes</div>
+<div id="zosVersaoSidebar" class="zos-sb-versao">V1.15.1 · Recorrentes</div>
 </aside>
 
 <main class="main">
@@ -61672,7 +61672,25 @@ html body #prospeccao#prospeccao#prospeccao .pr-vitrine .pr-card-acoes .btn:not(
 .rec143-btn{font-size:12px;padding:6px 12px}
 .rec143-num{text-align:right;white-space:nowrap}
 .rec143-selo{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--ink)}
-@media (max-width:560px){.rec143-g{grid-template-columns:1fr 1fr}.rec143-pain{padding:10px}}
+.rec143-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;background:color-mix(in srgb,var(--line) 12%,var(--panel));color:var(--ink)}
+.rec143-card:first-of-type{margin-top:12px}
+.rec143-ct{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:0 0 8px}
+details.rec143-card>summary{cursor:pointer;list-style:none;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+details.rec143-card>summary::-webkit-details-marker{display:none}
+details.rec143-card>summary::before{content:"▸ ";color:var(--accent)}
+details.rec143-card[open]>summary::before{content:"▾ "}
+details.rec143-card[open]>summary{margin-bottom:8px}
+.rec143-pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.rec143-ic{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.rec143-ich{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.rec143-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.rec143-n{border-radius:8px;padding:6px 4px;background:color-mix(in srgb,var(--line) 18%,var(--panel))}
+.rec143-nv{display:block;font-size:20px;font-weight:700;line-height:1.1}
+.rec143-nl{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.rec143-n-disp{background:color-mix(in srgb,var(--accent) 16%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
+.rec143-n-disp .rec143-nl{color:var(--ink);font-weight:700}
+.rec143-det{font-size:11px;color:var(--muted);margin-top:8px;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}
+@media (max-width:560px){.rec143-g{grid-template-columns:1fr 1fr}.rec143-pain{padding:10px}.rec143-pk{grid-template-columns:1fr}.rec143-nums{grid-template-columns:repeat(2,1fr)}}
 </style>
 <script id="rec143">
 // ZIP OS V1.15.0 · Projetos Recorrentes (front). Contrato com o banco: CONTRATO_TECNICO.md (rec143_*). Nada é gravado ao abrir uma tela; toda gravação é um clique explícito.
@@ -61680,7 +61698,7 @@ html body #prospeccao#prospeccao#prospeccao .pr-vitrine .pr-card-acoes .btn:not(
 (function(){
 'use strict';
 var RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var LIM = { itens:30, nome:80, unidade:30, qtdMax:100000, mesesMax:120, titulo:120, motivo:300, serie:600, previa:12 };
+var LIM = { itens:30, nome:80, unidade:30, qtdMax:100000, mesesMax:120, titulo:120, motivo:300, serie:3660, previa:12 };
 var REC = { pend:{}, cfg:{}, lista:{ st:'idle', itens:[], seq:0, key:'' }, det:{ id:'', st:'idle', d:null, seq:0, msg:null, ad:null, key:'' }, filha:{} };
 var ORC = null;
 
@@ -61729,10 +61747,22 @@ function diasNoMes(y, m){ return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
 function addMeses(s, n, dia){ var o = pd(s), t = o.y * 12 + (o.m - 1) + n, y = Math.floor(t / 12), m = t % 12 + 1; return iso(y, m, Math.min(dia || o.d, diasNoMes(y, m))); }
 function addDias(s, n){ var o = pd(s), dt = new Date(Date.UTC(o.y, o.m - 1, o.d + n)); return iso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()); }
 function fimPorMeses(inicio, n){ return addDias(addMeses(inicio, n, pd(inicio).d), -1); }   // fim INCLUSIVO
-// Datas-âncora a partir do início: mensal mantém o dia original (ajustado ao mês curto, sem "deriva"); semanal = 7 dias.
+// Cadências aceitas (OS e cobrança, independentes): dias fixos (diário/semanal) ou meses (mensal…semestral).
+var FREQ_IDS = ['diario', 'semanal', 'mensal', 'bimestral', 'trimestral', 'semestral'];
+var FREQ = {
+  diario:{ nome:'Diária', os:'diárias', cob:'diária', rot:'Dia', passo:'dia', dias:1 },
+  semanal:{ nome:'Semanal', os:'semanais', cob:'semanal', rot:'Semana', passo:'semana', dias:7 },
+  mensal:{ nome:'Mensal', os:'mensais', cob:'mensal', rot:'Mês', passo:'mês', meses:1 },
+  bimestral:{ nome:'Bimestral', os:'bimestrais', cob:'bimestral', rot:'Bimestre', passo:'bimestre', meses:2 },
+  trimestral:{ nome:'Trimestral', os:'trimestrais', cob:'trimestral', rot:'Trimestre', passo:'trimestre', meses:3 },
+  semestral:{ nome:'Semestral', os:'semestrais', cob:'semestral', rot:'Semestre', passo:'semestre', meses:6 } };
+function freqOk(f){ return FREQ_IDS.indexOf(f) >= 0; }
+function freqDe(f){ return freqOk(f) ? f : 'mensal'; }   // contratos anteriores só tinham semanal/mensal; valor desconhecido lê como mensal (como antes)
+function opsFreq(){ return FREQ_IDS.map(function(k){ return [k, FREQ[k].nome]; }); }
+// Datas-âncora a partir do início, SEMPRE calculadas do dia original (sem "deriva"): meses ajustam ao mês curto e voltam ao dia 31/30; dias somam passo fixo.
 function serie(inicio, fim, freq, max){
-  var o = pd(inicio), out = [], i, d; if(!o) return out;
-  for(i = 0; i < max; i++){ d = freq === 'mensal' ? addMeses(inicio, i, o.d) : addDias(inicio, 7 * i); if(fim && d > fim) break; out.push(d); }
+  var o = pd(inicio), out = [], i, d, q = FREQ[freq]; if(!o || !q) return out;
+  for(i = 0; i < max; i++){ d = q.dias ? addDias(inicio, q.dias * i) : addMeses(inicio, q.meses * i, o.d); if(fim && d > fim) break; out.push(d); }
   return out;
 }
 function partirCentavos(total, n){ var c = Math.round(parseFloat((total * 100).toPrecision(12))), b = Math.floor(c / n), r = c - b * n, out = [], i; for(i = 0; i < n; i++) out.push((b + (i < r ? 1 : 0)) / 100); return out; }
@@ -61743,7 +61773,7 @@ function formVazio(){ return { inicio:'', durModo:'meses', meses:'12', fim:'', f
 function formDeConfig(c){
   var F = formVazio(); c = obj(c) || {};
   F.inicio = String(c.inicio || ''); F.durModo = c.fim ? 'data' : 'indef'; F.fim = c.fim ? String(c.fim) : '';
-  F.freqOs = c.frequencia_os === 'semanal' ? 'semanal' : 'mensal'; F.freqCob = c.frequencia_cobranca === 'semanal' ? 'semanal' : 'mensal';
+  F.freqOs = freqDe(c.frequencia_os); F.freqCob = freqDe(c.frequencia_cobranca);
   F.modo = ['total', 'fixo', 'variavel'].indexOf(c.modo_cobranca) >= 0 ? c.modo_cobranca : 'total';
   F.valor = (c.valor === null || c.valor === undefined) ? '' : String(c.valor).replace('.', ',');
   F.itens = arr(c.itens).map(function(i){ i = obj(i) || {}; return { nome:String(i.nome || ''), fase:i.fase === 'producao' ? 'producao' : 'edicao', unidade:String(i.unidade || ''), quantidade:String(i.quantidade == null ? '' : i.quantidade),
@@ -61759,17 +61789,19 @@ function montar(F, valorOrc){
   if(F.durModo === 'meses'){ n = inteiro(F.meses); if(!(n >= 1 && n <= LIM.mesesMax)) e.push('Duração em meses: de 1 a ' + LIM.mesesMax + '.'); else if(ini) fim = fimPorMeses(F.inicio, n); }
   else if(F.durModo === 'data'){ if(!pd(F.fim)) e.push('Informe a data final do contrato.'); else if(ini && F.fim < F.inicio) e.push('A data final não pode ser anterior ao início.'); else fim = F.fim; }
   else if(F.durModo !== 'indef') e.push('Escolha a duração do contrato.');
-  if(['semanal', 'mensal'].indexOf(F.freqOs) < 0) e.push('Escolha a frequência das OS.');
-  if(['semanal', 'mensal'].indexOf(F.freqCob) < 0) e.push('Escolha a frequência da cobrança.');
+  if(!freqOk(F.freqOs)) e.push('Escolha a frequência das OS.');
+  if(!freqOk(F.freqCob)) e.push('Escolha a frequência da cobrança.');
   if(ini && !e.length){
     nOs = serie(F.inicio, fim, F.freqOs, LIM.serie + 1); nCob = serie(F.inicio, fim, F.freqCob, LIM.serie + 1);
-    if(fim && (nOs.length > LIM.serie || nCob.length > LIM.serie)) e.push('Período longo demais para esta frequência (máximo de ' + LIM.serie + ' ciclos).');
+    if(fim && nOs.length > LIM.serie) e.push('Período longo demais para a frequência das OS (máximo de ' + LIM.serie + ' ciclos).');
+    if(fim && nCob.length > LIM.serie) e.push('Período longo demais para a frequência da cobrança (máximo de ' + LIM.serie + ' cobranças).');
   }
   if(F.modo === 'total'){
     if(fim === null && F.durModo === 'indef') e.push('Valor total exige duração ou data final (não pode ser indefinido).');
     if(!(valor > 0)) e.push('Informe o valor total do contrato.');
     else if(valorOrc === null || valorOrc === undefined || !isFinite(valorOrc)) e.push('Não foi possível conferir o valor do orçamento; confira os itens do orçamento.');
     else if(Math.abs(round2(valor) - round2(valorOrc)) >= 0.005) e.push('O valor total do contrato (' + brl(valor) + ') deve ser igual ao valor do orçamento (' + brl(valorOrc) + ').');
+    if(valor > 0 && fim && nCob.length && nCob.length <= LIM.serie && Math.round(parseFloat((valor * 100).toPrecision(12))) < nCob.length) e.push('O valor total tem centavos insuficientes para ' + nCob.length + ' cobranças (mínimo de R$ 0,01 por cobrança). Reduza as cobranças ou aumente o valor.');
   } else if(F.modo === 'fixo'){ if(!(valor > 0)) e.push('Informe o valor de cada cobrança (por período de cobrança).'); }
   else if(F.modo === 'variavel'){ if(String(F.valor || '').trim() && !(valor >= 0)) e.push('Valor base por período inválido.'); }
   else e.push('Escolha como o contrato é cobrado.');
@@ -61801,7 +61833,7 @@ function valorOrcamento(){
 function resumoCfg(c){
   c = obj(c) || {}; var q = arr(c.itens).length;
   var modo = c.modo_cobranca === 'total' ? 'valor total ' + brl(c.valor) : c.modo_cobranca === 'fixo' ? 'cobrança fixa ' + brl(c.valor) + ' por período' : 'cobrança variável' + (c.valor != null ? ' (base ' + brl(c.valor) + ')' : '');
-  return 'Vigência ' + dataBR(c.inicio) + ' a ' + (c.fim ? dataBR(c.fim) : 'sem data final') + ' · OS ' + (c.frequencia_os === 'semanal' ? 'semanais' : 'mensais') + ' · cobrança ' + (c.frequencia_cobranca === 'semanal' ? 'semanal' : 'mensal') + ' · ' + modo + ' · ' + q + ' ite' + (q === 1 ? 'm' : 'ns') + ' no pacote';
+  return 'Vigência ' + dataBR(c.inicio) + ' a ' + (c.fim ? dataBR(c.fim) : 'sem data final') + ' · OS ' + FREQ[freqDe(c.frequencia_os)].os + ' · cobrança ' + FREQ[freqDe(c.frequencia_cobranca)].cob + ' · ' + modo + ' · ' + q + ' ite' + (q === 1 ? 'm' : 'ns') + ' no pacote';
 }
 function previaHtml(r, F){
   var h = '', i, ini = r.os, os = '';
@@ -61862,6 +61894,7 @@ function carregarCfgOrc(tok, pe){
   }, function(){ if(vivoOrc(tok)){ ORC.st = 'erro'; pintarOrc(); } });
 }
 function fecharOrc(){ ORC = null; var b = $('rec143OrcBox'); if(b) b.textContent = ''; }
+function card(titulo, corpo, pa){ return '<section class="rec143-card"' + (pa ? ' data-pa="' + pa + '"' : '') + '><div class="rec143-ct">' + titulo + '</div>' + corpo + '</section>'; }
 function campo(rot, ctl){ return '<label class="rec143-l"><span>' + rot + '</span>' + ctl + '</label>'; }
 function selHtml(f, valor, ops, dis){ return '<select class="rec143-in" data-f="' + f + '"' + dis + '>' + ops.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(valor) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
 function inHtml(f, valor, tipo, dis, extra){ return '<input class="rec143-in" data-f="' + f + '" type="' + (tipo || 'text') + '" value="' + esc(valor) + '" autocomplete="off"' + (extra || '') + dis + '>'; }
@@ -61882,29 +61915,31 @@ function htmlOrc(){
   }
   if(o.msg) h += '<div class="notice' + (o.msg.tipo === 'erro' ? ' red' : o.msg.tipo === 'ok' ? ' blue' : ' yellow') + '" style="font-size:12px;padding:8px 10px" role="status" data-pa="rec143-orc-msg">' + esc(o.msg.texto) + '</div>';
   if(rec){
-    var r = montar(F, valorOrcamento()), nota = '';
-    h += '<div class="rec143-g" style="margin-top:6px">';
-    h += campo('Início da vigência *', inHtml('orc:inicio', F.inicio, 'date', dis));
-    h += campo('Duração', selHtml('orc:durModo', F.durModo, [['meses', 'Em meses'], ['data', 'Até uma data'], ['indef', 'Indefinida']], dis));
-    if(F.durModo === 'meses') h += campo('Meses (3, 4, 6, 12…)', inHtml('orc:meses', F.meses, 'number', dis, ' min="1" max="' + LIM.mesesMax + '" step="1" list="rec143Meses"'));
-    if(F.durModo === 'data') h += campo('Data final (inclusive)', inHtml('orc:fim', F.fim, 'date', dis));
-    h += '<div class="rec143-l"><span>Fim (inclusivo)</span><div id="rec143OrcFim" style="font-size:13px;font-weight:700;color:var(--ink);padding:8px 0">' + esc(fimTexto(F, r)) + '</div></div>';
-    h += '</div><datalist id="rec143Meses"><option value="3"><option value="4"><option value="6"><option value="12"></datalist>';
-    h += '<div class="rec143-g" style="margin-top:6px">';
-    h += campo('Frequência das OS', selHtml('orc:freqOs', F.freqOs, [['mensal', 'Mensal'], ['semanal', 'Semanal']], dis));
-    h += campo('Frequência da cobrança', selHtml('orc:freqCob', F.freqCob, [['mensal', 'Mensal'], ['semanal', 'Semanal']], dis));
-    h += campo('Como cobrar', selHtml('orc:modo', F.modo, [['total', 'Valor total (dividido em cobranças)'], ['fixo', 'Valor fixo por período'], ['variavel', 'Valor variável (confirmado a cada período)']], dis));
+    var r = montar(F, valorOrcamento()), nota = '', vig = '', cob = '', itn = '', prv = '';
+    // 1) Vigência: início, duração, fim e cadência das OS
+    vig += '<div class="rec143-g">';
+    vig += campo('Início da vigência *', inHtml('orc:inicio', F.inicio, 'date', dis));
+    vig += campo('Duração', selHtml('orc:durModo', F.durModo, [['meses', 'Em meses'], ['data', 'Até uma data'], ['indef', 'Indefinida']], dis));
+    if(F.durModo === 'meses') vig += campo('Meses (3, 4, 6, 12…)', inHtml('orc:meses', F.meses, 'number', dis, ' min="1" max="' + LIM.mesesMax + '" step="1" list="rec143Meses"'));
+    if(F.durModo === 'data') vig += campo('Data final (inclusive)', inHtml('orc:fim', F.fim, 'date', dis));
+    vig += '<div class="rec143-l"><span>Fim (inclusivo)</span><div id="rec143OrcFim" style="font-size:13px;font-weight:700;color:var(--ink);padding:8px 0">' + esc(fimTexto(F, r)) + '</div></div>';
+    vig += campo('Frequência das OS', selHtml('orc:freqOs', F.freqOs, opsFreq(), dis));
+    vig += '</div><datalist id="rec143Meses"><option value="3"><option value="4"><option value="6"><option value="12"></datalist>';
+    // 2) Cobrança: cadência, forma e valor
+    cob += '<div class="rec143-g">';
+    cob += campo('Frequência da cobrança', selHtml('orc:freqCob', F.freqCob, opsFreq(), dis));
+    cob += campo('Como cobrar', selHtml('orc:modo', F.modo, [['total', 'Valor total (dividido em cobranças)'], ['fixo', 'Valor fixo por período'], ['variavel', 'Valor variável (confirmado a cada período)']], dis));
     var rotV = F.modo === 'total' ? 'Valor total do contrato (R$) *' : F.modo === 'fixo' ? 'Valor de cada cobrança (R$) *' : 'Valor base por período (R$, opcional)';
-    h += campo(rotV, inHtml('orc:valor', F.valor, 'text', dis, ' inputmode="decimal"'));
-    h += '</div>';
+    cob += campo(rotV, inHtml('orc:valor', F.valor, 'text', dis, ' inputmode="decimal"'));
+    cob += '</div>';
     if(F.modo === 'total'){ var vo = valorOrcamento(); nota = 'Valor atual do orçamento: ' + (vo === null ? '—' : brl(vo)) + '. O total do contrato precisa ser igual a ele.'; }
-    else if(F.modo === 'fixo') nota = 'O valor fixo vale para CADA ' + (F.freqCob === 'semanal' ? 'semana' : 'mês') + ' de cobrança.';
-    else nota = 'Variável: nenhuma cobrança nasce sozinha; cada ' + (F.freqCob === 'semanal' ? 'semana' : 'mês') + ' só vira cobrança depois da confirmação do Financeiro.';
-    h += '<div class="muted" style="font-size:12px;margin-top:4px" id="rec143OrcNota">' + esc(nota) + '</div>';
-    h += '<div class="rec143-sub">Itens do pacote</div>';
+    else if(F.modo === 'fixo') nota = 'O valor fixo vale para CADA ' + FREQ[freqDe(F.freqCob)].passo + ' de cobrança.';
+    else nota = 'Variável: nenhuma cobrança nasce sozinha; cada ' + FREQ[freqDe(F.freqCob)].passo + ' só vira cobrança depois da confirmação do Financeiro.';
+    cob += '<div class="muted" style="font-size:12px;margin-top:4px" id="rec143OrcNota">' + esc(nota) + '</div>';
+    // 3) Itens do pacote
     F.itens.forEach(function(it, i){
       var fp = 'orc:it:' + i + ':';
-      h += '<div class="rec143-it" data-pa="rec143-item-' + i + '"><div class="rec143-g">'
+      itn += '<div class="rec143-it" data-pa="rec143-item-' + i + '"><div class="rec143-g">'
         + campo('Nome *', inHtml(fp + 'nome', it.nome, 'text', dis, ' maxlength="' + LIM.nome + '"'))
         + campo('Fase', selHtml(fp + 'fase', it.fase, [['edicao', 'Edição'], ['producao', 'Produção']], dis))
         + campo('Unidade *', inHtml(fp + 'unidade', it.unidade, 'text', dis, ' maxlength="' + LIM.unidade + '"'))
@@ -61915,11 +61950,13 @@ function htmlOrc(){
         + (it.regra === 'periodo' ? '<label class="rec143-chk"><input type="checkbox" data-f="' + fp + 'acumula"' + (it.acumula ? ' checked' : '') + dis + '> Acumula o que sobrar para o período seguinte (só dentro da vigência)</label>' : '<span class="muted" style="font-size:12px">Cota do contrato: o total é compartilhado por todos os períodos.</span>')
         + '<button type="button" class="btn btn2 rec143-btn" data-r143="orc-rem" data-i="' + i + '"' + dis + '>Remover item</button></div></div>';
     });
-    h += '<div class="rec143-btns"><button type="button" class="btn btn2 rec143-btn" data-r143="orc-add"' + (dis || (F.itens.length >= LIM.itens ? ' disabled' : '')) + '>+ Item do pacote</button>'
-      + '<button type="button" class="btn btn2 rec143-btn" data-r143="orc-previa"' + dis + '>Ver prévia das datas</button></div>';
-    h += '<div id="rec143OrcPrevEstado" class="muted" style="font-size:12px;margin-top:6px">' + esc(estadoPrevia(F)) + '</div>';
-    if(o.errosPrev.length) h += '<div class="notice red" style="font-size:12px;padding:8px 10px;margin-top:6px" data-pa="rec143-orc-erros">' + o.errosPrev.map(esc).join('<br>') + '</div>';
-    h += '<div id="rec143OrcPrev" data-pa="rec143-orc-previa">' + (F.prev && F.prev === assinatura(F) && o.prevHtml ? o.prevHtml : '') + '</div>';
+    itn += '<div class="rec143-btns"><button type="button" class="btn btn2 rec143-btn" data-r143="orc-add"' + (dis || (F.itens.length >= LIM.itens ? ' disabled' : '')) + '>+ Item do pacote</button></div>';
+    // 4) Prévia das datas (obrigatória antes de salvar)
+    prv += '<div class="rec143-btns" style="margin-top:0"><button type="button" class="btn btn2 rec143-btn" data-r143="orc-previa"' + dis + '>Ver prévia das datas</button></div>';
+    prv += '<div id="rec143OrcPrevEstado" class="muted" style="font-size:12px;margin-top:6px">' + esc(estadoPrevia(F)) + '</div>';
+    if(o.errosPrev.length) prv += '<div class="notice red" style="font-size:12px;padding:8px 10px;margin-top:6px" data-pa="rec143-orc-erros">' + o.errosPrev.map(esc).join('<br>') + '</div>';
+    prv += '<div id="rec143OrcPrev" data-pa="rec143-orc-previa">' + (F.prev && F.prev === assinatura(F) && o.prevHtml ? o.prevHtml : '') + '</div>';
+    h += card('Vigência', vig, 'rec143-orc-vigencia') + card('Cobrança', cob, 'rec143-orc-cobranca') + card('Itens do pacote', itn, 'rec143-orc-itens') + card('Prévia das datas', prv, 'rec143-orc-previa-card');
     h += '<div class="muted" style="font-size:11px;margin-top:6px">Nada é gravado até clicar em 💾 Salvar. A versão aprovada não muda depois que o projeto é iniciado.</div>';
   } else {
     h += '<div class="muted" style="font-size:12px">Serviço avulso: um projeto, sem pacote nem ciclos. Escolha “Contrato recorrente” para configurar vigência, ciclos, cobrança e pacote.</div>';
@@ -62081,7 +62118,7 @@ function pintarLista(){
     h = '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-tabela"><thead><tr><th>OS</th><th>Cliente</th><th>Título</th><th>Vigência</th><th>OS / cobrança</th><th>Próxima OS</th><th>Situação</th><th></th></tr></thead><tbody>';
     L.itens.forEach(function(x){
       h += '<tr data-r143="abrir" data-id="' + esc(x.id) + '" data-pa="rec143-lin-' + esc(x.os) + '"><td><b>' + esc(x.os) + '</b></td><td>' + esc(x.cliente || '—') + '</td><td>' + esc(x.titulo || '—') + '</td>'
-        + '<td>' + dataBR(x.inicio) + ' a ' + (x.fim ? dataBR(x.fim) : 'indefinido') + '</td><td>' + esc(x.frequencia_os === 'semanal' ? 'Semanal' : 'Mensal') + ' / ' + esc(x.frequencia_cobranca === 'semanal' ? 'semanal' : 'mensal') + '</td>'
+        + '<td>' + dataBR(x.inicio) + ' a ' + (x.fim ? dataBR(x.fim) : 'indefinido') + '</td><td>' + esc(FREQ[freqDe(x.frequencia_os)].nome) + ' / ' + esc(FREQ[freqDe(x.frequencia_cobranca)].cob) + '</td>'
         + '<td>' + (x.proxima_os ? dataBR(x.proxima_os) : '—') + '</td><td>' + (x.ativa === false ? 'Encerrado' : 'Ativo') + '</td><td><button type="button" class="btn btn2 rec143-btn" data-r143="abrir" data-id="' + esc(x.id) + '">Abrir</button></td></tr>';
     });
     h += '</tbody></table></div>';
@@ -62107,14 +62144,16 @@ function lerDet(id, seq, key, silencioso){
 }
 function fecharDet(){ var D = REC.det; D.seq++; D.id = ''; D.st = 'idle'; D.d = null; D.ad = null; var e = $('rec143Detalhe'); if(e) e.textContent = ''; }
 function tabelaItens(itens, extras){
-  var h = '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-itens"><thead><tr><th>Item</th><th>Regra</th><th class="rec143-num">Padrão</th><th class="rec143-num">Contratado</th><th class="rec143-num">Em andamento</th><th class="rec143-num">Utilizado</th><th class="rec143-num">Disponível</th>' + (extras ? '<th class="rec143-num">Extras</th>' : '') + '</tr></thead><tbody>';
+  // Cartão por item: contratado / usado / reservado / disponível em destaque; regra, padrão e acúmulo ficam num detalhe secundário
+  function n(rot, v, extra){ return '<div class="rec143-n' + (extra || '') + '"><span class="rec143-nv">' + esc(v == null ? '—' : v) + '</span><span class="rec143-nl">' + rot + '</span></div>'; }
+  var h = '<div class="rec143-pk" data-pa="rec143-itens">';
   itens.forEach(function(i){
-    h += '<tr><td><b>' + esc(i.nome) + '</b><div class="muted" style="font-size:11px">' + esc(i.fase === 'producao' ? 'Produção' : 'Edição') + ' · ' + esc(i.unidade || '') + '</div></td>'
-      + '<td>' + esc(i.regra === 'contrato' ? 'Total do contrato' : 'Por período') + (i.acumula ? ' <span class="rec143-selo">acumula</span>' : '') + '</td>'
-      + '<td class="rec143-num">' + esc(i.padrao == null ? '—' : i.padrao) + '</td><td class="rec143-num">' + esc(i.contratado == null ? '—' : i.contratado) + '</td><td class="rec143-num">' + esc(i.reservado == null ? '—' : i.reservado) + '</td>'
-      + '<td class="rec143-num">' + esc(i.utilizado == null ? '—' : i.utilizado) + '</td><td class="rec143-num"><b>' + esc(i.disponivel == null ? '—' : i.disponivel) + '</b></td>' + (extras ? '<td class="rec143-num">' + esc(extras[i.id] || 0) + '</td>' : '') + '</tr>';
+    h += '<div class="rec143-ic"><div class="rec143-ich"><b>' + esc(i.nome) + '</b><span class="muted" style="font-size:11px">' + esc(i.fase === 'producao' ? 'Produção' : 'Edição') + ' · ' + esc(i.unidade || '') + '</span></div>'
+      + '<div class="rec143-nums">' + n('Contratado', i.contratado) + n('Usado', i.utilizado) + n('Reservado', i.reservado) + n('Disponível', i.disponivel, ' rec143-n-disp') + '</div>'
+      + '<div class="rec143-det"><span>Regra: ' + esc(i.regra === 'contrato' ? 'total do contrato' : 'por período') + '</span><span>Padrão: ' + esc(i.padrao == null ? '—' : i.padrao) + '</span>'
+      + (i.acumula ? '<span class="rec143-selo">acumula</span>' : '') + (extras ? '<span>Extras: ' + esc(extras[i.id] || 0) + '</span>' : '') + '</div></div>';
   });
-  return h + '</tbody></table></div>';
+  return h + '</div>';
 }
 function btnFin(os, projId){
   var pode = false; try { pode = typeof vgBotaoNav === 'function' && !!vgBotaoNav('financeiro'); } catch(_e){}
@@ -62136,45 +62175,51 @@ function htmlMae(d, D){
   h += '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><div class="muted" style="font-size:12px;font-weight:700">' + esc(m.os) + ' · contrato recorrente ' + (m.ativa === false ? '(encerrado)' : '(ativo)') + '</div>'
     + '<h3 style="margin:2px 0 0;font-size:18px">' + esc(m.cliente || m.titulo || '') + '</h3><div class="muted" style="font-size:13px">' + esc(m.titulo || '') + '</div></div>'
     + '<button type="button" class="btn btn2 rec143-btn" data-r143="prontuario" data-id="' + esc(m.id) + '">Prontuário</button></div>';
-  h += '<div style="font-size:13px;margin-top:8px">Vigência ' + dataBR(m.inicio) + ' a ' + (m.fim ? dataBR(m.fim) : 'sem data final') + ' · OS ' + (m.frequencia_os === 'semanal' ? 'semanais' : 'mensais') + ' · cobrança ' + (m.frequencia_cobranca === 'semanal' ? 'semanal' : 'mensal')
+  var vigTxt = '<div style="font-size:13px;margin-bottom:10px">Vigência ' + dataBR(m.inicio) + ' a ' + (m.fim ? dataBR(m.fim) : 'sem data final') + ' · OS ' + FREQ[freqDe(m.frequencia_os)].os + ' · cobrança ' + FREQ[freqDe(m.frequencia_cobranca)].cob
     + ' · ' + (m.modo_cobranca === 'total' ? 'valor total ' + brl(m.valor) : m.modo_cobranca === 'fixo' ? 'valor fixo ' + brl(m.valor) + ' por período' : 'cobrança variável' + (m.valor != null ? ' (base ' + brl(m.valor) + ')' : '')) + '</div>';
   if(D.msg) h += '<div class="notice' + (D.msg.tipo === 'erro' ? ' red' : D.msg.tipo === 'ok' ? ' blue' : ' yellow') + '" style="font-size:13px;padding:8px 10px;margin-top:8px" role="status" data-pa="rec143-det-msg">' + esc(D.msg.texto) + '</div>';
-  h += '<div class="rec143-sub">Pacote</div>' + (itens.length ? tabelaItens(itens, null) : '<div class="muted" style="font-size:13px">Sem itens no pacote.</div>');
+  h += card('Contratado e saldo', vigTxt + (itens.length ? tabelaItens(itens, null) : '<div class="muted" style="font-size:13px">Sem itens no pacote.</div>'), 'rec143-card-saldo');
+  var uso = '';
+  if(!movs.length) uso = '<div class="muted" style="font-size:13px">Nenhuma demanda do pacote ainda.</div>';
+  else {
+    uso = '<div class="rec143-scroll"><table class="rec143-tab"><thead><tr><th>OS</th><th>Item</th><th>Demanda</th><th class="rec143-num">Qtd</th><th>Situação</th></tr></thead><tbody>';
+    movs.forEach(function(x){ uso += '<tr><td>' + esc(x.os || '—') + '</td><td>' + esc(x.nome || '') + '</td><td>' + esc(x.titulo || '') + '</td><td class="rec143-num">' + esc(x.quantidade) + '</td><td>' + esc(x.status || '') + '</td></tr>'; });
+    uso += '</tbody></table></div>';
+  }
+  h += card('Uso e demandas — ' + movs.length, uso, 'rec143-card-uso');
   if(d.pode_editar === true && itens.length){
-    var A = D.ad || (D.ad = { item:'', qtd:'', motivo:'', etapa:0, busy:false }), dis = A.busy ? ' disabled' : '';
-    h += '<div class="rec143-sub">Aditivo ao pacote</div><div class="rec143-g" data-pa="rec143-aditivo">'
+    var A = D.ad || (D.ad = { item:'', qtd:'', motivo:'', etapa:0, busy:false }), dis = A.busy ? ' disabled' : '', ad = '';
+    ad += '<div class="rec143-g" data-pa="rec143-aditivo">'
       + campo('Item', selHtml('det:ad:item', A.item, [['', '— escolha —']].concat(itens.map(function(i){ return [i.id, i.nome]; })), dis + (A.etapa ? ' disabled' : '')))
       + campo('Quantidade a acrescentar', inHtml('det:ad:qtd', A.qtd, 'number', dis + (A.etapa ? ' disabled' : ''), ' min="1" step="1"'))
       + campo('Justificativa *', inHtml('det:ad:motivo', A.motivo, 'text', dis + (A.etapa ? ' disabled' : ''), ' maxlength="' + LIM.motivo + '"')) + '</div>';
     if(A.etapa === 1){
       var it = itens.filter(function(x){ return String(x.id) === String(A.item); })[0];
-      h += '<div class="notice yellow" style="font-size:13px;padding:8px 10px;margin-top:8px" data-pa="rec143-aditivo-conf">Confirmar aditivo de <b>+' + esc(A.qtd) + '</b> em <b>' + esc(it ? it.nome : '') + '</b>? Justificativa: ' + esc(A.motivo) + '. O pacote original é preservado e o aditivo fica registrado na trilha.</div>'
+      ad += '<div class="notice yellow" style="font-size:13px;padding:8px 10px;margin-top:8px" data-pa="rec143-aditivo-conf">Confirmar aditivo de <b>+' + esc(A.qtd) + '</b> em <b>' + esc(it ? it.nome : '') + '</b>? Justificativa: ' + esc(A.motivo) + '. O pacote original é preservado e o aditivo fica registrado na trilha.</div>'
         + '<div class="rec143-btns"><button type="button" class="btn rec143-btn" data-r143="ad-confirmar"' + dis + '>' + (A.busy ? 'Registrando…' : 'Confirmar aditivo') + '</button><button type="button" class="btn btn2 rec143-btn" data-r143="ad-voltar"' + dis + '>Voltar</button></div>';
-    } else h += '<div class="rec143-btns"><button type="button" class="btn rec143-btn" data-r143="ad-revisar">Registrar aditivo…</button></div>';
+    } else ad += '<div class="rec143-btns"><button type="button" class="btn rec143-btn" data-r143="ad-revisar">Registrar aditivo…</button></div>';
+    // recolhível; fica aberto enquanto há rascunho, confirmação em andamento ou o usuário o abriu
+    h += '<details class="rec143-card" data-pa="rec143-card-aditivo" data-r143-det="aditivo"' + (A.etapa || A.busy || A.item || A.qtd || A.motivo ? ' open' : '') + '><summary>Aditivo ao pacote</summary>' + ad + '</details>';
   }
-  h += '<div class="rec143-sub">Ciclos de OS — ' + filhas.length + '</div>';
-  if(!filhas.length) h += '<div class="muted" style="font-size:13px">Nenhum ciclo gerado ainda.</div>';
+  var fh = '', ch = '', th = '';
+  if(!filhas.length) fh = '<div class="muted" style="font-size:13px">Nenhum ciclo gerado ainda.</div>';
   else {
-    h += '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-filhas"><thead><tr><th>Ciclo</th><th>OS</th><th>Período</th><th></th></tr></thead><tbody>';
-    filhas.forEach(function(f){ h += '<tr><td>' + esc(f.numero) + (f.total != null ? ' de ' + esc(f.total) : '') + '</td><td><b>' + esc(f.os) + '</b></td><td>' + dataBR(f.periodo_inicio) + ' a ' + dataBR(f.periodo_fim) + '</td>'
+    fh = '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-filhas"><thead><tr><th>Ciclo</th><th>OS</th><th>Período</th><th></th></tr></thead><tbody>';
+    filhas.forEach(function(f){ fh += '<tr><td>' + esc(f.numero) + (f.total != null ? ' de ' + esc(f.total) : '') + '</td><td><b>' + esc(f.os) + '</b></td><td>' + dataBR(f.periodo_inicio) + ' a ' + dataBR(f.periodo_fim) + '</td>'
       + '<td><button type="button" class="btn btn2 rec143-btn" data-r143="prontuario" data-id="' + esc(f.id) + '">Abrir projeto</button></td></tr>'; });
-    h += '</tbody></table></div>';
+    fh += '</tbody></table></div>';
   }
-  h += '<div class="rec143-sub">Cobranças — ' + cobs.length + '</div>';
-  if(!cobs.length) h += '<div class="muted" style="font-size:13px">' + (m.modo_cobranca === 'variavel' ? 'Cobrança variável: cada período só vira cobrança depois da confirmação.' : 'Nenhuma cobrança gerada ainda.') + '</div>';
+  h += card('OS filhas (ciclos) — ' + filhas.length, fh, 'rec143-card-filhas');
+  if(!cobs.length) ch = '<div class="muted" style="font-size:13px">' + (m.modo_cobranca === 'variavel' ? 'Cobrança variável: cada período só vira cobrança depois da confirmação.' : 'Nenhuma cobrança gerada ainda.') + '</div>';
   else {
-    h += '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-cobrancas"><thead><tr><th>Data</th><th>OS</th><th class="rec143-num">Valor</th><th>Situação</th><th class="rec143-num">Recebido</th><th></th></tr></thead><tbody>';
-    cobs.forEach(function(c){ h += '<tr><td>' + dataBR(c.data) + '</td><td>' + esc(c.os || '—') + '</td><td class="rec143-num">' + brl(c.valor) + '</td><td>' + esc(c.status || '—') + '</td><td class="rec143-num">' + brl(c.recebido) + '</td><td>' + btnFin(c.os, c.projeto_id) + '</td></tr>'; });
-    h += '</tbody></table></div>';
+    ch = '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-cobrancas"><thead><tr><th>Data</th><th>OS</th><th class="rec143-num">Valor</th><th>Situação</th><th class="rec143-num">Recebido</th><th></th></tr></thead><tbody>';
+    cobs.forEach(function(c){ ch += '<tr><td>' + dataBR(c.data) + '</td><td>' + esc(c.os || '—') + '</td><td class="rec143-num">' + brl(c.valor) + '</td><td>' + esc(c.status || '—') + '</td><td class="rec143-num">' + brl(c.recebido) + '</td><td>' + btnFin(c.os, c.projeto_id) + '</td></tr>'; });
+    ch += '</tbody></table></div>';
   }
-  if(movs.length){
-    h += '<div class="rec143-sub">Demandas do pacote — ' + movs.length + '</div><div class="rec143-scroll"><table class="rec143-tab"><thead><tr><th>OS</th><th>Item</th><th>Demanda</th><th class="rec143-num">Qtd</th><th>Situação</th></tr></thead><tbody>';
-    movs.forEach(function(x){ h += '<tr><td>' + esc(x.os || '—') + '</td><td>' + esc(x.nome || '') + '</td><td>' + esc(x.titulo || '') + '</td><td class="rec143-num">' + esc(x.quantidade) + '</td><td>' + esc(x.status || '') + '</td></tr>'; });
-    h += '</tbody></table></div>';
-  }
-  h += '<div class="rec143-sub">Trilha</div>';
-  if(!hist.length) h += '<div class="muted" style="font-size:13px">Sem registros.</div>';
-  else h += '<ul style="margin:0;padding-left:18px;font-size:13px;max-height:220px;overflow-y:auto" data-pa="rec143-trilha">' + hist.map(function(x){ return '<li>' + esc(x.descricao || '') + ' <span class="muted">— ' + esc(dataHoraBR(x.criado_em)) + '</span></li>'; }).join('') + '</ul>';
+  h += card('Cobranças — ' + cobs.length, ch, 'rec143-card-cobrancas');
+  if(!hist.length) th = '<div class="muted" style="font-size:13px">Sem registros.</div>';
+  else th = '<ul style="margin:0;padding-left:18px;font-size:13px;max-height:220px;overflow-y:auto" data-pa="rec143-trilha">' + hist.map(function(x){ return '<li>' + esc(x.descricao || '') + ' <span class="muted">— ' + esc(dataHoraBR(x.criado_em)) + '</span></li>'; }).join('') + '</ul>';
+  h += card('Histórico', th, 'rec143-card-historico');
   return h;
 }
 function revisarAd(){
@@ -62240,7 +62285,7 @@ function repintarFilha(id){
   });
 }
 function competencia(d){
-  var f = d.filha, m = d.mae, rot = m && m.frequencia_os === 'semanal' ? 'Semana' : 'Mês';
+  var f = d.filha, m = d.mae, rot = FREQ[freqDe(m && m.frequencia_os)].rot;
   return f && f.numero != null ? rot + ' ' + f.numero + (f.total != null ? ' de ' + f.total : '') : 'Ciclo';
 }
 function htmlFilha(l, F){
@@ -62250,17 +62295,16 @@ function htmlFilha(l, F){
   if(F.st === 'indisponivel') return h + '<div class="muted" style="font-size:13px">O módulo de contratos recorrentes ainda não está instalado neste banco.</div>';
   if(F.st === 'avulso' || !F.d) return h + '<div class="muted" style="font-size:13px">Este projeto não é um ciclo de contrato recorrente.</div>';
   var d = F.d, f = d.filha, m = d.mae, itens = arr(d.itens), cobs = arr(d.cobrancas).filter(function(c){ return String(c.projeto_id) === String(l.id); }), movs = arr(d.movimentos).filter(function(x){ return String(x.projeto_id) === String(l.id); });
-  var pode = d.pode_operar === true, extras = {};
-  movs.forEach(function(x){ var c = catSit(x.status); if(c === 'extra' || c === 'extra_ok') extras[x.item_id] = (extras[x.item_id] || 0) + (Number(x.quantidade) || 0); });
+  var pode = d.pode_operar === true, extras = {}, uso = '';
+  movs.forEach(function(x){ if(x.tipo === 'extra' || catSit(x.status) === 'extra' || catSit(x.status) === 'extra_ok') extras[x.item_id] = (extras[x.item_id] || 0) + (Number(x.quantidade) || 0); });
   h = '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><div style="font-weight:700;font-size:14px">🔁 Contrato recorrente · <span data-pa="rec143-competencia">' + esc(competencia(d)) + '</span></div>'
     + '<button type="button" class="btn btn2 rec143-btn" data-r143="pacote" data-id="' + esc(m.id) + '">Abrir pacote</button></div>';
   h += '<div class="muted" style="font-size:13px">Contrato <b>' + esc(m.os) + '</b> · ' + esc(m.cliente || m.titulo || '') + (f ? ' · período ' + dataBR(f.periodo_inicio) + ' a ' + dataBR(f.periodo_fim) : '') + '</div>';
   if(F.msg) h += '<div class="notice' + (F.msg.tipo === 'erro' ? ' red' : F.msg.tipo === 'ok' ? ' blue' : ' yellow') + '" style="font-size:13px;padding:8px 10px;margin-top:8px" role="status" data-pa="rec143-filha-msg">' + esc(F.msg.texto) + '</div>';
-  h += '<div class="rec143-sub">Saldo do pacote</div>' + (itens.length ? tabelaItens(itens, extras) : '<div class="muted" style="font-size:13px">Sem itens no pacote.</div>');
-  h += '<div class="rec143-sub">Demandas deste ciclo — ' + movs.length + '</div>';
-  if(!movs.length) h += '<div class="muted" style="font-size:13px">Nenhuma demanda do pacote neste ciclo.</div>';
+  h += card('Saldo do pacote', itens.length ? tabelaItens(itens, extras) : '<p class="muted">Sem itens no pacote.</p>', 'rec143-filha-saldo');
+  if(!movs.length) uso += '<div class="muted" style="font-size:13px">Nenhuma demanda do pacote neste ciclo.</div>';
   else {
-    h += '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-demandas"><thead><tr><th>Demanda</th><th>Item</th><th class="rec143-num">Qtd</th><th>Situação</th><th></th></tr></thead><tbody>';
+    uso += '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-demandas"><thead><tr><th>Demanda</th><th>Item</th><th class="rec143-num">Qtd</th><th>Situação</th><th></th></tr></thead><tbody>';
     movs.forEach(function(x){
       var c = x.tipo === 'extra' && !['cancelada','concluida'].includes(x.status) ? (x.extra_aprovado ? 'extra_ok' : 'extra') : catSit(x.status), acs = [];
       if(pode && idOk(String(x.id))){
@@ -62272,16 +62316,18 @@ function htmlFilha(l, F){
         return confirmando ? '<button type="button" class="btn rec143-btn" data-r143="dem-ok" data-dem="' + esc(x.id) + '" data-acao="' + esc(a[0]) + '"' + ocupado + '>Confirmar ' + esc(a[1].toLowerCase()) + '</button> <button type="button" class="btn btn2 rec143-btn" data-r143="dem-nao"' + ocupado + '>Voltar</button>'
           : '<button type="button" class="btn btn2 rec143-btn" data-r143="dem-pedir" data-dem="' + esc(x.id) + '" data-acao="' + esc(a[0]) + '"' + ocupado + '>' + esc(a[1]) + '</button>';
       }).join(' ');
-      h += '<tr><td>' + esc(x.titulo || '') + '</td><td>' + esc(x.nome || '') + '</td><td class="rec143-num">' + esc(x.quantidade) + '</td><td>' + esc(x.status || '') + '</td><td>' + bt + '</td></tr>';
+      uso += '<tr><td>' + esc(x.titulo || '') + '</td><td>' + esc(x.nome || '') + '</td><td class="rec143-num">' + esc(x.quantidade) + '</td><td>' + esc(x.status || '') + '</td><td>' + bt + '</td></tr>';
     });
-    h += '</tbody></table></div>';
+    uso += '</tbody></table></div>';
   }
-  if(pode && itens.length) h += formDemanda(l, F, itens);
+  h += card('Demandas deste ciclo — ' + movs.length, uso, 'rec143-filha-uso');
+  if(pode && itens.length) h += card('Nova demanda', formDemanda(l, F, itens), 'rec143-filha-nova');
   else if(!pode) h += '<div class="muted" style="font-size:12px;margin-top:8px">Somente consulta.</div>';
   if(cobs.length){
-    h += '<div class="rec143-sub">Cobranças deste ciclo</div><div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-filha-cobrancas"><tbody>'
+    var cobrancas = '<div class="rec143-scroll"><table class="rec143-tab" data-pa="rec143-filha-cobrancas"><thead><tr><th>Data</th><th>Valor</th><th>Situação</th><th>Recebido</th><th></th></tr></thead><tbody>'
       + cobs.map(function(c){ return '<tr><td>' + dataBR(c.data) + '</td><td class="rec143-num">' + brl(c.valor) + '</td><td>' + esc(c.status || '—') + '</td><td class="rec143-num">' + brl(c.recebido) + '</td><td>' + btnFin(l.os, l.id) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-    if(m.modo_cobranca !== 'total') h += cobVariavel(cobs, F);
+    if(m.modo_cobranca !== 'total') cobrancas += cobVariavel(cobs, F);
+    h += card('Cobranças deste ciclo', cobrancas, 'rec143-filha-card-cobrancas');
   }
   return h;
 }
@@ -62299,7 +62345,7 @@ function cobVariavel(cobs, F){
 }
 function formDemanda(l, F, itens){
   var f = F.form, dis = F.busy ? ' disabled' : '', it = itens.filter(function(i){ return String(i.id) === String(f.item); })[0];
-  var h = '<div class="rec143-sub">Nova demanda do pacote</div><div class="rec143-g" data-pa="rec143-nova-demanda">'
+  var h = '<div class="rec143-g" data-pa="rec143-nova-demanda">'
     + campo('Item', selHtml('fil:item', f.item, [['', '— escolha —']].concat(itens.map(function(i){ return [i.id, i.nome + (i.disponivel != null ? ' (disp. ' + i.disponivel + ')' : '')]; })), dis))
     + campo('Título *', inHtml('fil:titulo', f.titulo, 'text', dis, ' maxlength="' + LIM.titulo + '"'))
     + campo('Quantidade', inHtml('fil:qtd', f.qtd, 'number', dis, ' min="1" step="1"'))
